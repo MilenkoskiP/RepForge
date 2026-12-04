@@ -1,59 +1,78 @@
-# Repforge
+# RepForge - Workout Planner & Progress Tracker
 
-This project was generated using [Angular CLI](https://github.com/angular/angular-cli) version 22.2.7.
+## About the Project
 
-## Development server
+RepForge is a workout planning and progress tracking
+web application that I am developing for my Internet
+Programming course at UACS.
 
-To start a local development server, run:
+I chose this project because working out is part of
+my daily routine. I wanted to create something that
+I could actually use to plan my workouts, record my
+results and track my progress over time.
 
-```bash
-ng serve
-```
+## Student
 
-Once the server is running, open your browser and navigate to `http://localhost:4200/`. The application will automatically reload whenever you modify any of the source files.
+- Name: Petar Milenkoski
+- Student ID: 6246
+- Course: Internet Programming
 
-## Code scaffolding
+## Planned Features
 
-Angular CLI includes powerful code scaffolding tools. To generate a new component, run:
+- Training dashboard
+- Exercise library with search and filters
+- Personalized weekly workout planner
+- Support for different workout types
+- Workout logging and history
+- Progress charts and statistics
+- Workout progression recommendations
+- Local Storage
+- Import and export of workout data
+- Dark and light modes
+- Responsive and accessible design
+- Automated tests
 
-```bash
-ng generate component component-name
-```
+## Technologies
 
-For a complete list of available schematics (such as `components`, `directives`, or `pipes`), run:
+- Angular
+- TypeScript
+- HTML and CSS
+- Angular Router
+- Angular Signals and Services
+- JSON
+- Local Storage
+- Git and GitHub
 
-```bash
-ng generate --help
-```
+## Running the Project
 
-## Building
+Install the dependencies:
 
-To build the project run:
+    npm ci
 
-```bash
-ng build
-```
+Start the application:
 
-This will compile your project and store the build artifacts in the `dist/` directory. By default, the production build optimizes your application for performance and speed.
+    npm start
 
-## Running unit tests
+Open http://localhost:4200 in your browser.
 
-To execute unit tests with the [Vitest](https://vitest.dev/) test runner, use the following command:
+## Development Status
 
-```bash
-ng test
-```
+The project is currently under development.
 
-## Running end-to-end tests
+## Deployment
 
-For end-to-end (e2e) testing, run:
+The application has not been deployed yet.
 
-```bash
-ng e2e
-```
+## AI Usage
 
-Angular CLI does not come with an end-to-end testing framework by default. You can choose one that suits your needs.
+I have used ChatGPT to help me plan the project,
+understand the project requirements, review course
+material, prepare documentation and set up the
+development environment.
 
-## Additional Resources
+I will update this section as the project develops.
 
-For more information on using the Angular CLI, including detailed command references, visit the [Angular CLI Overview and Command Reference](https://angular.dev/tools/cli) page.
+## Development Log
+
+My development progress, decisions, problems and
+solutions can be found in DEVLOG.md.
