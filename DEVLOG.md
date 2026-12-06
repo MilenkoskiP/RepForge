@@ -91,3 +91,35 @@ types and interfaces work together.
 - Create the workout session model.
 - Create the user preferences model.
 - Prepare the initial exercise and workout data.
+
+## December 6, 2026 - Routine and Session Models
+
+### What I worked on
+
+- Created the weekly routine model.
+- Created the workout session model.
+- Connected workout sessions with planned workouts.
+
+### Decisions
+
+- Use workout IDs to organize weekly routines without
+  duplicating workout information.
+- Allow multiple workouts on the same day.
+- Use an empty workout array to represent rest days.
+- Separate planned workouts from actual workout results.
+- Preserve the original workout plan in each session
+  so that future changes do not affect workout history.
+- Record different measurements depending on the
+  training method.
+
+### AI Usage
+
+I used ChatGPT to help design and generate the routine
+and session models and understand how they connect
+with the existing data models.
+
+### Next Steps
+
+- Create the user preferences model.
+- Prepare the initial exercise and workout data.
+- Start working on the application layout.
