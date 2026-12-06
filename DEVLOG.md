@@ -49,3 +49,45 @@ guide me through Angular and GitHub setup.
 - Design the TypeScript data models.
 - Prepare my real workout data.
 - Create the main layout and navigation.
+## December 6, 2026 - Exercise and Workout Models
+
+### What I worked on
+
+- Created the exercise and workout models.
+- Researched different training methods and how they work.
+- Started preparing the weekly routine model.
+
+### Problems and Solutions
+
+- The first workout model was too limited because
+  different training methods can use the same measurements.
+- EMOM, AMRAP and interval training can all use repetitions,
+  time, distance and different types of resistance.
+- I decided to use shared measurement types instead of
+  creating separate measurements for every training method.
+- I changed the workout structure to use blocks so that
+  different training methods can be combined in one workout.
+
+### Decisions
+
+- Support bodyweight, weighted and assisted exercises.
+- Keep equipment information in the exercise model.
+- Separate planned workouts from completed workout results.
+- Implement basic workout functionality first and add
+  more advanced variations later.
+- Keep the TypeScript code simple and consistent with
+  the examples from class.
+
+### AI Usage
+
+I used ChatGPT to research different training methods,
+discuss the structure of the data models, generate and
+revise TypeScript code and explain how the different
+types and interfaces work together.
+
+### Next Steps
+
+- Finish and verify the weekly routine model.
+- Create the workout session model.
+- Create the user preferences model.
+- Prepare the initial exercise and workout data.
