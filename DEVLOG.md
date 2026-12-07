@@ -123,3 +123,44 @@ with the existing data models.
 - Create the user preferences model.
 - Prepare the initial exercise and workout data.
 - Start working on the application layout.
+
+## December 7, 2026 - User Preferences and Exercise Data
+
+### What I worked on
+
+- Created the user preferences model.
+- Verified all five TypeScript models.
+- Created a data folder inside the public folder.
+- Added 18 exercises to the initial exercise library.
+- Checked that the JSON data loads without errors.
+
+### Decisions
+
+- Support light and dark themes.
+- Store the selected routine in the user preferences.
+- Use exercises from my own training program as the
+  starting point for the exercise library.
+- Keep exercise information separate from workout
+  targets such as sets, repetitions and weights.
+- Store the initial exercise data in a JSON file
+  so it can be loaded using Angular HttpClient.
+
+### Problems and Solutions
+
+- The wildcard command for checking TypeScript files
+  did not work. I solved this by specifying each
+  file individually.
+
+### AI Usage
+
+I used ChatGPT to help design the user preferences
+model, prepare the initial exercise dataset and
+understand how JSON data will connect with the
+TypeScript models.
+
+### Next Steps
+
+- Create the initial workout data.
+- Create the weekly routine data.
+- Load the JSON data using Angular HttpClient.
+- Start building the application layout.

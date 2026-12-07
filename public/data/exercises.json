@@ -1,0 +1,146 @@
+[
+  {
+    "id": "pull-up",
+    "name": "Pull-up",
+    "description": "Pull your body upwards until your chin reaches above the bar, then lower yourself with control.",
+    "muscleGroups": ["Back", "Biceps", "Forearms"],
+    "equipment": ["Pull-up bar"],
+    "trainingTypes": ["strength", "calisthenics", "emom", "amrap"]
+  },
+  {
+    "id": "inverted-row",
+    "name": "Inverted Row",
+    "description": "Pull your chest towards a low bar while keeping your body straight.",
+    "muscleGroups": ["Back", "Biceps", "Rear shoulders"],
+    "equipment": ["Low bar"],
+    "trainingTypes": ["strength", "calisthenics", "emom", "circuit"]
+  },
+  {
+    "id": "dead-hang",
+    "name": "Dead Hang",
+    "description": "Hang from a pull-up bar with extended arms.",
+    "muscleGroups": ["Forearms"],
+    "equipment": ["Pull-up bar"],
+    "trainingTypes": ["isometric", "endurance"]
+  },
+  {
+    "id": "push-up",
+    "name": "Push-up",
+    "description": "Lower your chest towards the floor and push back up while keeping your body straight.",
+    "muscleGroups": ["Chest", "Triceps", "Shoulders"],
+    "equipment": [],
+    "trainingTypes": ["strength", "calisthenics", "emom", "amrap", "circuit"]
+  },
+  {
+    "id": "decline-push-up",
+    "name": "Feet-elevated Push-up",
+    "description": "Perform a push-up with your feet placed on an elevated surface.",
+    "muscleGroups": ["Chest", "Shoulders", "Triceps"],
+    "equipment": ["Elevated surface"],
+    "trainingTypes": ["strength", "calisthenics", "emom"]
+  },
+  {
+    "id": "dip",
+    "name": "Dip",
+    "description": "Lower your body between parallel bars and push yourself back upwards.",
+    "muscleGroups": ["Chest", "Triceps", "Shoulders"],
+    "equipment": ["Parallel bars"],
+    "trainingTypes": ["strength", "calisthenics", "emom", "amrap"]
+  },
+  {
+    "id": "dumbbell-overhead-press",
+    "name": "Dumbbell Overhead Press",
+    "description": "Press a dumbbell from shoulder height to above your head.",
+    "muscleGroups": ["Shoulders", "Triceps"],
+    "equipment": ["Dumbbell"],
+    "trainingTypes": ["strength", "emom", "circuit"]
+  },
+  {
+    "id": "lateral-raise",
+    "name": "Dumbbell Lateral Raise",
+    "description": "Raise a dumbbell out to the side with a slightly bent elbow.",
+    "muscleGroups": ["Shoulders"],
+    "equipment": ["Dumbbell"],
+    "trainingTypes": ["strength", "emom"]
+  },
+  {
+    "id": "overhead-triceps-extension",
+    "name": "Overhead Triceps Extension",
+    "description": "Lower a dumbbell behind your head by bending your elbows, then extend your arms.",
+    "muscleGroups": ["Triceps"],
+    "equipment": ["Dumbbell"],
+    "trainingTypes": ["strength", "emom"]
+  },
+  {
+    "id": "biceps-curl-hold",
+    "name": "Isometric Biceps Curl Hold",
+    "description": "Hold a dumbbell with your elbow bent and maintain the position.",
+    "muscleGroups": ["Biceps", "Forearms"],
+    "equipment": ["Dumbbell"],
+    "trainingTypes": ["isometric", "strength"]
+  },
+  {
+    "id": "goblet-squat",
+    "name": "Goblet Squat",
+    "description": "Hold a kettlebell in front of your chest and perform a squat.",
+    "muscleGroups": ["Quadriceps", "Glutes", "Core"],
+    "equipment": ["Kettlebell"],
+    "trainingTypes": ["strength", "emom", "amrap", "circuit"]
+  },
+  {
+    "id": "lunge",
+    "name": "Lunge",
+    "description": "Step forward and lower your body by bending both knees before returning to the starting position.",
+    "muscleGroups": ["Quadriceps", "Glutes"],
+    "equipment": [],
+    "trainingTypes": ["strength", "emom", "calisthenics", "circuit"]
+  },
+  {
+    "id": "romanian-deadlift",
+    "name": "Dumbbell Romanian Deadlift",
+    "description": "Hinge at the hips while lowering the dumbbells and maintaining a neutral spine.",
+    "muscleGroups": ["Hamstrings", "Glutes", "Lower back"],
+    "equipment": ["Dumbbell"],
+    "trainingTypes": ["strength", "emom"]
+  },
+  {
+    "id": "glute-bridge",
+    "name": "Glute Bridge",
+    "description": "Lie on your back with bent knees and lift your hips upwards.",
+    "muscleGroups": ["Glutes", "Hamstrings"],
+    "equipment": [],
+    "trainingTypes": ["strength", "calisthenics", "emom"]
+  },
+  {
+    "id": "wall-sit",
+    "name": "Wall Sit",
+    "description": "Hold a seated position with your back against a wall.",
+    "muscleGroups": ["Quadriceps", "Glutes"],
+    "equipment": ["Wall"],
+    "trainingTypes": ["isometric", "endurance"]
+  },
+  {
+    "id": "reverse-crunch",
+    "name": "Reverse Crunch",
+    "description": "Lie on your back and curl your knees and pelvis towards your chest.",
+    "muscleGroups": ["Abdominals"],
+    "equipment": [],
+    "trainingTypes": ["strength", "calisthenics", "circuit"]
+  },
+  {
+    "id": "dead-bug",
+    "name": "Dead Bug",
+    "description": "Lie on your back and extend opposite arms and legs while maintaining core control.",
+    "muscleGroups": ["Core", "Abdominals"],
+    "equipment": [],
+    "trainingTypes": ["calisthenics", "strength", "circuit"]
+  },
+  {
+    "id": "hollow-body-hold",
+    "name": "Hollow Body Hold",
+    "description": "Maintain a hollow body position with your shoulders and legs raised from the floor.",
+    "muscleGroups": ["Core", "Abdominals"],
+    "equipment": [],
+    "trainingTypes": ["isometric", "calisthenics"]
+  }
+]
