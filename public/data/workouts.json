@@ -1,0 +1,174 @@
+[
+  {
+    "id": "chest-triceps",
+    "name": "Chest and Triceps",
+    "description": "Upper body workout focused on chest and triceps.",
+    "blocks": [
+      {
+        "id": "chest-1",
+        "kind": "emom",
+        "minutes": 8,
+        "minutePattern": [
+          {
+            "tasks": [
+              {
+                "exercise": {
+                  "id": "chest-push-up",
+                  "exerciseId": "push-up"
+                },
+                "amount": {
+                  "kind": "reps",
+                  "reps": 12
+                }
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "chest-2",
+        "kind": "emom",
+        "minutes": 8,
+        "minutePattern": [
+          {
+            "tasks": [
+              {
+                "exercise": {
+                  "id": "chest-decline-push-up",
+                  "exerciseId": "decline-push-up"
+                },
+                "amount": {
+                  "kind": "reps",
+                  "reps": 10
+                }
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "chest-3",
+        "kind": "emom",
+        "minutes": 8,
+        "minutePattern": [
+          {
+            "tasks": [
+              {
+                "exercise": {
+                  "id": "chest-triceps-extension",
+                  "exerciseId": "overhead-triceps-extension",
+                  "weightKg": 9
+                },
+                "amount": {
+                  "kind": "reps",
+                  "reps": 10
+                }
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "back-grip",
+    "name": "Back and Grip",
+    "description": "Workout focused on pulling strength and grip endurance.",
+    "blocks": [
+      {
+        "id": "back-1",
+        "kind": "reps",
+        "exercise": {
+          "id": "back-pull-up",
+          "exerciseId": "pull-up"
+        },
+        "sets": 3,
+        "reps": 1,
+        "restSeconds": 90
+      },
+      {
+        "id": "back-2",
+        "kind": "emom",
+        "minutes": 10,
+        "minutePattern": [
+          {
+            "tasks": [
+              {
+                "exercise": {
+                  "id": "back-inverted-row",
+                  "exerciseId": "inverted-row"
+                },
+                "amount": {
+                  "kind": "reps",
+                  "reps": 6
+                }
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "back-3",
+        "kind": "hold",
+        "exercise": {
+          "id": "back-dead-hang",
+          "exerciseId": "dead-hang"
+        },
+        "sets": 2,
+        "seconds": 20,
+        "restSeconds": 60
+      }
+    ]
+  },
+  {
+    "id": "legs-core",
+    "name": "Legs and Core",
+    "description": "Lower body strength and core stability workout.",
+    "blocks": [
+      {
+        "id": "legs-1",
+        "kind": "emom",
+        "minutes": 10,
+        "minutePattern": [
+          {
+            "tasks": [
+              {
+                "exercise": {
+                  "id": "legs-goblet-squat",
+                  "exerciseId": "goblet-squat",
+                  "weightKg": 8
+                },
+                "amount": {
+                  "kind": "reps",
+                  "reps": 10
+                }
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "legs-2",
+        "kind": "reps",
+        "exercise": {
+          "id": "legs-reverse-crunch",
+          "exerciseId": "reverse-crunch"
+        },
+        "sets": 2,
+        "reps": 12,
+        "restSeconds": 60
+      },
+      {
+        "id": "legs-3",
+        "kind": "hold",
+        "exercise": {
+          "id": "legs-wall-sit",
+          "exerciseId": "wall-sit"
+        },
+        "sets": 2,
+        "seconds": 30,
+        "restSeconds": 60
+      }
+    ]
+  }
+]

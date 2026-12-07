@@ -1,0 +1,37 @@
+[
+  {
+    "id": "weekly-training",
+    "name": "Weekly Training Routine",
+    "description": "A weekly routine combining upper body, lower body and core training.",
+    "days": [
+      {
+        "day": "monday",
+        "workoutIds": ["chest-triceps"]
+      },
+      {
+        "day": "tuesday",
+        "workoutIds": []
+      },
+      {
+        "day": "wednesday",
+        "workoutIds": ["back-grip"]
+      },
+      {
+        "day": "thursday",
+        "workoutIds": []
+      },
+      {
+        "day": "friday",
+        "workoutIds": ["legs-core"]
+      },
+      {
+        "day": "saturday",
+        "workoutIds": []
+      },
+      {
+        "day": "sunday",
+        "workoutIds": []
+      }
+    ]
+  }
+]

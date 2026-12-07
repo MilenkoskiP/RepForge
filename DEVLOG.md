@@ -164,3 +164,44 @@ TypeScript models.
 - Create the weekly routine data.
 - Load the JSON data using Angular HttpClient.
 - Start building the application layout.
+
+## December 7, 2026 - Workout and Routine Data
+
+### What I worked on
+
+- Created the initial workout dataset.
+- Created the weekly routine dataset.
+- Added EMOM, repetition-based and isometric workouts.
+- Connected workouts with exercises using exercise IDs.
+- Connected the weekly routine with workout IDs.
+- Verified that all three JSON files load successfully.
+- Checked the exercise and workout ID references.
+
+### Decisions
+
+- Start with three simple workouts for the checkpoint.
+- Keep exercise information separate from workout data.
+- Use empty workout arrays to represent rest days.
+- Add more workout variations later.
+
+### Problems and Solutions
+
+- The first command for checking exercise IDs caused
+  a syntax error in PowerShell.
+- I used a different verification command that checks
+  the exercise IDs directly inside the workout objects.
+- All nine exercise references were checked successfully
+  and no missing IDs were found.
+
+### AI Usage
+
+I used ChatGPT to help generate the initial workout
+and routine datasets, understand how the data models
+connect and correct the verification command.
+
+### Next Steps
+
+- Configure Angular HttpClient.
+- Create services for loading the JSON data.
+- Handle loading and error states.
+- Connect the data to the application components.
