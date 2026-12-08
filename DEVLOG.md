@@ -205,3 +205,50 @@ connect and correct the verification command.
 - Create services for loading the JSON data.
 - Handle loading and error states.
 - Connect the data to the application components.
+
+## December 8, 2026 - Data Loading and Testing
+
+### What I worked on
+
+- Configured Angular HttpClient.
+- Created a service for loading exercises, workouts and routines.
+- Used Angular Signals to manage application data.
+- Added loading and error states.
+- Connected the data service to the main application component.
+- Displayed the exercise library and data counts on the page.
+- Updated the existing automated tests.
+- Ran all four tests successfully.
+- Verified that the production build works.
+
+### Decisions
+
+- Keep data loading inside a separate Angular service.
+- Use HttpClient to load the initial JSON files.
+- Use forkJoin to load all three datasets together.
+- Use Signals to update the interface when the data changes.
+- Display an error message and allow the user to retry
+  if data loading fails.
+- Test important functionality before continuing development.
+
+### Problems and Solutions
+
+- The original Angular tests expected the default application
+  title and did not include the new HTTP dependencies.
+- Updated the testing configuration to support HttpClient
+  and Angular Router.
+- Used simulated HTTP responses to test successful data
+  loading and error handling.
+
+### AI Usage
+
+I used ChatGPT to help generate and understand the data
+service, Angular Signals, HTTP requests and automated tests.
+I ran the application locally, checked the displayed data
+and verified the automated tests and production build.
+
+### Next Steps
+
+- Create the main application layout.
+- Create separate page components.
+- Configure navigation and routing.
+- Start working on the application styling.

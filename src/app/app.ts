@@ -1,12 +1,18 @@
-import { Component, signal } from '@angular/core';
+import { Component, inject, OnInit, signal } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
+import { DataService } from './shared/services/data.service';
 
 @Component({
-  imports: [RouterOutlet],
   selector: 'app-root',
-  styleUrl: './app.css',
+  imports: [RouterOutlet],
   templateUrl: './app.html',
+  styleUrl: './app.css'
 })
-export class App {
-  protected readonly title = signal('repforge');
+export class App implements OnInit {
+  protected readonly title = signal('RepForge');
+  protected readonly dataService = inject(DataService);
+
+  ngOnInit(): void {
+    this.dataService.loadData();
+  }
 }
