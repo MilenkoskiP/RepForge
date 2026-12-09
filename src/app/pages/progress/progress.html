@@ -1,0 +1,184 @@
+<h2>Calisthenics Progression</h2>
+
+<p>
+  Train your body, master new skills and unlock
+  increasingly difficult challenges.
+</p>
+
+@if (dataService.loading()) {
+  <p>Loading progression tracks...</p>
+} @else if (dataService.error()) {
+  <p>{{ dataService.error() }}</p>
+} @else {
+
+  <p>
+    Total skill tracks: {{ dataService.progressions().length }}
+  </p>
+
+  <div class="progression-grid">
+
+    @for (track of dataService.progressions(); track track.id) {
+
+      <article class="progression-card">
+
+        <h3>{{ track.name }}</h3>
+
+        <p>{{ track.description }}</p>
+
+        <div class="track-summary">
+          <strong>
+            {{ progressionService.getCompletedCount(track) }}
+            / {{ track.levels.length }} levels completed
+          </strong>
+
+          <span class="progress-percentage">
+            {{ progressionService.getProgressPercentage(track) }}%
+          </span>
+        </div>
+
+        <div
+          class="progress-bar"
+          role="progressbar"
+          [attr.aria-label]="track.name"
+          [attr.aria-valuenow]="
+            progressionService.getProgressPercentage(track)
+          "
+          aria-valuemin="0"
+          aria-valuemax="100"
+        >
+          <div
+            class="progress-fill"
+            [style.width.%]="
+              progressionService.getProgressPercentage(track)
+            "
+          ></div>
+        </div>
+
+        <div class="level-list">
+
+          @for (level of track.levels; track level.id; let i = $index) {
+
+            <div
+              class="level"
+              [class.completed]="
+                progressionService.getLevelStatus(track, i) === 'completed'
+              "
+              [class.unlocked]="
+                progressionService.getLevelStatus(track, i) === 'unlocked'
+              "
+              [class.locked]="
+                progressionService.getLevelStatus(track, i) === 'locked'
+              "
+            >
+
+              <span class="level-number">
+
+                @if (
+                  progressionService.getLevelStatus(track, i) === 'completed'
+                ) {
+                  ✓
+                } @else {
+                  {{ i + 1 }}
+                }
+
+              </span>
+
+              <div class="level-content">
+
+                <h4>{{ getExerciseName(level.exerciseId) }}</h4>
+
+                <p>{{ getRequirementText(level) }}</p>
+
+              </div>
+
+              <span class="level-status">
+                {{ progressionService.getLevelStatus(track, i) }}
+              </span>
+
+            </div>
+          }
+
+        </div>
+
+        @if (getCurrentLevel(track); as currentLevel) {
+
+          <div class="challenge">
+
+            <h4>Current Challenge</h4>
+
+            <strong>
+              {{ getExerciseName(currentLevel.exerciseId) }}
+            </strong>
+
+            <p>
+              Target: {{ getRequirementText(currentLevel) }}
+            </p>
+
+            @if (requiresBothSides(currentLevel)) {
+              <p>
+                Enter the result achieved on your weaker side.
+              </p>
+            }
+
+            <label [attr.for]="track.id + '-result'">
+              Your performance
+            </label>
+
+            <input
+              #resultInput
+              [id]="track.id + '-result'"
+              type="number"
+              min="1"
+              step="1"
+              [placeholder]="
+                currentLevel.requirement.kind === 'reps'
+                  ? 'Enter repetitions'
+                  : 'Enter seconds'
+              "
+              (keydown.enter)="
+                recordPerformance(track, currentLevel, resultInput)
+              "
+            />
+
+            <button
+              type="button"
+              (click)="
+                recordPerformance(track, currentLevel, resultInput)
+              "
+            >
+              Record Performance
+            </button>
+
+          </div>
+
+        } @else {
+
+          <div class="mastered">
+            Skill Tree Completed!
+          </div>
+
+        }
+
+        @if (messages()[track.id]; as message) {
+
+          <p
+            class="feedback"
+            role="status"
+            [class.success-message]="message.success"
+            [class.error-message]="!message.success"
+          >
+            {{ message.text }}
+          </p>
+
+        }
+
+      </article>
+
+    } @empty {
+
+      <p>No progression tracks available.</p>
+
+    }
+
+  </div>
+}

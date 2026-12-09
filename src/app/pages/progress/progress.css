@@ -1,0 +1,228 @@
+.progression-grid {
+  display: grid;
+  grid-template-columns:
+    repeat(auto-fit, minmax(min(340px, 100%), 1fr));
+  align-items: start;
+  gap: 24px;
+  margin-top: 24px;
+}
+
+.progression-card {
+  background-color: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 24px;
+  margin: 0;
+  transition: border-color 0.2s;
+}
+
+.progression-card:hover {
+  border-color: var(--primary);
+}
+
+.progression-card h3 {
+  color: var(--primary);
+  font-size: 22px;
+  margin: 0 0 12px;
+}
+
+.progression-card > p {
+  margin-bottom: 24px;
+}
+
+.track-summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 12px;
+  font-size: 14px;
+}
+
+.progress-percentage {
+  color: var(--primary);
+  font-weight: bold;
+  font-size: 18px;
+}
+
+.progress-bar {
+  height: 10px;
+  background-color: var(--border);
+  border-radius: 10px;
+  overflow: hidden;
+  margin-bottom: 24px;
+}
+
+.progress-fill {
+  height: 100%;
+  background-color: var(--primary);
+  border-radius: 10px;
+  transition: width 0.4s ease;
+}
+
+.level-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.level {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px;
+  background-color: var(--surface-hover);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  transition: border-color 0.2s;
+}
+
+.level-number {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background-color: var(--background);
+  border: 1px solid var(--border);
+  font-weight: bold;
+  color: var(--muted);
+}
+
+.level-content {
+  flex: 1;
+  min-width: 0;
+}
+
+.level-content h4 {
+  margin: 0 0 4px;
+  font-size: 15px;
+  color: var(--text);
+}
+
+.level-content p {
+  margin: 0;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.level-status {
+  font-size: 10px;
+  font-weight: bold;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.level.completed {
+  border-color: var(--primary);
+}
+
+.level.completed .level-number {
+  background-color: var(--primary);
+  color: var(--background);
+  border-color: var(--primary);
+}
+
+.level.completed .level-status {
+  color: var(--primary);
+}
+
+.level.unlocked {
+  border-color: var(--primary);
+  background-color: var(--background);
+}
+
+.level.unlocked .level-number {
+  border-color: var(--primary);
+  color: var(--primary);
+}
+
+.level.unlocked .level-status {
+  color: var(--primary);
+}
+
+.level.locked {
+  opacity: 0.6;
+}
+
+.challenge {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-top: 24px;
+  padding: 18px;
+  border: 1px solid var(--primary);
+  border-radius: 10px;
+  background-color: var(--background);
+}
+
+.challenge h4 {
+  color: var(--primary);
+  margin: 0;
+}
+
+.challenge p {
+  margin: 0;
+  font-size: 14px;
+}
+
+.challenge label {
+  font-size: 14px;
+  color: var(--text);
+}
+
+.challenge input {
+  width: 100%;
+  box-sizing: border-box;
+  background-color: var(--surface);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 12px;
+  font: inherit;
+}
+
+.challenge input:focus {
+  outline: 1px solid var(--primary);
+}
+
+.challenge button {
+  background-color: var(--primary);
+  color: var(--background);
+  border: none;
+  border-radius: 8px;
+  padding: 12px;
+  font: inherit;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+.challenge button:hover {
+  opacity: 0.85;
+}
+
+.feedback {
+  margin-top: 16px;
+  font-size: 14px;
+  font-weight: bold;
+}
+
+.success-message {
+  color: var(--primary);
+}
+
+.error-message {
+  color: #ef4444;
+}
+
+.mastered {
+  margin-top: 24px;
+  padding: 18px;
+  border: 1px solid var(--primary);
+  border-radius: 10px;
+  color: var(--primary);
+  text-align: center;
+  font-weight: bold;
+}
