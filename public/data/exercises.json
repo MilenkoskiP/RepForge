@@ -21,7 +21,7 @@
     "description": "Hang from a pull-up bar with extended arms.",
     "muscleGroups": ["Forearms"],
     "equipment": ["Pull-up bar"],
-    "trainingTypes": ["isometric", "endurance"]
+    "trainingTypes": ["calisthenics", "isometric", "endurance"]
   },
   {
     "id": "push-up",
@@ -48,44 +48,44 @@
     "trainingTypes": ["strength", "calisthenics", "emom", "amrap"]
   },
   {
-    "id": "dumbbell-overhead-press",
-    "name": "Dumbbell Overhead Press",
-    "description": "Press a dumbbell from shoulder height to above your head.",
+    "id": "pike-push-up",
+    "name": "Pike Push-up",
+    "description": "Raise your hips into an inverted V position and bend your elbows before pushing back up.",
     "muscleGroups": ["Shoulders", "Triceps"],
-    "equipment": ["Dumbbell"],
-    "trainingTypes": ["strength", "emom", "circuit"]
+    "equipment": [],
+    "trainingTypes": ["strength", "calisthenics", "emom"]
   },
   {
-    "id": "lateral-raise",
-    "name": "Dumbbell Lateral Raise",
-    "description": "Raise a dumbbell out to the side with a slightly bent elbow.",
-    "muscleGroups": ["Shoulders"],
-    "equipment": ["Dumbbell"],
-    "trainingTypes": ["strength", "emom"]
+    "id": "wall-handstand-hold",
+    "name": "Wall Handstand Hold",
+    "description": "Maintain a controlled handstand position using a wall for balance.",
+    "muscleGroups": ["Shoulders", "Triceps", "Core"],
+    "equipment": ["Wall"],
+    "trainingTypes": ["calisthenics", "isometric", "strength"]
   },
   {
-    "id": "overhead-triceps-extension",
-    "name": "Overhead Triceps Extension",
-    "description": "Lower a dumbbell behind your head by bending your elbows, then extend your arms.",
-    "muscleGroups": ["Triceps"],
-    "equipment": ["Dumbbell"],
-    "trainingTypes": ["strength", "emom"]
+    "id": "diamond-push-up",
+    "name": "Diamond Push-up",
+    "description": "Perform a push-up with your hands close together beneath your chest.",
+    "muscleGroups": ["Triceps", "Chest", "Shoulders"],
+    "equipment": [],
+    "trainingTypes": ["strength", "calisthenics", "emom", "amrap"]
   },
   {
-    "id": "biceps-curl-hold",
-    "name": "Isometric Biceps Curl Hold",
-    "description": "Hold a dumbbell with your elbow bent and maintain the position.",
-    "muscleGroups": ["Biceps", "Forearms"],
-    "equipment": ["Dumbbell"],
-    "trainingTypes": ["isometric", "strength"]
+    "id": "chin-up-hold",
+    "name": "Chin-up Hold",
+    "description": "Hold your chin above the pull-up bar using an underhand grip.",
+    "muscleGroups": ["Biceps", "Back", "Forearms"],
+    "equipment": ["Pull-up bar"],
+    "trainingTypes": ["calisthenics", "isometric", "strength"]
   },
   {
-    "id": "goblet-squat",
-    "name": "Goblet Squat",
-    "description": "Hold a kettlebell in front of your chest and perform a squat.",
+    "id": "bodyweight-squat",
+    "name": "Bodyweight Squat",
+    "description": "Bend your knees and hips to lower your body, then return to a standing position.",
     "muscleGroups": ["Quadriceps", "Glutes", "Core"],
-    "equipment": ["Kettlebell"],
-    "trainingTypes": ["strength", "emom", "amrap", "circuit"]
+    "equipment": [],
+    "trainingTypes": ["strength", "calisthenics", "emom", "amrap", "circuit"]
   },
   {
     "id": "lunge",
@@ -93,15 +93,15 @@
     "description": "Step forward and lower your body by bending both knees before returning to the starting position.",
     "muscleGroups": ["Quadriceps", "Glutes"],
     "equipment": [],
-    "trainingTypes": ["strength", "emom", "calisthenics", "circuit"]
+    "trainingTypes": ["strength", "calisthenics", "emom", "circuit"]
   },
   {
-    "id": "romanian-deadlift",
-    "name": "Dumbbell Romanian Deadlift",
-    "description": "Hinge at the hips while lowering the dumbbells and maintaining a neutral spine.",
-    "muscleGroups": ["Hamstrings", "Glutes", "Lower back"],
-    "equipment": ["Dumbbell"],
-    "trainingTypes": ["strength", "emom"]
+    "id": "single-leg-glute-bridge",
+    "name": "Single-leg Glute Bridge",
+    "description": "Lie on your back with one foot on the floor and lift your hips while extending the other leg.",
+    "muscleGroups": ["Glutes", "Hamstrings", "Core"],
+    "equipment": [],
+    "trainingTypes": ["strength", "calisthenics", "circuit"]
   },
   {
     "id": "glute-bridge",
@@ -117,7 +117,7 @@
     "description": "Hold a seated position with your back against a wall.",
     "muscleGroups": ["Quadriceps", "Glutes"],
     "equipment": ["Wall"],
-    "trainingTypes": ["isometric", "endurance"]
+    "trainingTypes": ["calisthenics", "isometric", "endurance"]
   },
   {
     "id": "reverse-crunch",
@@ -142,5 +142,815 @@
     "muscleGroups": ["Core", "Abdominals"],
     "equipment": [],
     "trainingTypes": ["isometric", "calisthenics"]
+  },
+  {
+    "id": "wall-push-up",
+    "name": "Wall Push-up",
+    "description": "Perform a standing push-up against a wall.",
+    "muscleGroups": ["Chest", "Triceps", "Shoulders"],
+    "equipment": ["Wall"],
+    "trainingTypes": ["strength", "calisthenics", "circuit"]
+  },
+  {
+    "id": "incline-push-up",
+    "name": "Incline Push-up",
+    "description": "Perform a push-up with your hands placed on a stable elevated surface.",
+    "muscleGroups": ["Chest", "Triceps", "Shoulders"],
+    "equipment": ["Elevated surface"],
+    "trainingTypes": ["strength", "calisthenics", "emom", "circuit"]
+  },
+  {
+    "id": "knee-push-up",
+    "name": "Knee Push-up",
+    "description": "Perform a push-up with your knees resting on the floor.",
+    "muscleGroups": ["Chest", "Triceps", "Shoulders"],
+    "equipment": [],
+    "trainingTypes": ["strength", "calisthenics", "emom"]
+  },
+  {
+    "id": "wide-push-up",
+    "name": "Wide Push-up",
+    "description": "Perform a push-up with your hands placed wider than shoulder width.",
+    "muscleGroups": ["Chest", "Shoulders", "Triceps"],
+    "equipment": [],
+    "trainingTypes": ["strength", "calisthenics", "emom"]
+  },
+  {
+    "id": "archer-push-up",
+    "name": "Archer Push-up",
+    "description": "Shift your body towards one arm while keeping the opposite arm extended.",
+    "muscleGroups": ["Chest", "Triceps", "Shoulders", "Core"],
+    "equipment": [],
+    "trainingTypes": ["strength", "calisthenics"]
+  },
+  {
+    "id": "pseudo-planche-push-up",
+    "name": "Pseudo Planche Push-up",
+    "description": "Perform a push-up while maintaining a forward shoulder lean.",
+    "muscleGroups": ["Chest", "Shoulders", "Triceps", "Core"],
+    "equipment": [],
+    "trainingTypes": ["strength", "calisthenics"]
+  },
+  {
+    "id": "one-arm-push-up",
+    "name": "One-arm Push-up",
+    "description": "Perform a controlled push-up using only one supporting arm.",
+    "muscleGroups": ["Chest", "Triceps", "Shoulders", "Core"],
+    "equipment": [],
+    "trainingTypes": ["strength", "calisthenics"]
+  },
+  {
+    "id": "scapular-pull-up",
+    "name": "Scapular Pull-up",
+    "description": "Hang from a bar and raise your body slightly by moving your shoulder blades without bending your elbows.",
+    "muscleGroups": ["Back", "Shoulders"],
+    "equipment": ["Pull-up bar"],
+    "trainingTypes": ["strength", "calisthenics", "mobility"]
+  },
+  {
+    "id": "negative-pull-up",
+    "name": "Negative Pull-up",
+    "description": "Begin with your chin above the bar and slowly lower yourself to an extended-arm position.",
+    "muscleGroups": ["Back", "Biceps", "Forearms"],
+    "equipment": ["Pull-up bar"],
+    "trainingTypes": ["strength", "calisthenics"]
+  },
+  {
+    "id": "chin-up",
+    "name": "Chin-up",
+    "description": "Pull your body above the bar using an underhand grip.",
+    "muscleGroups": ["Back", "Biceps", "Forearms"],
+    "equipment": ["Pull-up bar"],
+    "trainingTypes": ["strength", "calisthenics", "emom", "amrap"]
+  },
+  {
+    "id": "planche",
+    "name": "Full Planche",
+    "description": "Balance your body horizontally above the floor using straight arms with your feet unsupported.",
+    "muscleGroups": ["Shoulders", "Chest", "Core", "Forearms"],
+    "equipment": [],
+    "trainingTypes": ["strength", "calisthenics", "isometric"]
+  },
+  {
+    "id": "chest-to-bar-pull-up",
+    "name": "Chest-to-bar Pull-up",
+    "description": "Pull your body upwards until your chest approaches or touches the bar.",
+    "muscleGroups": ["Back", "Biceps", "Forearms"],
+    "equipment": ["Pull-up bar"],
+    "trainingTypes": ["strength", "calisthenics"]
+  },
+  {
+    "id": "explosive-pull-up",
+    "name": "Explosive Pull-up",
+    "description": "Pull your body upwards rapidly while maintaining control.",
+    "muscleGroups": ["Back", "Biceps", "Core"],
+    "equipment": ["Pull-up bar"],
+    "trainingTypes": ["strength", "calisthenics"]
+  },
+  {
+    "id": "archer-pull-up",
+    "name": "Archer Pull-up",
+    "description": "Pull your body towards one hand while extending the opposite arm.",
+    "muscleGroups": ["Back", "Biceps", "Forearms"],
+    "equipment": ["Pull-up bar"],
+    "trainingTypes": ["strength", "calisthenics"]
+  },
+  {
+    "id": "muscle-up",
+    "name": "Muscle-up",
+    "description": "Combine a high pull-up with a transition into a support position above the bar.",
+    "muscleGroups": ["Back", "Chest", "Biceps", "Triceps", "Core"],
+    "equipment": ["Pull-up bar"],
+    "trainingTypes": ["strength", "calisthenics"]
+  },
+  {
+    "id": "dip-support-hold",
+    "name": "Dip Support Hold",
+    "description": "Support your body above parallel bars with extended arms.",
+    "muscleGroups": ["Triceps", "Shoulders", "Chest", "Core"],
+    "equipment": ["Parallel bars"],
+    "trainingTypes": ["strength", "calisthenics", "isometric"]
+  },
+  {
+    "id": "assisted-dip",
+    "name": "Foot-assisted Dip",
+    "description": "Perform a dip while using your feet to reduce the amount of bodyweight supported by your arms.",
+    "muscleGroups": ["Chest", "Triceps", "Shoulders"],
+    "equipment": ["Low parallel bars"],
+    "trainingTypes": ["strength", "calisthenics"]
+  },
+  {
+    "id": "negative-dip",
+    "name": "Negative Dip",
+    "description": "Start above the parallel bars and slowly lower your body through a controlled range of motion.",
+    "muscleGroups": ["Chest", "Triceps", "Shoulders"],
+    "equipment": ["Parallel bars"],
+    "trainingTypes": ["strength", "calisthenics"]
+  },
+  {
+    "id": "straight-bar-dip",
+    "name": "Straight Bar Dip",
+    "description": "Perform a dip while supporting your body above a single horizontal bar.",
+    "muscleGroups": ["Chest", "Triceps", "Shoulders"],
+    "equipment": ["Straight bar"],
+    "trainingTypes": ["strength", "calisthenics"]
+  },
+  {
+    "id": "elevated-pike-push-up",
+    "name": "Elevated Pike Push-up",
+    "description": "Perform a pike push-up with your feet on a stable elevated surface.",
+    "muscleGroups": ["Shoulders", "Triceps", "Core"],
+    "equipment": ["Elevated surface"],
+    "trainingTypes": ["strength", "calisthenics"]
+  },
+  {
+    "id": "wall-walk",
+    "name": "Wall Walk",
+    "description": "Move from a plank position towards a wall-supported handstand by walking your feet up the wall.",
+    "muscleGroups": ["Shoulders", "Triceps", "Core"],
+    "equipment": ["Wall"],
+    "trainingTypes": ["strength", "calisthenics"]
+  },
+  {
+    "id": "freestanding-handstand",
+    "name": "Freestanding Handstand",
+    "description": "Balance upside down on your hands without external support.",
+    "muscleGroups": ["Shoulders", "Triceps", "Core", "Forearms"],
+    "equipment": [],
+    "trainingTypes": ["calisthenics", "isometric", "strength"]
+  },
+  {
+    "id": "wall-handstand-push-up",
+    "name": "Wall Handstand Push-up",
+    "description": "Perform a vertical pressing movement from a wall-supported handstand.",
+    "muscleGroups": ["Shoulders", "Triceps", "Core"],
+    "equipment": ["Wall"],
+    "trainingTypes": ["strength", "calisthenics"]
+  },
+  {
+    "id": "split-squat",
+    "name": "Split Squat",
+    "description": "Lower and raise your body while maintaining a staggered stance.",
+    "muscleGroups": ["Quadriceps", "Glutes"],
+    "equipment": [],
+    "trainingTypes": ["strength", "calisthenics", "circuit"]
+  },
+  {
+    "id": "reverse-lunge",
+    "name": "Reverse Lunge",
+    "description": "Step backwards and lower your body before returning to a standing position.",
+    "muscleGroups": ["Quadriceps", "Glutes", "Hamstrings"],
+    "equipment": [],
+    "trainingTypes": ["strength", "calisthenics", "emom", "circuit"]
+  },
+  {
+    "id": "assisted-pistol-squat",
+    "name": "Assisted Pistol Squat",
+    "description": "Perform a single-leg squat while using a stable support for balance.",
+    "muscleGroups": ["Quadriceps", "Glutes", "Core"],
+    "equipment": ["Stable support"],
+    "trainingTypes": ["strength", "calisthenics"]
+  },
+  {
+    "id": "pistol-squat",
+    "name": "Pistol Squat",
+    "description": "Perform a single-leg squat with the opposite leg extended forwards.",
+    "muscleGroups": ["Quadriceps", "Glutes", "Core"],
+    "equipment": [],
+    "trainingTypes": ["strength", "calisthenics"]
+  },
+  {
+    "id": "calf-raise",
+    "name": "Calf Raise",
+    "description": "Raise your heels from the floor and slowly return to the starting position.",
+    "muscleGroups": ["Calves"],
+    "equipment": [],
+    "trainingTypes": ["strength", "calisthenics", "endurance"]
+  },
+  {
+    "id": "single-leg-calf-raise",
+    "name": "Single-leg Calf Raise",
+    "description": "Raise and lower your heel while supporting your body on one leg.",
+    "muscleGroups": ["Calves"],
+    "equipment": [],
+    "trainingTypes": ["strength", "calisthenics", "endurance"]
+  },
+  {
+    "id": "step-up",
+    "name": "Step-up",
+    "description": "Step onto a stable elevated surface and return to the floor with control.",
+    "muscleGroups": ["Quadriceps", "Glutes", "Hamstrings"],
+    "equipment": ["Elevated surface"],
+    "trainingTypes": ["strength", "calisthenics", "emom", "circuit"]
+  },
+  {
+    "id": "plank",
+    "name": "Plank",
+    "description": "Maintain a straight body position supported by your forearms and toes.",
+    "muscleGroups": ["Core", "Abdominals", "Shoulders"],
+    "equipment": [],
+    "trainingTypes": ["calisthenics", "isometric", "endurance"]
+  },
+  {
+    "id": "side-plank",
+    "name": "Side Plank",
+    "description": "Maintain a sideways straight body position supported by one forearm.",
+    "muscleGroups": ["Core", "Obliques", "Shoulders"],
+    "equipment": [],
+    "trainingTypes": ["calisthenics", "isometric", "endurance"]
+  },
+  {
+    "id": "hanging-knee-raise",
+    "name": "Hanging Knee Raise",
+    "description": "Hang from a bar and raise your knees towards your chest.",
+    "muscleGroups": ["Abdominals", "Core", "Hip flexors", "Forearms"],
+    "equipment": ["Pull-up bar"],
+    "trainingTypes": ["strength", "calisthenics", "emom"]
+  },
+  {
+    "id": "hanging-leg-raise",
+    "name": "Hanging Leg Raise",
+    "description": "Hang from a bar and raise your extended legs with control.",
+    "muscleGroups": ["Abdominals", "Core", "Hip flexors", "Forearms"],
+    "equipment": ["Pull-up bar"],
+    "trainingTypes": ["strength", "calisthenics"]
+  },
+  {
+    "id": "tuck-l-sit",
+    "name": "Tuck L-sit",
+    "description": "Support your body on your hands while keeping your knees tucked towards your chest.",
+    "muscleGroups": ["Core", "Hip flexors", "Triceps", "Shoulders"],
+    "equipment": ["Parallel bars"],
+    "trainingTypes": ["strength", "calisthenics", "isometric"]
+  },
+  {
+    "id": "l-sit",
+    "name": "L-sit",
+    "description": "Support your body on your hands while extending both legs horizontally forwards.",
+    "muscleGroups": ["Core", "Abdominals", "Hip flexors", "Triceps"],
+    "equipment": ["Parallel bars"],
+    "trainingTypes": ["strength", "calisthenics", "isometric"]
+  },
+  {
+    "id": "human-flag",
+    "name": "Human Flag",
+    "description": "Hold your body horizontally while gripping a secure vertical pole with both hands.",
+    "muscleGroups": ["Core", "Obliques", "Shoulders", "Back", "Forearms"],
+    "equipment": ["Vertical pole"],
+    "trainingTypes": ["strength", "calisthenics", "isometric"]
+  },
+  {
+    "id": "tuck-front-lever",
+    "name": "Tuck Front Lever",
+    "description": "Hold your torso horizontally beneath a bar with your knees tucked and arms extended.",
+    "muscleGroups": ["Back", "Core", "Shoulders"],
+    "equipment": ["Pull-up bar"],
+    "trainingTypes": ["strength", "calisthenics", "isometric"]
+  },
+  {
+    "id": "front-lever",
+    "name": "Front Lever",
+    "description": "Hold your entire body horizontally beneath a bar with extended arms and legs.",
+    "muscleGroups": ["Back", "Core", "Shoulders", "Glutes"],
+    "equipment": ["Pull-up bar"],
+    "trainingTypes": ["strength", "calisthenics", "isometric"]
+  },
+  {
+    "id": "tuck-back-lever",
+    "name": "Tuck Back Lever",
+    "description": "Hold your torso horizontally facing the floor with extended arms and tucked knees.",
+    "muscleGroups": ["Shoulders", "Chest", "Back", "Core"],
+    "equipment": ["Pull-up bar"],
+    "trainingTypes": ["strength", "calisthenics", "isometric"]
+  },
+  {
+    "id": "back-lever",
+    "name": "Back Lever",
+    "description": "Hold your body horizontally facing the floor with extended arms and legs.",
+    "muscleGroups": ["Shoulders", "Chest", "Back", "Core"],
+    "equipment": ["Pull-up bar"],
+    "trainingTypes": ["strength", "calisthenics", "isometric"]
+  },
+  {
+    "id": "tuck-planche",
+    "name": "Tuck Planche",
+    "description": "Balance your body above the floor on straight arms while keeping your knees tucked.",
+    "muscleGroups": ["Shoulders", "Chest", "Core", "Forearms"],
+    "equipment": [],
+    "trainingTypes": ["strength", "calisthenics", "isometric"]
+  },
+  {
+    "id": "assisted-one-arm-push-up",
+    "name": "Assisted One-arm Push-up",
+    "description": "Perform a push-up primarily using one arm while the other arm provides assistance.",
+    "muscleGroups": [
+      "Chest",
+      "Triceps",
+      "Shoulders",
+      "Core"
+    ],
+    "equipment": [],
+    "trainingTypes": [
+      "strength",
+      "calisthenics"
+    ]
+  },
+  {
+    "id": "active-hang",
+    "name": "Active Hang",
+    "description": "Hang from a bar while actively engaging your shoulders.",
+    "muscleGroups": [
+      "Back",
+      "Shoulders",
+      "Forearms"
+    ],
+    "equipment": [
+      "Pull-up bar"
+    ],
+    "trainingTypes": [
+      "strength",
+      "calisthenics",
+      "isometric"
+    ]
+  },
+  {
+    "id": "l-sit-pull-up",
+    "name": "L-sit Pull-up",
+    "description": "Perform a pull-up while maintaining an L-sit position.",
+    "muscleGroups": [
+      "Back",
+      "Biceps",
+      "Core"
+    ],
+    "equipment": [
+      "Pull-up bar"
+    ],
+    "trainingTypes": [
+      "strength",
+      "calisthenics"
+    ]
+  },
+  {
+    "id": "assisted-one-arm-pull-up",
+    "name": "Assisted One-arm Pull-up",
+    "description": "Perform a pull-up primarily using one arm while the other provides assistance.",
+    "muscleGroups": [
+      "Back",
+      "Biceps",
+      "Forearms"
+    ],
+    "equipment": [
+      "Pull-up bar"
+    ],
+    "trainingTypes": [
+      "strength",
+      "calisthenics"
+    ]
+  },
+  {
+    "id": "one-arm-pull-up",
+    "name": "One-arm Pull-up",
+    "description": "Perform a controlled pull-up using only one arm.",
+    "muscleGroups": [
+      "Back",
+      "Biceps",
+      "Forearms",
+      "Core"
+    ],
+    "equipment": [
+      "Pull-up bar"
+    ],
+    "trainingTypes": [
+      "strength",
+      "calisthenics"
+    ]
+  },
+  {
+    "id": "ring-dip",
+    "name": "Ring Dip",
+    "description": "Perform a controlled dip using gymnastics rings.",
+    "muscleGroups": [
+      "Chest",
+      "Triceps",
+      "Shoulders",
+      "Core"
+    ],
+    "equipment": [
+      "Gymnastics rings"
+    ],
+    "trainingTypes": [
+      "strength",
+      "calisthenics"
+    ]
+  },
+  {
+    "id": "box-pistol-squat",
+    "name": "Box Pistol Squat",
+    "description": "Perform a single-leg squat using a stable elevated surface as a depth target.",
+    "muscleGroups": [
+      "Quadriceps",
+      "Glutes",
+      "Core"
+    ],
+    "equipment": [
+      "Elevated surface"
+    ],
+    "trainingTypes": [
+      "strength",
+      "calisthenics"
+    ]
+  },
+  {
+    "id": "tuck-dragon-flag",
+    "name": "Tuck Dragon Flag",
+    "description": "Perform a controlled dragon flag variation with your knees tucked.",
+    "muscleGroups": [
+      "Abdominals",
+      "Core"
+    ],
+    "equipment": [
+      "Secure support"
+    ],
+    "trainingTypes": [
+      "strength",
+      "calisthenics"
+    ]
+  },
+  {
+    "id": "dragon-flag",
+    "name": "Dragon Flag",
+    "description": "Raise and lower your body while maintaining a straight and controlled position.",
+    "muscleGroups": [
+      "Abdominals",
+      "Core",
+      "Hip flexors"
+    ],
+    "equipment": [
+      "Secure support"
+    ],
+    "trainingTypes": [
+      "strength",
+      "calisthenics"
+    ]
+  },
+  {
+    "id": "wall-handstand-shoulder-tap",
+    "name": "Wall Handstand Shoulder Tap",
+    "description": "Shift your weight between your arms and touch the opposite shoulder in a supported handstand.",
+    "muscleGroups": [
+      "Shoulders",
+      "Triceps",
+      "Core"
+    ],
+    "equipment": [
+      "Wall"
+    ],
+    "trainingTypes": [
+      "strength",
+      "calisthenics"
+    ]
+  },
+  {
+    "id": "partial-wall-handstand-push-up",
+    "name": "Partial Wall Handstand Push-up",
+    "description": "Perform a wall-supported handstand push-up using a reduced range of motion.",
+    "muscleGroups": [
+      "Shoulders",
+      "Triceps",
+      "Core"
+    ],
+    "equipment": [
+      "Wall"
+    ],
+    "trainingTypes": [
+      "strength",
+      "calisthenics"
+    ]
+  },
+  {
+    "id": "freestanding-handstand-push-up",
+    "name": "Freestanding Handstand Push-up",
+    "description": "Perform a handstand push-up while maintaining balance without wall support.",
+    "muscleGroups": [
+      "Shoulders",
+      "Triceps",
+      "Core"
+    ],
+    "equipment": [],
+    "trainingTypes": [
+      "strength",
+      "calisthenics"
+    ]
+  },
+  {
+    "id": "one-leg-l-sit",
+    "name": "One-leg L-sit",
+    "description": "Maintain an L-sit position with one leg extended and the other tucked.",
+    "muscleGroups": [
+      "Abdominals",
+      "Hip flexors",
+      "Triceps"
+    ],
+    "equipment": [
+      "Parallel bars"
+    ],
+    "trainingTypes": [
+      "strength",
+      "calisthenics",
+      "isometric"
+    ]
+  },
+  {
+    "id": "v-sit",
+    "name": "V-sit",
+    "description": "Support your body on your hands while raising your straight legs into a V position.",
+    "muscleGroups": [
+      "Abdominals",
+      "Hip flexors",
+      "Triceps",
+      "Core"
+    ],
+    "equipment": [],
+    "trainingTypes": [
+      "strength",
+      "calisthenics",
+      "isometric"
+    ]
+  },
+  {
+    "id": "assisted-muscle-up",
+    "name": "Foot-assisted Muscle-up",
+    "description": "Practise the muscle-up transition using assistance from your feet.",
+    "muscleGroups": [
+      "Back",
+      "Chest",
+      "Biceps",
+      "Triceps"
+    ],
+    "equipment": [
+      "Low bar"
+    ],
+    "trainingTypes": [
+      "strength",
+      "calisthenics"
+    ]
+  },
+  {
+    "id": "negative-muscle-up",
+    "name": "Negative Muscle-up",
+    "description": "Practise the lowering phase of a muscle-up with controlled movement.",
+    "muscleGroups": [
+      "Back",
+      "Chest",
+      "Biceps",
+      "Triceps"
+    ],
+    "equipment": [
+      "Pull-up bar"
+    ],
+    "trainingTypes": [
+      "strength",
+      "calisthenics"
+    ]
+  },
+  {
+    "id": "advanced-tuck-front-lever",
+    "name": "Advanced Tuck Front Lever",
+    "description": "Maintain a front lever position with your hips opened beyond the basic tuck.",
+    "muscleGroups": [
+      "Back",
+      "Core",
+      "Shoulders"
+    ],
+    "equipment": [
+      "Pull-up bar"
+    ],
+    "trainingTypes": [
+      "strength",
+      "calisthenics",
+      "isometric"
+    ]
+  },
+  {
+    "id": "one-leg-front-lever",
+    "name": "One-leg Front Lever",
+    "description": "Maintain a front lever with one leg extended and the other tucked.",
+    "muscleGroups": [
+      "Back",
+      "Core",
+      "Shoulders"
+    ],
+    "equipment": [
+      "Pull-up bar"
+    ],
+    "trainingTypes": [
+      "strength",
+      "calisthenics",
+      "isometric"
+    ]
+  },
+  {
+    "id": "straddle-front-lever",
+    "name": "Straddle Front Lever",
+    "description": "Maintain a horizontal front lever with your legs extended and spread apart.",
+    "muscleGroups": [
+      "Back",
+      "Core",
+      "Shoulders"
+    ],
+    "equipment": [
+      "Pull-up bar"
+    ],
+    "trainingTypes": [
+      "strength",
+      "calisthenics",
+      "isometric"
+    ]
+  },
+  {
+    "id": "advanced-tuck-back-lever",
+    "name": "Advanced Tuck Back Lever",
+    "description": "Maintain a back lever position with your hips opened beyond the basic tuck.",
+    "muscleGroups": [
+      "Shoulders",
+      "Chest",
+      "Back",
+      "Core"
+    ],
+    "equipment": [
+      "Pull-up bar"
+    ],
+    "trainingTypes": [
+      "strength",
+      "calisthenics",
+      "isometric"
+    ]
+  },
+  {
+    "id": "straddle-back-lever",
+    "name": "Straddle Back Lever",
+    "description": "Maintain a horizontal back lever with your legs extended and spread apart.",
+    "muscleGroups": [
+      "Shoulders",
+      "Chest",
+      "Back",
+      "Core"
+    ],
+    "equipment": [
+      "Pull-up bar"
+    ],
+    "trainingTypes": [
+      "strength",
+      "calisthenics",
+      "isometric"
+    ]
+  },
+  {
+    "id": "planche-lean",
+    "name": "Planche Lean",
+    "description": "Lean your shoulders forward over your hands while maintaining straight arms and body tension.",
+    "muscleGroups": [
+      "Shoulders",
+      "Chest",
+      "Core",
+      "Forearms"
+    ],
+    "equipment": [],
+    "trainingTypes": [
+      "strength",
+      "calisthenics",
+      "isometric"
+    ]
+  },
+  {
+    "id": "advanced-tuck-planche",
+    "name": "Advanced Tuck Planche",
+    "description": "Maintain a planche position with your knees tucked and hips opened.",
+    "muscleGroups": [
+      "Shoulders",
+      "Chest",
+      "Core",
+      "Forearms"
+    ],
+    "equipment": [],
+    "trainingTypes": [
+      "strength",
+      "calisthenics",
+      "isometric"
+    ]
+  },
+  {
+    "id": "straddle-planche",
+    "name": "Straddle Planche",
+    "description": "Maintain a horizontal planche position with straight arms and spread legs.",
+    "muscleGroups": [
+      "Shoulders",
+      "Chest",
+      "Core",
+      "Forearms"
+    ],
+    "equipment": [],
+    "trainingTypes": [
+      "strength",
+      "calisthenics",
+      "isometric"
+    ]
+  },
+  {
+    "id": "vertical-flag-hold",
+    "name": "Vertical Flag Hold",
+    "description": "Maintain a supported human flag variation with your body closer to vertical.",
+    "muscleGroups": [
+      "Shoulders",
+      "Back",
+      "Obliques",
+      "Core"
+    ],
+    "equipment": [
+      "Vertical pole"
+    ],
+    "trainingTypes": [
+      "strength",
+      "calisthenics",
+      "isometric"
+    ]
+  },
+  {
+    "id": "tuck-human-flag",
+    "name": "Tuck Human Flag",
+    "description": "Maintain a human flag variation with your knees tucked.",
+    "muscleGroups": [
+      "Shoulders",
+      "Back",
+      "Obliques",
+      "Core"
+    ],
+    "equipment": [
+      "Vertical pole"
+    ],
+    "trainingTypes": [
+      "strength",
+      "calisthenics",
+      "isometric"
+    ]
+  },
+  {
+    "id": "straddle-human-flag",
+    "name": "Straddle Human Flag",
+    "description": "Maintain a horizontal human flag position with your legs extended and spread apart.",
+    "muscleGroups": [
+      "Shoulders",
+      "Back",
+      "Obliques",
+      "Core"
+    ],
+    "equipment": [
+      "Vertical pole"
+    ],
+    "trainingTypes": [
+      "strength",
+      "calisthenics",
+      "isometric"
+    ]
   }
 ]

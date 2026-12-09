@@ -2,67 +2,43 @@
   {
     "id": "chest-triceps",
     "name": "Chest and Triceps",
-    "description": "Upper body workout focused on chest and triceps.",
+    "description": "Build chest and triceps strength with bodyweight pushing exercises.",
     "blocks": [
       {
         "id": "chest-1",
-        "kind": "emom",
-        "minutes": 8,
-        "minutePattern": [
-          {
-            "tasks": [
-              {
-                "exercise": {
-                  "id": "chest-push-up",
-                  "exerciseId": "push-up"
-                },
-                "amount": {
-                  "kind": "reps",
-                  "reps": 12
-                }
-              }
-            ]
-          }
-        ]
+        "kind": "reps",
+        "exercise": {
+          "id": "chest-push-up",
+          "exerciseId": "push-up"
+        },
+        "sets": 3,
+        "reps": 10,
+        "restSeconds": 90
       },
       {
         "id": "chest-2",
-        "kind": "emom",
-        "minutes": 8,
-        "minutePattern": [
-          {
-            "tasks": [
-              {
-                "exercise": {
-                  "id": "chest-decline-push-up",
-                  "exerciseId": "decline-push-up"
-                },
-                "amount": {
-                  "kind": "reps",
-                  "reps": 10
-                }
-              }
-            ]
-          }
-        ]
+        "kind": "reps",
+        "exercise": {
+          "id": "chest-decline-push-up",
+          "exerciseId": "decline-push-up"
+        },
+        "sets": 3,
+        "reps": 6,
+        "restSeconds": 90
       },
       {
         "id": "chest-3",
         "kind": "emom",
-        "minutes": 8,
+        "minutes": 6,
         "minutePattern": [
           {
             "tasks": [
               {
                 "exercise": {
-                  "id": "chest-triceps-extension",
-                  "exerciseId": "overhead-triceps-extension",
-                  "weightKg": 9
+                  "id": "chest-diamond-push-up",
+                  "exerciseId": "diamond-push-up"
                 },
-                "amount": {
-                  "kind": "reps",
-                  "reps": 10
-                }
+                "amount": { "kind": "reps", "reps": 4 }
               }
             ]
           }
@@ -73,7 +49,7 @@
   {
     "id": "back-grip",
     "name": "Back and Grip",
-    "description": "Workout focused on pulling strength and grip endurance.",
+    "description": "Develop pulling strength and grip endurance.",
     "blocks": [
       {
         "id": "back-1",
@@ -83,13 +59,13 @@
           "exerciseId": "pull-up"
         },
         "sets": 3,
-        "reps": 1,
-        "restSeconds": 90
+        "reps": 3,
+        "restSeconds": 120
       },
       {
         "id": "back-2",
         "kind": "emom",
-        "minutes": 10,
+        "minutes": 8,
         "minutePattern": [
           {
             "tasks": [
@@ -98,10 +74,7 @@
                   "id": "back-inverted-row",
                   "exerciseId": "inverted-row"
                 },
-                "amount": {
-                  "kind": "reps",
-                  "reps": 6
-                }
+                "amount": { "kind": "reps", "reps": 5 }
               }
             ]
           }
@@ -114,7 +87,7 @@
           "id": "back-dead-hang",
           "exerciseId": "dead-hang"
         },
-        "sets": 2,
+        "sets": 3,
         "seconds": 20,
         "restSeconds": 60
       }
@@ -123,40 +96,47 @@
   {
     "id": "legs-core",
     "name": "Legs and Core",
-    "description": "Lower body strength and core stability workout.",
+    "description": "Develop lower body strength and abdominal stability.",
     "blocks": [
       {
         "id": "legs-1",
+        "kind": "reps",
+        "exercise": {
+          "id": "legs-bodyweight-squat",
+          "exerciseId": "bodyweight-squat"
+        },
+        "sets": 3,
+        "reps": 15,
+        "restSeconds": 60
+      },
+      {
+        "id": "legs-2",
         "kind": "emom",
-        "minutes": 10,
+        "minutes": 8,
         "minutePattern": [
           {
             "tasks": [
               {
                 "exercise": {
-                  "id": "legs-goblet-squat",
-                  "exerciseId": "goblet-squat",
-                  "weightKg": 8
+                  "id": "legs-lunge",
+                  "exerciseId": "lunge"
                 },
-                "amount": {
-                  "kind": "reps",
-                  "reps": 10
-                }
+                "amount": { "kind": "reps", "reps": 8 }
+              }
+            ]
+          },
+          {
+            "tasks": [
+              {
+                "exercise": {
+                  "id": "legs-reverse-crunch",
+                  "exerciseId": "reverse-crunch"
+                },
+                "amount": { "kind": "reps", "reps": 10 }
               }
             ]
           }
         ]
-      },
-      {
-        "id": "legs-2",
-        "kind": "reps",
-        "exercise": {
-          "id": "legs-reverse-crunch",
-          "exerciseId": "reverse-crunch"
-        },
-        "sets": 2,
-        "reps": 12,
-        "restSeconds": 60
       },
       {
         "id": "legs-3",
@@ -165,9 +145,598 @@
           "id": "legs-wall-sit",
           "exerciseId": "wall-sit"
         },
-        "sets": 2,
+        "sets": 3,
         "seconds": 30,
         "restSeconds": 60
+      }
+    ]
+  },
+  {
+    "id": "beginner-full-body",
+    "name": "Beginner Full Body",
+    "description": "Build foundational strength with beginner-friendly bodyweight movements.",
+    "blocks": [
+      {
+        "id": "beginner-1",
+        "kind": "reps",
+        "exercise": {
+          "id": "beginner-wall-push",
+          "exerciseId": "wall-push-up"
+        },
+        "sets": 3,
+        "reps": 10,
+        "restSeconds": 60
+      },
+      {
+        "id": "beginner-2",
+        "kind": "reps",
+        "exercise": {
+          "id": "beginner-squat",
+          "exerciseId": "bodyweight-squat"
+        },
+        "sets": 3,
+        "reps": 10,
+        "restSeconds": 60
+      },
+      {
+        "id": "beginner-3",
+        "kind": "reps",
+        "exercise": {
+          "id": "beginner-bridge",
+          "exerciseId": "glute-bridge"
+        },
+        "sets": 2,
+        "reps": 10,
+        "restSeconds": 60
+      },
+      {
+        "id": "beginner-4",
+        "kind": "hold",
+        "exercise": {
+          "id": "beginner-plank",
+          "exerciseId": "plank"
+        },
+        "sets": 2,
+        "seconds": 15,
+        "restSeconds": 45
+      }
+    ]
+  },
+  {
+  "id": "no-equipment-upper",
+  "name": "Upper Body",
+  "description": "Develop upper body strength with chest, shoulder, triceps and core exercises.",
+  "blocks": [
+    {
+      "id": "home-upper-1",
+      "kind": "reps",
+      "exercise": {
+        "id": "home-upper-push",
+        "exerciseId": "push-up"
+      },
+      "sets": 3,
+      "reps": 8,
+      "restSeconds": 60
+    },
+    {
+      "id": "home-upper-2",
+      "kind": "reps",
+      "exercise": {
+        "id": "home-upper-pike",
+        "exerciseId": "pike-push-up"
+      },
+      "sets": 3,
+      "reps": 5,
+      "restSeconds": 90
+    },
+    {
+      "id": "home-upper-3",
+      "kind": "reps",
+      "exercise": {
+        "id": "home-upper-diamond",
+        "exerciseId": "diamond-push-up"
+      },
+      "sets": 3,
+      "reps": 5,
+      "restSeconds": 60
+    },
+    {
+      "id": "home-upper-4",
+      "kind": "hold",
+      "exercise": {
+        "id": "home-upper-plank",
+        "exerciseId": "plank"
+      },
+      "sets": 3,
+      "seconds": 25,
+      "restSeconds": 45
+    }
+  ]
+},
+  {
+    "id": "push-strength",
+    "name": "Push Strength",
+    "description": "Develop pushing strength through challenging bodyweight variations.",
+    "blocks": [
+      {
+        "id": "push-strength-1",
+        "kind": "reps",
+        "exercise": {
+          "id": "push-strength-dip",
+          "exerciseId": "dip"
+        },
+        "sets": 3,
+        "reps": 6,
+        "restSeconds": 120
+      },
+      {
+        "id": "push-strength-2",
+        "kind": "reps",
+        "exercise": {
+          "id": "push-strength-diamond",
+          "exerciseId": "diamond-push-up"
+        },
+        "sets": 3,
+        "reps": 8,
+        "restSeconds": 90
+      },
+      {
+        "id": "push-strength-3",
+        "kind": "reps",
+        "exercise": {
+          "id": "push-strength-pike",
+          "exerciseId": "pike-push-up"
+        },
+        "sets": 3,
+        "reps": 6,
+        "restSeconds": 90
+      }
+    ]
+  },
+  {
+    "id": "pull-up-foundations",
+    "name": "Pull-up Foundations",
+    "description": "Develop the strength and control needed for your first strict pull-up.",
+    "blocks": [
+      {
+        "id": "pull-foundation-1",
+        "kind": "reps",
+        "exercise": {
+          "id": "pull-foundation-negative",
+          "exerciseId": "negative-pull-up"
+        },
+        "sets": 3,
+        "reps": 3,
+        "restSeconds": 120
+      },
+      {
+        "id": "pull-foundation-2",
+        "kind": "reps",
+        "exercise": {
+          "id": "pull-foundation-row",
+          "exerciseId": "inverted-row"
+        },
+        "sets": 3,
+        "reps": 6,
+        "restSeconds": 90
+      },
+      {
+        "id": "pull-foundation-3",
+        "kind": "reps",
+        "exercise": {
+          "id": "pull-foundation-scapular",
+          "exerciseId": "scapular-pull-up"
+        },
+        "sets": 2,
+        "reps": 6,
+        "restSeconds": 60
+      },
+      {
+        "id": "pull-foundation-4",
+        "kind": "hold",
+        "exercise": {
+          "id": "pull-foundation-hang",
+          "exerciseId": "dead-hang"
+        },
+        "sets": 3,
+        "seconds": 15,
+        "restSeconds": 60
+      }
+    ]
+  },
+  {
+    "id": "dip-foundations",
+    "name": "Dip Foundations",
+    "description": "Prepare your shoulders, chest and triceps for controlled parallel bar dips.",
+    "blocks": [
+      {
+        "id": "dip-foundation-1",
+        "kind": "hold",
+        "exercise": {
+          "id": "dip-foundation-support",
+          "exerciseId": "dip-support-hold"
+        },
+        "sets": 3,
+        "seconds": 15,
+        "restSeconds": 60
+      },
+      {
+        "id": "dip-foundation-2",
+        "kind": "reps",
+        "exercise": {
+          "id": "dip-foundation-assisted",
+          "exerciseId": "assisted-dip"
+        },
+        "sets": 3,
+        "reps": 5,
+        "restSeconds": 90
+      },
+      {
+        "id": "dip-foundation-3",
+        "kind": "reps",
+        "exercise": {
+          "id": "dip-foundation-push",
+          "exerciseId": "incline-push-up"
+        },
+        "sets": 3,
+        "reps": 8,
+        "restSeconds": 60
+      }
+    ]
+  },
+  {
+    "id": "leg-strength",
+    "name": "Leg Strength",
+    "description": "Develop lower body strength, balance and single-leg control.",
+    "blocks": [
+      {
+        "id": "leg-strength-1",
+        "kind": "reps",
+        "exercise": {
+          "id": "leg-strength-squat",
+          "exerciseId": "bodyweight-squat"
+        },
+        "sets": 4,
+        "reps": 15,
+        "restSeconds": 90
+      },
+      {
+        "id": "leg-strength-2",
+        "kind": "reps",
+        "exercise": {
+          "id": "leg-strength-split",
+          "exerciseId": "split-squat",
+          "notes": "Perform the repetitions on each leg."
+        },
+        "sets": 3,
+        "reps": 8,
+        "restSeconds": 90
+      },
+      {
+        "id": "leg-strength-3",
+        "kind": "reps",
+        "exercise": {
+          "id": "leg-strength-bridge",
+          "exerciseId": "single-leg-glute-bridge",
+          "notes": "Perform the repetitions on each leg."
+        },
+        "sets": 3,
+        "reps": 8,
+        "restSeconds": 60
+      },
+      {
+        "id": "leg-strength-4",
+        "kind": "hold",
+        "exercise": {
+          "id": "leg-strength-wall",
+          "exerciseId": "wall-sit"
+        },
+        "sets": 3,
+        "seconds": 30,
+        "restSeconds": 60
+      }
+    ]
+  },
+  {
+    "id": "core-stability",
+    "name": "Core Stability",
+    "description": "Improve abdominal strength and full body control.",
+    "blocks": [
+      {
+        "id": "core-stability-1",
+        "kind": "reps",
+        "exercise": {
+          "id": "core-stability-dead-bug",
+          "exerciseId": "dead-bug"
+        },
+        "sets": 3,
+        "reps": 10,
+        "restSeconds": 45
+      },
+      {
+        "id": "core-stability-2",
+        "kind": "reps",
+        "exercise": {
+          "id": "core-stability-crunch",
+          "exerciseId": "reverse-crunch"
+        },
+        "sets": 3,
+        "reps": 10,
+        "restSeconds": 45
+      },
+      {
+        "id": "core-stability-3",
+        "kind": "hold",
+        "exercise": {
+          "id": "core-stability-plank",
+          "exerciseId": "plank"
+        },
+        "sets": 3,
+        "seconds": 30,
+        "restSeconds": 45
+      },
+      {
+        "id": "core-stability-4",
+        "kind": "hold",
+        "exercise": {
+          "id": "core-stability-hollow",
+          "exerciseId": "hollow-body-hold"
+        },
+        "sets": 3,
+        "seconds": 15,
+        "restSeconds": 60
+      }
+    ]
+  },
+  {
+    "id": "handstand-foundations",
+    "name": "Handstand Foundations",
+    "description": "Develop shoulder strength, balance and body alignment for handstand training.",
+    "blocks": [
+      {
+        "id": "handstand-1",
+        "kind": "hold",
+        "exercise": {
+          "id": "handstand-wall",
+          "exerciseId": "wall-handstand-hold",
+          "notes": "Only attempt if comfortable with supported inversions and a safe exit."
+        },
+        "sets": 3,
+        "seconds": 15,
+        "restSeconds": 90
+      },
+      {
+        "id": "handstand-2",
+        "kind": "reps",
+        "exercise": {
+          "id": "handstand-pike",
+          "exerciseId": "pike-push-up"
+        },
+        "sets": 3,
+        "reps": 5,
+        "restSeconds": 90
+      },
+      {
+        "id": "handstand-3",
+        "kind": "hold",
+        "exercise": {
+          "id": "handstand-hollow",
+          "exerciseId": "hollow-body-hold"
+        },
+        "sets": 3,
+        "seconds": 20,
+        "restSeconds": 60
+      }
+    ]
+  },
+  {
+    "id": "l-sit-foundations",
+    "name": "L-sit Foundations",
+    "description": "Develop core compression and straight-arm support strength.",
+    "blocks": [
+      {
+        "id": "lsit-1",
+        "kind": "hold",
+        "exercise": {
+          "id": "lsit-support",
+          "exerciseId": "dip-support-hold"
+        },
+        "sets": 3,
+        "seconds": 20,
+        "restSeconds": 60
+      },
+      {
+        "id": "lsit-2",
+        "kind": "reps",
+        "exercise": {
+          "id": "lsit-knee-raise",
+          "exerciseId": "hanging-knee-raise"
+        },
+        "sets": 3,
+        "reps": 6,
+        "restSeconds": 90
+      },
+      {
+        "id": "lsit-3",
+        "kind": "reps",
+        "exercise": {
+          "id": "lsit-crunch",
+          "exerciseId": "reverse-crunch"
+        },
+        "sets": 3,
+        "reps": 10,
+        "restSeconds": 60
+      },
+      {
+        "id": "lsit-4",
+        "kind": "hold",
+        "exercise": {
+          "id": "lsit-hollow",
+          "exerciseId": "hollow-body-hold"
+        },
+        "sets": 3,
+        "seconds": 15,
+        "restSeconds": 60
+      }
+    ]
+  },
+  {
+    "id": "front-lever-preparation",
+    "name": "Front Lever Preparation",
+    "description": "Prepare the back, shoulders and core for front lever progressions.",
+    "blocks": [
+      {
+        "id": "front-lever-1",
+        "kind": "reps",
+        "exercise": {
+          "id": "front-lever-scapular",
+          "exerciseId": "scapular-pull-up"
+        },
+        "sets": 3,
+        "reps": 6,
+        "restSeconds": 90
+      },
+      {
+        "id": "front-lever-2",
+        "kind": "reps",
+        "exercise": {
+          "id": "front-lever-row",
+          "exerciseId": "inverted-row"
+        },
+        "sets": 3,
+        "reps": 8,
+        "restSeconds": 90
+      },
+      {
+        "id": "front-lever-3",
+        "kind": "hold",
+        "exercise": {
+          "id": "front-lever-hollow",
+          "exerciseId": "hollow-body-hold"
+        },
+        "sets": 3,
+        "seconds": 25,
+        "restSeconds": 60
+      },
+      {
+        "id": "front-lever-4",
+        "kind": "hold",
+        "exercise": {
+          "id": "front-lever-hang",
+          "exerciseId": "dead-hang"
+        },
+        "sets": 3,
+        "seconds": 20,
+        "restSeconds": 60
+      }
+    ]
+  },
+  {
+    "id": "planche-preparation",
+    "name": "Planche Preparation",
+    "description": "Develop straight-arm strength, shoulder stability and body tension for planche training.",
+    "blocks": [
+      {
+        "id": "planche-1",
+        "kind": "hold",
+        "exercise": {
+          "id": "planche-plank",
+          "exerciseId": "plank"
+        },
+        "sets": 3,
+        "seconds": 30,
+        "restSeconds": 60
+      },
+      {
+        "id": "planche-2",
+        "kind": "reps",
+        "exercise": {
+          "id": "planche-push",
+          "exerciseId": "pseudo-planche-push-up"
+        },
+        "sets": 3,
+        "reps": 4,
+        "restSeconds": 120
+      },
+      {
+        "id": "planche-3",
+        "kind": "reps",
+        "exercise": {
+          "id": "planche-standard-push",
+          "exerciseId": "push-up"
+        },
+        "sets": 3,
+        "reps": 8,
+        "restSeconds": 90
+      },
+      {
+        "id": "planche-4",
+        "kind": "hold",
+        "exercise": {
+          "id": "planche-hollow",
+          "exerciseId": "hollow-body-hold"
+        },
+        "sets": 3,
+        "seconds": 20,
+        "restSeconds": 60
+      }
+    ]
+  },
+  {
+    "id": "full-body-conditioning",
+    "name": "Full Body Conditioning",
+    "description": "Improve muscular endurance through alternating bodyweight EMOM exercises.",
+    "blocks": [
+      {
+        "id": "conditioning-1",
+        "kind": "emom",
+        "minutes": 12,
+        "minutePattern": [
+          {
+            "tasks": [
+              {
+                "exercise": {
+                  "id": "conditioning-push",
+                  "exerciseId": "push-up"
+                },
+                "amount": { "kind": "reps", "reps": 6 }
+              }
+            ]
+          },
+          {
+            "tasks": [
+              {
+                "exercise": {
+                  "id": "conditioning-squat",
+                  "exerciseId": "bodyweight-squat"
+                },
+                "amount": { "kind": "reps", "reps": 10 }
+              }
+            ]
+          },
+          {
+            "tasks": [
+              {
+                "exercise": {
+                  "id": "conditioning-crunch",
+                  "exerciseId": "reverse-crunch"
+                },
+                "amount": { "kind": "reps", "reps": 8 }
+              }
+            ]
+          },
+          {
+            "tasks": [
+              {
+                "exercise": {
+                  "id": "conditioning-row",
+                  "exerciseId": "inverted-row"
+                },
+                "amount": { "kind": "reps", "reps": 6 }
+              }
+            ]
+          }
+        ]
       }
     ]
   }

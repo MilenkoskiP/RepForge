@@ -12,8 +12,6 @@ export type WorkAmount = TimeOrDistance | Reps | Calories;
 export interface PlannedExercise {
   readonly id: string;
   readonly exerciseId: string;
-  readonly weightKg?: number;
-  readonly assistanceKg?: number;
   readonly additionalEquipment?: readonly string[];
   readonly intensity?: Intensity;
   readonly tempo?: string;

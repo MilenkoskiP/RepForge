@@ -10,8 +10,6 @@ export interface ExerciseResult {
   readonly seconds?: number;
   readonly distanceMeters?: number;
   readonly calories?: number;
-  readonly weightKg?: number;
-  readonly assistanceKg?: number;
   readonly difficulty?: Difficulty;
   readonly notes?: string;
 }
