@@ -252,3 +252,30 @@ and verified the automated tests and production build.
 - Create separate page components.
 - Configure navigation and routing.
 - Start working on the application styling.
+
+## December 9–10, 2026 — Calisthenics progression system
+
+### Work completed
+- Expanded the exercise library to 87 calisthenics exercises.
+- Expanded the workout database to 15 predefined workouts.
+- Adjusted the exercise, workout and session models to focus on bodyweight training.
+- Created 13 calisthenics progression tracks with 85 individual levels.
+- Connected progression data to the application's DataService.
+- Designed the progression page with progress bars and level requirements.
+- Implemented locked, unlocked and completed level states.
+- Added manual performance recording and automatic sequential level unlocking.
+
+### Decisions
+- Each skill tree has a different number of levels depending on the movement.
+- Exercises can appear in multiple levels with different performance requirements.
+- Users must achieve the required repetitions or hold duration to complete a level.
+- Advanced unilateral movements use the performance achieved on the weaker side.
+
+### Testing
+- Verified that all 87 exercise IDs are unique.
+- Verified that all 85 progression level IDs are unique.
+- Confirmed that no progression exercise references are missing.
+- Tested performance validation, level unlocking and progress bars.
+
+### AI assistance
+Used ChatGPT to help structure the progression database,
