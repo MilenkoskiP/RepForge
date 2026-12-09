@@ -1,0 +1,518 @@
+[
+  {
+    "id": "push-up-progression",
+    "name": "Push-up Mastery",
+    "description": "Develop pushing strength from beginner push-ups to advanced single-arm movements.",
+    "levels": [
+      {
+        "id": "push-up-progression-wall-push-up",
+        "exerciseId": "wall-push-up",
+        "requirement": { "kind": "reps", "reps": 15 }
+      },
+      {
+        "id": "push-up-progression-incline-push-up",
+        "exerciseId": "incline-push-up",
+        "requirement": { "kind": "reps", "reps": 15 }
+      },
+      {
+        "id": "push-up-progression-knee-push-up",
+        "exerciseId": "knee-push-up",
+        "requirement": { "kind": "reps", "reps": 15 }
+      },
+      {
+        "id": "push-up-first-five",
+        "exerciseId": "push-up",
+        "requirement": { "kind": "reps", "reps": 5 }
+      },
+      {
+        "id": "push-up-level-1",
+        "exerciseId": "push-up",
+        "requirement": { "kind": "reps", "reps": 15 }
+      },
+      {
+        "id": "push-up-progression-diamond-push-up",
+        "exerciseId": "diamond-push-up",
+        "requirement": { "kind": "reps", "reps": 10 }
+      },
+      {
+        "id": "push-up-level-5",
+        "exerciseId": "decline-push-up",
+        "requirement": { "kind": "reps", "reps": 12 }
+      },
+      {
+        "id": "push-up-progression-archer-push-up",
+        "exerciseId": "archer-push-up",
+        "requirement": { "kind": "reps", "reps": 6 }
+      },
+      {
+        "id": "push-up-progression-assisted-one-arm-push-up",
+        "exerciseId": "assisted-one-arm-push-up",
+        "requirement": { "kind": "reps", "reps": 5 }
+      },
+      {
+        "id": "push-up-progression-one-arm-push-up",
+        "exerciseId": "one-arm-push-up",
+        "requirement": { "kind": "reps", "reps": 3 }
+      }
+    ]
+  },
+  {
+    "id": "pull-up-progression",
+    "name": "Pull-up Mastery",
+    "description": "Build grip strength, pulling strength and advanced single-arm control.",
+    "levels": [
+      {
+        "id": "pull-up-level-1",
+        "exerciseId": "dead-hang",
+        "requirement": { "kind": "hold", "seconds": 30 }
+      },
+      {
+        "id": "pull-up-progression-active-hang",
+        "exerciseId": "active-hang",
+        "requirement": { "kind": "hold", "seconds": 20 }
+      },
+      {
+        "id": "pull-up-progression-scapular-pull-up",
+        "exerciseId": "scapular-pull-up",
+        "requirement": { "kind": "reps", "reps": 10 }
+      },
+      {
+        "id": "pull-up-level-2",
+        "exerciseId": "inverted-row",
+        "requirement": { "kind": "reps", "reps": 12 }
+      },
+      {
+        "id": "pull-up-progression-negative-pull-up",
+        "exerciseId": "negative-pull-up",
+        "requirement": { "kind": "reps", "reps": 5 }
+      },
+      {
+        "id": "pull-up-first-rep",
+        "exerciseId": "pull-up",
+        "requirement": { "kind": "reps", "reps": 1 }
+      },
+      {
+        "id": "pull-up-first-five",
+        "exerciseId": "pull-up",
+        "requirement": { "kind": "reps", "reps": 5 }
+      },
+      {
+        "id": "pull-up-level-3",
+        "exerciseId": "pull-up",
+        "requirement": { "kind": "reps", "reps": 10 }
+      },
+      {
+        "id": "pull-up-progression-archer-pull-up",
+        "exerciseId": "archer-pull-up",
+        "requirement": { "kind": "reps", "reps": 5 }
+      },
+      {
+        "id": "pull-up-progression-assisted-one-arm-pull-up",
+        "exerciseId": "assisted-one-arm-pull-up",
+        "requirement": { "kind": "reps", "reps": 3 }
+      },
+      {
+        "id": "pull-up-progression-one-arm-pull-up",
+        "exerciseId": "one-arm-pull-up",
+        "requirement": { "kind": "reps", "reps": 1 }
+      }
+    ]
+  },
+  {
+    "id": "dip-progression",
+    "name": "Dip Mastery",
+    "description": "Develop upper body support, pushing strength and stability.",
+    "levels": [
+      {
+        "id": "dip-progression-dip-support-hold",
+        "exerciseId": "dip-support-hold",
+        "requirement": { "kind": "hold", "seconds": 30 }
+      },
+      {
+        "id": "dip-progression-assisted-dip",
+        "exerciseId": "assisted-dip",
+        "requirement": { "kind": "reps", "reps": 12 }
+      },
+      {
+        "id": "dip-progression-negative-dip",
+        "exerciseId": "negative-dip",
+        "requirement": { "kind": "reps", "reps": 6 }
+      },
+      {
+        "id": "dip-first-rep",
+        "exerciseId": "dip",
+        "requirement": { "kind": "reps", "reps": 1 }
+      },
+      {
+        "id": "dip-first-five",
+        "exerciseId": "dip",
+        "requirement": { "kind": "reps", "reps": 5 }
+      },
+      {
+        "id": "dip-level-1",
+        "exerciseId": "dip",
+        "requirement": { "kind": "reps", "reps": 12 }
+      },
+      {
+        "id": "dip-progression-ring-dip",
+        "exerciseId": "ring-dip",
+        "requirement": { "kind": "reps", "reps": 8 }
+      }
+    ]
+  },
+  {
+    "id": "squat-progression",
+    "name": "Squat Mastery",
+    "description": "Build lower body strength, mobility and single-leg control.",
+    "levels": [
+      {
+        "id": "squat-level-1",
+        "exerciseId": "bodyweight-squat",
+        "requirement": { "kind": "reps", "reps": 20 }
+      },
+      {
+        "id": "squat-progression-split-squat",
+        "exerciseId": "split-squat",
+        "requirement": { "kind": "reps", "reps": 12 }
+      },
+      {
+        "id": "squat-progression-assisted-pistol-squat",
+        "exerciseId": "assisted-pistol-squat",
+        "requirement": { "kind": "reps", "reps": 8 }
+      },
+      {
+        "id": "squat-progression-box-pistol-squat",
+        "exerciseId": "box-pistol-squat",
+        "requirement": { "kind": "reps", "reps": 8 }
+      },
+      {
+        "id": "squat-progression-pistol-squat",
+        "exerciseId": "pistol-squat",
+        "requirement": { "kind": "reps", "reps": 5 }
+      }
+    ]
+  },
+  {
+    "id": "core-progression",
+    "name": "Core Mastery",
+    "description": "Develop abdominal strength, stability and full-body tension.",
+    "levels": [
+      {
+        "id": "core-progression-dead-bug",
+        "exerciseId": "dead-bug",
+        "requirement": { "kind": "reps", "reps": 12 }
+      },
+      {
+        "id": "core-level-1",
+        "exerciseId": "plank",
+        "requirement": { "kind": "hold", "seconds": 45 }
+      },
+      {
+        "id": "core-level-2",
+        "exerciseId": "reverse-crunch",
+        "requirement": { "kind": "reps", "reps": 15 }
+      },
+      {
+        "id": "core-level-4",
+        "exerciseId": "hollow-body-hold",
+        "requirement": { "kind": "hold", "seconds": 30 }
+      },
+      {
+        "id": "core-progression-hanging-knee-raise",
+        "exerciseId": "hanging-knee-raise",
+        "requirement": { "kind": "reps", "reps": 12 }
+      },
+      {
+        "id": "core-progression-hanging-leg-raise",
+        "exerciseId": "hanging-leg-raise",
+        "requirement": { "kind": "reps", "reps": 10 }
+      },
+      {
+        "id": "core-progression-tuck-dragon-flag",
+        "exerciseId": "tuck-dragon-flag",
+        "requirement": { "kind": "reps", "reps": 5 }
+      },
+      {
+        "id": "core-progression-dragon-flag",
+        "exerciseId": "dragon-flag",
+        "requirement": { "kind": "reps", "reps": 5 }
+      }
+    ]
+  },
+  {
+    "id": "handstand-progression",
+    "name": "Handstand Mastery",
+    "description": "Develop inverted balance, shoulder stability and body control.",
+    "levels": [
+      {
+        "id": "handstand-progression-wall-walk",
+        "exerciseId": "wall-walk",
+        "requirement": { "kind": "reps", "reps": 5 }
+      },
+      {
+        "id": "wall-handstand-15",
+        "exerciseId": "wall-handstand-hold",
+        "requirement": { "kind": "hold", "seconds": 15 }
+      },
+      {
+        "id": "wall-handstand-30",
+        "exerciseId": "wall-handstand-hold",
+        "requirement": { "kind": "hold", "seconds": 30 }
+      },
+      {
+        "id": "handstand-level-3",
+        "exerciseId": "wall-handstand-hold",
+        "requirement": { "kind": "hold", "seconds": 45 }
+      },
+      {
+        "id": "handstand-progression-wall-handstand-shoulder-tap",
+        "exerciseId": "wall-handstand-shoulder-tap",
+        "requirement": { "kind": "reps", "reps": 10 }
+      },
+      {
+        "id": "freestanding-handstand-5",
+        "exerciseId": "freestanding-handstand",
+        "requirement": { "kind": "hold", "seconds": 5 }
+      },
+      {
+        "id": "freestanding-handstand-10",
+        "exerciseId": "freestanding-handstand",
+        "requirement": { "kind": "hold", "seconds": 10 }
+      },
+      {
+        "id": "handstand-progression-freestanding-handstand",
+        "exerciseId": "freestanding-handstand",
+        "requirement": { "kind": "hold", "seconds": 20 }
+      }
+    ]
+  },
+  {
+    "id": "handstand-push-up-mastery",
+    "name": "Handstand Push-up Mastery",
+    "description": "Develop vertical pushing strength and advanced inverted control.",
+    "levels": [
+      {
+        "id": "handstand-push-up-mastery-pike-push-up",
+        "exerciseId": "pike-push-up",
+        "requirement": { "kind": "reps", "reps": 12 }
+      },
+      {
+        "id": "handstand-push-up-mastery-elevated-pike-push-up",
+        "exerciseId": "elevated-pike-push-up",
+        "requirement": { "kind": "reps", "reps": 10 }
+      },
+      {
+        "id": "handstand-push-up-mastery-partial-wall-handstand-push-up",
+        "exerciseId": "partial-wall-handstand-push-up",
+        "requirement": { "kind": "reps", "reps": 8 }
+      },
+      {
+        "id": "handstand-push-up-mastery-wall-handstand-push-up",
+        "exerciseId": "wall-handstand-push-up",
+        "requirement": { "kind": "reps", "reps": 5 }
+      },
+      {
+        "id": "handstand-push-up-mastery-freestanding-handstand-push-up",
+        "exerciseId": "freestanding-handstand-push-up",
+        "requirement": { "kind": "reps", "reps": 3 }
+      }
+    ]
+  },
+  {
+    "id": "l-sit-mastery",
+    "name": "L-sit Mastery",
+    "description": "Develop compression strength and static body control.",
+    "levels": [
+      {
+        "id": "l-sit-mastery-tuck-l-sit",
+        "exerciseId": "tuck-l-sit",
+        "requirement": { "kind": "hold", "seconds": 20 }
+      },
+      {
+        "id": "l-sit-mastery-one-leg-l-sit",
+        "exerciseId": "one-leg-l-sit",
+        "requirement": { "kind": "hold", "seconds": 15 }
+      },
+      {
+        "id": "l-sit-mastery-l-sit",
+        "exerciseId": "l-sit",
+        "requirement": { "kind": "hold", "seconds": 20 }
+      },
+      {
+        "id": "l-sit-mastery-v-sit",
+        "exerciseId": "v-sit",
+        "requirement": { "kind": "hold", "seconds": 10 }
+      }
+    ]
+  },
+  {
+    "id": "muscle-up-mastery",
+    "name": "Muscle-up Mastery",
+    "description": "Develop explosive pulling, transition control and bar support strength.",
+    "levels": [
+      {
+        "id": "muscle-up-mastery-chest-to-bar-pull-up",
+        "exerciseId": "chest-to-bar-pull-up",
+        "requirement": { "kind": "reps", "reps": 8 }
+      },
+      {
+        "id": "muscle-up-mastery-straight-bar-dip",
+        "exerciseId": "straight-bar-dip",
+        "requirement": { "kind": "reps", "reps": 10 }
+      },
+      {
+        "id": "muscle-up-mastery-explosive-pull-up",
+        "exerciseId": "explosive-pull-up",
+        "requirement": { "kind": "reps", "reps": 5 }
+      },
+      {
+        "id": "muscle-up-mastery-assisted-muscle-up",
+        "exerciseId": "assisted-muscle-up",
+        "requirement": { "kind": "reps", "reps": 5 }
+      },
+      {
+        "id": "muscle-up-mastery-negative-muscle-up",
+        "exerciseId": "negative-muscle-up",
+        "requirement": { "kind": "reps", "reps": 3 }
+      },
+      {
+        "id": "muscle-up-first-rep",
+        "exerciseId": "muscle-up",
+        "requirement": { "kind": "reps", "reps": 1 }
+      },
+      {
+        "id": "muscle-up-mastery-muscle-up",
+        "exerciseId": "muscle-up",
+        "requirement": { "kind": "reps", "reps": 3 }
+      }
+    ]
+  },
+  {
+    "id": "front-lever-mastery",
+    "name": "Front Lever Mastery",
+    "description": "Develop straight-arm pulling strength and horizontal body tension.",
+    "levels": [
+      {
+        "id": "front-lever-mastery-active-hang",
+        "exerciseId": "active-hang",
+        "requirement": { "kind": "hold", "seconds": 30 }
+      },
+      {
+        "id": "front-lever-mastery-tuck-front-lever",
+        "exerciseId": "tuck-front-lever",
+        "requirement": { "kind": "hold", "seconds": 20 }
+      },
+      {
+        "id": "front-lever-mastery-advanced-tuck-front-lever",
+        "exerciseId": "advanced-tuck-front-lever",
+        "requirement": { "kind": "hold", "seconds": 15 }
+      },
+      {
+        "id": "front-lever-mastery-one-leg-front-lever",
+        "exerciseId": "one-leg-front-lever",
+        "requirement": { "kind": "hold", "seconds": 12 }
+      },
+      {
+        "id": "front-lever-mastery-straddle-front-lever",
+        "exerciseId": "straddle-front-lever",
+        "requirement": { "kind": "hold", "seconds": 10 }
+      },
+      {
+        "id": "front-lever-mastery-front-lever",
+        "exerciseId": "front-lever",
+        "requirement": { "kind": "hold", "seconds": 10 }
+      }
+    ]
+  },
+  {
+    "id": "back-lever-mastery",
+    "name": "Back Lever Mastery",
+    "description": "Develop straight-arm strength and horizontal body control.",
+    "levels": [
+      {
+        "id": "back-lever-mastery-tuck-back-lever",
+        "exerciseId": "tuck-back-lever",
+        "requirement": { "kind": "hold", "seconds": 20 }
+      },
+      {
+        "id": "back-lever-mastery-advanced-tuck-back-lever",
+        "exerciseId": "advanced-tuck-back-lever",
+        "requirement": { "kind": "hold", "seconds": 15 }
+      },
+      {
+        "id": "back-lever-mastery-straddle-back-lever",
+        "exerciseId": "straddle-back-lever",
+        "requirement": { "kind": "hold", "seconds": 10 }
+      },
+      {
+        "id": "back-lever-mastery-back-lever",
+        "exerciseId": "back-lever",
+        "requirement": { "kind": "hold", "seconds": 10 }
+      }
+    ]
+  },
+  {
+    "id": "planche-mastery",
+    "name": "Planche Mastery",
+    "description": "Develop straight-arm pushing strength, balance and full-body tension.",
+    "levels": [
+      {
+        "id": "planche-mastery-planche-lean",
+        "exerciseId": "planche-lean",
+        "requirement": { "kind": "hold", "seconds": 30 }
+      },
+      {
+        "id": "planche-mastery-tuck-planche",
+        "exerciseId": "tuck-planche",
+        "requirement": { "kind": "hold", "seconds": 20 }
+      },
+      {
+        "id": "planche-mastery-advanced-tuck-planche",
+        "exerciseId": "advanced-tuck-planche",
+        "requirement": { "kind": "hold", "seconds": 15 }
+      },
+      {
+        "id": "planche-mastery-straddle-planche",
+        "exerciseId": "straddle-planche",
+        "requirement": { "kind": "hold", "seconds": 10 }
+      },
+      {
+        "id": "planche-mastery-planche",
+        "exerciseId": "planche",
+        "requirement": { "kind": "hold", "seconds": 10 }
+      }
+    ]
+  },
+  {
+    "id": "human-flag-mastery",
+    "name": "Human Flag Mastery",
+    "description": "Develop lateral core strength, shoulder stability and body control.",
+    "levels": [
+      {
+        "id": "human-flag-mastery-side-plank",
+        "exerciseId": "side-plank",
+        "requirement": { "kind": "hold", "seconds": 45 }
+      },
+      {
+        "id": "human-flag-mastery-vertical-flag-hold",
+        "exerciseId": "vertical-flag-hold",
+        "requirement": { "kind": "hold", "seconds": 20 }
+      },
+      {
+        "id": "human-flag-mastery-tuck-human-flag",
+        "exerciseId": "tuck-human-flag",
+        "requirement": { "kind": "hold", "seconds": 15 }
+      },
+      {
+        "id": "human-flag-mastery-straddle-human-flag",
+        "exerciseId": "straddle-human-flag",
+        "requirement": { "kind": "hold", "seconds": 10 }
+      },
+      {
+        "id": "human-flag-mastery-human-flag",
+        "exerciseId": "human-flag",
+        "requirement": { "kind": "hold", "seconds": 10 }
+      }
+    ]
+  }
+]
