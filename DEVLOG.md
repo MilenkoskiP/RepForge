@@ -355,3 +355,75 @@ exercise library and progression features in the browser.
 - Implement data import and export as requested by the professor.
 - Complete application testing and documentation before the
   December 14 checkpoint.
+
+## December 11, 2026 - Custom Workout Builder
+
+### What I worked on
+
+- Implemented the custom workout builder.
+- Added a searchable exercise selector.
+- Implemented repetitions, isometric holds, EMOM,
+  AMRAP, interval, circuit and duration training.
+- Added workout block configuration and previews.
+- Updated the exercise database with supported
+  training targets.
+- Improved form styling and input alignment.
+
+### Decisions
+
+- Decided that exercises can support repetitions,
+  isometric holds or both.
+- Stored exercise compatibility in the exercise
+  database instead of hardcoding it in the component.
+- Reused the existing workout models where possible.
+- Extended the duration model to distinguish static
+  holds from continuous repetitions.
+- Decided to postpone detailed visual improvements
+  until the testing stage.
+
+### Problems and Solutions
+
+- The exercise dropdown did not display typed text.
+  Replaced it with a searchable selector.
+- Plank could incorrectly be configured using
+  repetitions. Added exercise compatibility rules.
+- The database update script was initially placed
+  in the wrong directory. Moved it to the project root.
+- Fixed missing CSS styles and misaligned form inputs.
+
+### Testing
+
+- Updated and classified all 87 exercises.
+- Performed initial browser testing of the workout
+  builder and training methods.
+- Tested EMOM patterns and AMRAP rounds.
+- Tested interval stations with active and passive
+  recovery.
+- Checked circuit configuration and duration blocks.
+- Full regression testing is still pending.
+
+### AI Usage
+
+I used ChatGPT extensively to generate and revise
+TypeScript, HTML and CSS, research exercise
+compatibility and troubleshoot implementation issues.
+
+I directed the functionality, integrated the code,
+tested it in the browser and identified problems
+with exercise compatibility and the interface.
+
+The initial implementation incorrectly allowed
+static exercises to use repetition targets.
+I requested changes to support the correct
+exercise types, including exercises that can
+be performed both dynamically and isometrically.
+
+Further code review and testing are needed.
+
+### Next Steps
+
+- Implement saving, editing and deleting workouts.
+- Implement personalized weekly planning.
+- Review the workout builder implementation.
+- Improve component organization where necessary.
+- Prepare the application for deployment.
