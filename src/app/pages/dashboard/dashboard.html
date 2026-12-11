@@ -1,0 +1,31 @@
+<h2>Dashboard</h2>
+
+<p>Welcome to RepForge, your personal calisthenics workout planner.</p>
+
+<h3>Application overview</h3>
+
+<div class="stats-grid">
+  <article class="stat-card">
+    <h3>Exercises</h3>
+    <span class="stat-value">
+      {{ dataService.exercises().length }}
+    </span>
+    <p>Available exercises</p>
+  </article>
+
+  <article class="stat-card">
+    <h3>Workouts</h3>
+    <span class="stat-value">
+      {{ dataService.workouts().length }}
+    </span>
+    <p>Available workout plans</p>
+  </article>
+
+  <article class="stat-card">
+    <h3>Routines</h3>
+    <span class="stat-value">
+      {{ dataService.routines().length }}
+    </span>
+    <p>Weekly training routines</p>
+  </article>
+</div>
