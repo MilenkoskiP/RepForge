@@ -279,3 +279,79 @@ and verified the automated tests and production build.
 
 ### AI assistance
 Used ChatGPT to help structure the progression database,
+implement the progression service and interface, and check the
+exercise references and intermediate skill levels.
+
+### Next Steps
+
+- Add exercise search, filtering and expandable details.
+- Save completed progression levels using Local Storage.
+- Connect skill progression to the dashboard.
+
+## December 10, 2026 - Exercise Library, Persistent Progression and Dashboard
+
+### What I worked on
+
+- Added exercise search and filters for muscle groups,
+  equipment and training types.
+- Added combined filtering, result counts and a filter reset button.
+- Added expandable exercise details and related skill trees.
+- Improved the spacing and alignment of exercise cards.
+- Added Local Storage support to the progression service.
+- Added validation and error handling for saved progression data.
+- Improved sequential level validation so later levels cannot
+  be counted before earlier levels are completed.
+- Prepared dashboard updates with dynamic skill progression
+  statistics, active skill trees, next challenges and quick links.
+
+### Decisions
+
+- Generate filter options from the exercise database rather
+  than hardcoding them.
+- Display exercise details inside the exercise cards instead
+  of creating a separate page for each exercise.
+- Store completed level IDs in Local Storage without a backend
+  or user accounts.
+- Calculate dashboard statistics using the data and progression
+  services instead of hardcoding the values.
+- Schedule comprehensive application testing for December 13.
+
+### Problems and Solutions
+
+- Exercise cards had inconsistent heights and button positions
+  because the amount of content varied between exercises.
+- Adjusted the grid and card spacing to improve alignment when
+  details are closed and avoid stretching other cards when
+  details are open.
+- Completed progression levels previously reset after refreshing
+  the browser. Added Local Storage to restore saved progress.
+
+### Testing
+
+- Checked exercise filtering, exercise details and card appearance
+  in the browser.
+- Verified that completed levels remain saved after refreshing
+  and reopening the browser.
+- Verified that a result below the required target does not
+  unlock the next level.
+- Ran the TypeScript check and Angular development build
+  successfully after adding persistent progression.
+- Dashboard-specific testing and the full regression test
+  remain to be completed.
+
+### AI Usage
+
+I used ChatGPT to help implement search and filtering, improve
+CSS layouts, add Local Storage, understand Angular computed
+properties and prepare the dashboard changes. I tested the
+exercise library and progression features in the browser.
+
+### Next Steps
+
+- Verify the updated dashboard and commit the current changes.
+- Implement the custom workout builder and weekly planner.
+- Add workout sessions, timers, history and progress charts.
+- Add preferences and light/dark theme switching.
+- Implement data import and export as requested by the professor.
+- Complete application testing and documentation before the
+  December 14 checkpoint.
