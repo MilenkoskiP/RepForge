@@ -1,0 +1,196 @@
+.filter-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  padding: 24px;
+  margin-top: 24px;
+  background-color: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+}
+
+.search-field,
+.filter-field {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+
+.filter-panel label {
+  color: var(--text);
+  font-size: 14px;
+  font-weight: bold;
+}
+
+.filter-panel input,
+.filter-panel select {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 12px;
+  color: var(--text);
+  background-color: var(--background);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  font: inherit;
+}
+
+.filter-panel input:focus,
+.filter-panel select:focus {
+  outline: 1px solid var(--primary);
+}
+
+.filter-grid {
+  display: grid;
+  grid-template-columns:
+    repeat(auto-fit, minmax(min(180px, 100%), 1fr));
+  gap: 16px;
+}
+
+.clear-button {
+  align-self: flex-start;
+  padding: 10px 18px;
+  color: var(--text);
+  background-color: var(--surface-hover);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  font: inherit;
+  cursor: pointer;
+}
+
+.clear-button:hover {
+  color: var(--primary);
+  border-color: var(--primary);
+}
+
+.result-count {
+  margin: 24px 0 16px;
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.exercise-grid {
+  display: grid;
+  grid-template-columns:
+    repeat(auto-fit, minmax(min(280px, 100%), 1fr));
+  align-items: stretch;
+  gap: 24px;
+}
+
+.exercise-card {
+  display: flex;
+  flex-direction: column;
+  padding: 24px;
+  margin: 0;
+  background-color: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  transition: border-color 0.2s;
+}
+
+.exercise-card:hover {
+  border-color: var(--primary);
+}
+
+.exercise-card h3 {
+  margin: 0 0 18px;
+  color: var(--primary);
+  font-size: 21px;
+}
+
+.exercise-card h4 {
+  margin: auto 0 8px;
+  padding-top: 16px;
+  color: var(--text);
+  font-size: 14px;
+}
+
+.exercise-card p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.tag,
+.training-tag {
+  padding: 6px 10px;
+  border-radius: 6px;
+  font-size: 12px;
+}
+
+.tag {
+  background-color: var(--surface-hover);
+  border: 1px solid var(--border);
+  color: var(--text);
+}
+
+.training-tag {
+  background-color: var(--background);
+  border: 1px solid var(--border);
+  color: var(--primary);
+}
+
+.details-button {
+  width: 100%;
+  padding: 12px;
+  margin-top: 24px;
+  background-color: transparent;
+  border: 1px solid var(--primary);
+  border-radius: 8px;
+  color: var(--primary);
+  font: inherit;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+.details-button:hover {
+  background-color: var(--primary);
+  color: var(--background);
+}
+
+.exercise-details {
+  padding-top: 12px;
+  margin-top: 18px;
+  border-top: 1px solid var(--border);
+}
+
+.exercise-details .related-track {
+  padding: 10px;
+  margin-top: 8px;
+  background-color: var(--background);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  color: var(--primary);
+}
+
+.empty-state {
+  grid-column: 1 / -1;
+  padding: 40px 20px;
+  text-align: center;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background-color: var(--surface);
+}
+
+.empty-state h3 {
+  color: var(--primary);
+}
+
+.empty-state p {
+  color: var(--muted);
+}
+
+.empty-state button {
+  margin-top: 16px;
+}
+
+.exercise-grid:has(.exercise-details) {
+  align-items: start;
+}

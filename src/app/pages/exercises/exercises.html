@@ -1,0 +1,246 @@
+<h2>Exercise Library</h2>
+
+<p>
+  Discover calisthenics exercises, develop your strength
+  and master new skills.
+</p>
+
+@if (dataService.loading()) {
+
+  <p>Loading exercises...</p>
+
+} @else if (dataService.error()) {
+
+  <p>{{ dataService.error() }}</p>
+
+} @else {
+
+  <section class="filter-panel">
+
+    <div class="search-field">
+
+      <label for="exercise-search">
+        Search exercises
+      </label>
+
+      <input
+        id="exercise-search"
+        #searchInput
+        type="search"
+        placeholder="Search by exercise name..."
+        [value]="searchTerm()"
+        (input)="searchTerm.set(searchInput.value)"
+      />
+
+    </div>
+
+    <div class="filter-grid">
+
+      <div class="filter-field">
+
+        <label for="muscle-filter">
+          Muscle group
+        </label>
+
+        <select
+          id="muscle-filter"
+          #muscleSelect
+          [value]="selectedMuscle()"
+          (change)="selectedMuscle.set(muscleSelect.value)"
+        >
+
+          <option value="">All muscle groups</option>
+
+          @for (muscle of muscleGroups(); track muscle) {
+            <option [value]="muscle">
+              {{ muscle }}
+            </option>
+          }
+
+        </select>
+
+      </div>
+
+      <div class="filter-field">
+
+        <label for="equipment-filter">
+          Equipment
+        </label>
+
+        <select
+          id="equipment-filter"
+          #equipmentSelect
+          [value]="selectedEquipment()"
+          (change)="selectedEquipment.set(equipmentSelect.value)"
+        >
+
+          <option value="">All equipment</option>
+
+          @for (equipment of equipmentOptions(); track equipment) {
+            <option [value]="equipment">
+              {{ equipment }}
+            </option>
+          }
+
+        </select>
+
+      </div>
+
+      <div class="filter-field">
+
+        <label for="training-filter">
+          Training type
+        </label>
+
+        <select
+          id="training-filter"
+          #trainingSelect
+          [value]="selectedTrainingType()"
+          (change)="selectedTrainingType.set(trainingSelect.value)"
+        >
+
+          <option value="">All training types</option>
+
+          @for (type of trainingTypes(); track type) {
+            <option [value]="type">
+              {{ formatTrainingType(type) }}
+            </option>
+          }
+
+        </select>
+
+      </div>
+
+    </div>
+
+    <button
+      class="clear-button"
+      type="button"
+      (click)="clearFilters()"
+    >
+      Clear Filters
+    </button>
+
+  </section>
+
+  <p class="result-count">
+
+    Showing {{ filteredExercises().length }}
+    of {{ dataService.exercises().length }} exercises
+
+  </p>
+
+  <div class="exercise-grid">
+
+    @for (exercise of filteredExercises(); track exercise.id) {
+
+      <article class="exercise-card">
+
+        <h3>{{ exercise.name }}</h3>
+
+        <h4>Muscle groups</h4>
+
+        <div class="tags">
+
+          @for (muscle of exercise.muscleGroups; track $index) {
+
+            <span class="tag">
+              {{ muscle }}
+            </span>
+
+          }
+
+        </div>
+
+        <h4>Equipment</h4>
+
+        <p>
+          {{ getEquipment(exercise).join(', ') }}
+        </p>
+
+        <h4>Training types</h4>
+
+        <div class="tags">
+
+          @for (type of exercise.trainingTypes; track $index) {
+
+            <span class="training-tag">
+              {{ formatTrainingType(type) }}
+            </span>
+
+          }
+
+        </div>
+
+        <button
+          class="details-button"
+          type="button"
+          [attr.aria-expanded]="selectedExerciseId() === exercise.id"
+          (click)="toggleDetails(exercise.id)"
+        >
+
+          {{ selectedExerciseId() === exercise.id
+            ? 'Hide Details'
+            : 'View Details'
+          }}
+
+        </button>
+
+        @if (selectedExerciseId() === exercise.id) {
+
+          <div class="exercise-details">
+
+            <h4>About this exercise</h4>
+
+            <p>{{ exercise.description }}</p>
+
+            <h4>Related skill trees</h4>
+
+            @for (
+              track of getRelatedProgressions(exercise.id);
+              track track.id
+            ) {
+
+              <p class="related-track">
+                {{ track.name }}
+              </p>
+
+            } @empty {
+
+              <p>
+                This is a supporting training exercise.
+              </p>
+
+            }
+
+          </div>
+
+        }
+
+      </article>
+
+    } @empty {
+
+      <div class="empty-state">
+
+        <h3>No exercises found</h3>
+
+        <p>
+          Try a different search or change your filters.
+        </p>
+
+        <button
+          class="clear-button"
+          type="button"
+          (click)="clearFilters()"
+        >
+          Reset Filters
+        </button>
+
+      </div>
+
+    }
+
+  </div>
+
+}
