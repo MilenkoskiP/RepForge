@@ -1,27 +1,26 @@
-<h1>{{ title() }}</h1>
-<p>Workout Planner & Progress Tracker</p>
+<header>
+  <h1>{{ title() }}</h1>
+  <p>Workout Planner & Progress Tracker</p>
+</header>
 
-@if (dataService.loading()) {
-  <p>Loading workout data...</p>
-} @else if (dataService.error()) {
-  <p>{{ dataService.error() }}</p>
-  <button (click)="dataService.loadData()">Try again</button>
-} @else {
-  <h2>Application data</h2>
+<nav>
+  <a routerLink="/" routerLinkActive="active"
+     [routerLinkActiveOptions]="{ exact: true }">Dashboard</a>
+  <a routerLink="/exercises" routerLinkActive="active">Exercises</a>
+  <a routerLink="/workouts" routerLinkActive="active">Workouts</a>
+  <a routerLink="/planner" routerLinkActive="active">Planner</a>
+  <a routerLink="/history" routerLinkActive="active">History</a>
+  <a routerLink="/progress" routerLinkActive="active">Progress</a>
+  <a routerLink="/settings" routerLinkActive="active">Settings</a>
+</nav>
 
-  <p>Exercises: {{ dataService.exercises().length }}</p>
-  <p>Workouts: {{ dataService.workouts().length }}</p>
-  <p>Routines: {{ dataService.routines().length }}</p>
-
-  <h2>Exercise Library</h2>
-
-  <ul>
-    @for (exercise of dataService.exercises(); track exercise.id) {
-      <li>{{ exercise.name }}</li>
-    } @empty {
-      <li>No exercises available.</li>
-    }
-  </ul>
-}
-
-<router-outlet />
+<main>
+  @if (dataService.loading()) {
+    <p>Loading workout data...</p>
+  } @else if (dataService.error()) {
+    <p>{{ dataService.error() }}</p>
+    <button (click)="dataService.loadData()">Try again</button>
+  } @else {
+    <router-outlet></router-outlet>
+  }
+</main>

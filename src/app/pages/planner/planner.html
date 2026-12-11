@@ -1,0 +1,29 @@
+<h2>Weekly Planner</h2>
+
+<p>View your weekly calisthenics training schedule.</p>
+
+@for (routine of dataService.routines(); track routine.id) {
+  <section>
+    <h3>{{ routine.name }}</h3>
+
+    <p>{{ routine.description }}</p>
+
+    @for (day of routine.days; track day.day) {
+      <article>
+        <h4>{{ day.day }}</h4>
+
+        @if (day.workoutIds.length === 0) {
+          <p>Rest day</p>
+        } @else {
+          <ul>
+            @for (workoutId of day.workoutIds; track workoutId) {
+              <li>{{ getWorkoutName(workoutId) }}</li>
+            }
+          </ul>
+        }
+      </article>
+    }
+  </section>
+} @empty {
+  <p>No routines available.</p>
+}

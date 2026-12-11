@@ -1,0 +1,37 @@
+<h2>Workouts</h2>
+
+<p>Browse your available calisthenics workout plans.</p>
+
+<p>Total workouts: {{ dataService.workouts().length }}</p>
+
+<div class="workout-grid">
+  @for (workout of dataService.workouts(); track workout.id) {
+    <article class="workout-card">
+      <h3>{{ workout.name }}</h3>
+
+      <p>{{ workout.description }}</p>
+
+      <div class="workout-info">
+        <strong>Workout blocks</strong>
+
+        <span class="block-count">
+          {{ workout.blocks.length }}
+        </span>
+      </div>
+
+      <div class="workout-info">
+        <strong>Training methods</strong>
+
+        <div class="training-methods">
+          @for (block of workout.blocks; track block.id) {
+            <span class="method-tag">
+              {{ block.kind }}
+            </span>
+          }
+        </div>
+      </div>
+    </article>
+  } @empty {
+    <p>No workouts available.</p>
+  }
+</div>

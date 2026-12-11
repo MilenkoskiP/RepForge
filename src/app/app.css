@@ -1,0 +1,76 @@
+:host {
+  display: block;
+  min-height: 100vh;
+}
+
+header {
+  background-color: var(--surface);
+  padding: 24px 32px;
+  border-bottom: 1px solid var(--border);
+}
+
+header h1 {
+  margin: 0;
+  color: var(--primary);
+  font-size: 32px;
+  letter-spacing: 1px;
+}
+
+header p {
+  margin: 4px 0 0;
+  font-size: 14px;
+}
+
+nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding: 16px 32px;
+  background-color: var(--surface);
+  border-bottom: 1px solid var(--border);
+}
+
+nav a {
+  padding: 10px 16px;
+  border-radius: 8px;
+  color: var(--muted);
+  font-weight: 500;
+  transition: background-color 0.2s, color 0.2s;
+}
+
+nav a:hover {
+  background-color: var(--surface-hover);
+  color: var(--text);
+}
+
+nav a.active {
+  background-color: var(--primary);
+  color: var(--background);
+  font-weight: bold;
+}
+
+main {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 32px;
+}
+
+@media (max-width: 600px) {
+  header {
+    padding: 20px;
+  }
+
+  nav {
+    padding: 12px;
+    gap: 6px;
+  }
+
+  nav a {
+    padding: 8px 12px;
+    font-size: 14px;
+  }
+
+  main {
+    padding: 20px;
+  }
+}
