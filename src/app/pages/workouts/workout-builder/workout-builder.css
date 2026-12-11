@@ -1,0 +1,386 @@
+.workout-builder {
+  padding: 24px;
+  margin: 24px 0 32px;
+  background-color: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+}
+
+.workout-builder h3 {
+  margin: 0 0 12px;
+  color: var(--primary);
+  font-size: 24px;
+}
+
+.workout-builder p {
+  color: var(--muted);
+  line-height: 1.6;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 18px;
+  min-width: 0;
+}
+
+.field label {
+  color: var(--text);
+  font-size: 14px;
+  font-weight: bold;
+}
+
+.field input,
+.field textarea,
+.field select {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 12px;
+  background-color: var(--background);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  color: var(--text);
+  font: inherit;
+}
+
+.field textarea {
+  resize: vertical;
+}
+
+.field input:focus,
+.field textarea:focus,
+.field select:focus {
+  outline: 1px solid var(--primary);
+}
+
+.block-editor {
+  padding: 20px;
+  margin-top: 24px;
+  background-color: var(--background);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+}
+
+.block-editor h4 {
+  margin: 0 0 20px;
+  color: var(--primary);
+  font-size: 18px;
+}
+
+.exercise-combobox {
+  position: relative;
+  width: 100%;
+}
+
+.exercise-input-wrapper {
+  position: relative;
+}
+
+.field .exercise-input-wrapper input {
+  padding-right: 45px;
+}
+
+.dropdown-arrow {
+  position: absolute;
+  right: 0;
+  top: 0;
+  width: 44px;
+  height: 100%;
+  padding: 0;
+  background: transparent;
+  border: none;
+  color: var(--text);
+  font-size: 20px;
+  cursor: pointer;
+}
+
+.dropdown-arrow:hover {
+  background: transparent;
+  color: var(--primary);
+}
+
+.exercise-dropdown {
+  position: absolute;
+  top: calc(100% + 4px);
+  left: 0;
+  right: 0;
+  z-index: 100;
+  max-height: 280px;
+  overflow-y: auto;
+  background-color: var(--background);
+  border: 1px solid var(--primary);
+  border-radius: 8px;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.3);
+}
+
+.exercise-option {
+  display: block;
+  width: 100%;
+  box-sizing: border-box;
+  padding: 12px 16px;
+  background-color: transparent;
+  border: none;
+  border-radius: 0;
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.exercise-option:hover,
+.exercise-option.active {
+  background-color: var(--surface-hover);
+  color: var(--primary);
+}
+
+.exercise-option.selected {
+  background-color: var(--surface);
+  color: var(--primary);
+  font-weight: bold;
+}
+
+.exercise-dropdown .no-exercises {
+  padding: 16px;
+  margin: 0;
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.exercise-dropdown::-webkit-scrollbar {
+  width: 8px;
+}
+
+.exercise-dropdown::-webkit-scrollbar-track {
+  background-color: var(--background);
+}
+
+.exercise-dropdown::-webkit-scrollbar-thumb {
+  background-color: var(--border);
+  border-radius: 8px;
+}
+
+.number-fields {
+  display: grid;
+  grid-template-columns:
+    repeat(auto-fit, minmax(min(120px, 100%), 1fr));
+  gap: 16px;
+}
+
+.number-fields input[type="number"]::-webkit-inner-spin-button,
+.number-fields input[type="number"]::-webkit-outer-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+.number-fields input[type="number"] {
+  -moz-appearance: textfield;
+  appearance: textfield;
+}
+
+.add-button {
+  width: 100%;
+  padding: 13px;
+  background-color: var(--primary);
+  color: var(--background);
+  border: none;
+  border-radius: 8px;
+  font: inherit;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+.add-button:hover {
+  opacity: 0.85;
+}
+
+.workout-builder .method-description {
+  margin: 0 0 20px;
+  font-size: 14px;
+}
+
+.emom-actions {
+  display: grid;
+  grid-template-columns:
+    repeat(auto-fit, minmax(min(200px, 100%), 1fr));
+  gap: 12px;
+  margin-bottom: 24px;
+}
+
+.secondary-button {
+  padding: 12px;
+  background-color: var(--surface);
+  color: var(--primary);
+  border: 1px solid var(--primary);
+  border-radius: 8px;
+  font: inherit;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+.secondary-button:hover:not(:disabled) {
+  background-color: var(--surface-hover);
+}
+
+.secondary-button:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.emom-pattern {
+  margin: 24px 0;
+  padding: 20px;
+  background-color: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+}
+
+.emom-pattern h4 {
+  margin: 0 0 12px;
+  color: var(--primary);
+}
+
+.emom-minute {
+  margin-top: 12px;
+  padding: 16px;
+  background-color: var(--background);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+
+.emom-minute-header {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.emom-minute-header strong {
+  color: var(--primary);
+}
+
+.emom-task {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 0;
+  border-top: 1px solid var(--border);
+}
+
+.emom-task strong {
+  color: var(--text);
+}
+
+.emom-task p {
+  margin: 4px 0 0;
+  font-size: 14px;
+}
+
+.workout-builder .emom-summary {
+  margin: 16px 0 0;
+  color: var(--primary);
+  font-size: 14px;
+}
+
+.workout-preview {
+  margin-top: 28px;
+  padding-top: 24px;
+  border-top: 1px solid var(--border);
+}
+
+.workout-preview > h4 {
+  margin: 0 0 12px;
+  color: var(--primary);
+  font-size: 20px;
+  overflow-wrap: anywhere;
+}
+
+.preview-block {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 18px;
+  margin: 12px 0;
+  background-color: var(--background);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+
+.block-information {
+  flex: 1;
+  min-width: 0;
+}
+
+.block-information h4 {
+  margin: 0 0 8px;
+  color: var(--primary);
+}
+
+.block-information p {
+  margin: 4px 0;
+  font-size: 14px;
+}
+
+.preview-emom-pattern {
+  display: grid;
+  gap: 10px;
+  margin: 16px 0;
+}
+
+.preview-emom-minute {
+  padding: 12px;
+  background-color: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+
+.preview-emom-minute strong {
+  color: var(--primary);
+}
+
+.preview-emom-minute p {
+  margin: 6px 0 0;
+}
+
+.remove-button {
+  padding: 9px 14px;
+  background-color: transparent;
+  color: #ef4444;
+  border: 1px solid #ef4444;
+  border-radius: 6px;
+  font: inherit;
+  cursor: pointer;
+}
+
+.remove-button:hover {
+  background-color: #ef4444;
+  color: #ffffff;
+}
+
+.empty-workout {
+  padding: 24px;
+  border: 1px dashed var(--border);
+  border-radius: 8px;
+  text-align: center;
+}
+
+.workout-builder .error-message {
+  color: #ef4444;
+  font-size: 14px;
+  font-weight: bold;
+}
+
+.number-fields .field {
+  justify-content: space-between;
+}
+
+.number-fields .field label {
+  flex: 1;
+}
+

@@ -1,0 +1,1595 @@
+<section class="workout-builder">
+
+  <h3>Create Workout</h3>
+
+  <p>
+    Build your own calisthenics workout by adding
+    exercises and configuring training blocks.
+  </p>
+
+  <div class="field">
+    <label for="workout-name">Workout name</label>
+
+    <input
+      id="workout-name"
+      type="text"
+      placeholder="My Upper Body Workout"
+      [(ngModel)]="workoutName"
+    />
+  </div>
+
+  <div class="field">
+    <label for="workout-description">Description</label>
+
+    <textarea
+      id="workout-description"
+      rows="3"
+      placeholder="Describe your workout..."
+      [(ngModel)]="workoutDescription"
+    ></textarea>
+  </div>
+
+  <div class="block-editor">
+
+    <h4>Add Exercise Block</h4>
+
+    <div class="field">
+      <label for="builder-method">Training method</label>
+
+      <select
+        id="builder-method"
+        [ngModel]="selectedMethod"
+        (ngModelChange)="changeMethod($event)"
+      >
+        <option value="reps">Repetitions</option>
+        <option value="hold">Isometric Hold</option>
+        <option value="emom">EMOM</option>
+        <option value="amrap">AMRAP</option>
+        <option value="interval">Interval Training</option>
+        <option value="circuit">Circuit Training</option>
+        <option value="duration">Duration Training</option>
+      </select>
+    </div>
+
+    @if (selectedMethod === 'emom') {
+
+      <p class="method-description">
+        Every Minute on the Minute. Complete the
+        exercises assigned to each minute and repeat
+        the pattern until the workout ends.
+      </p>
+
+      <div class="number-fields">
+        <div class="field">
+          <label for="emom-minutes">
+            Total EMOM duration (minutes)
+          </label>
+
+          <input
+            id="emom-minutes"
+            type="number"
+            min="1"
+            step="1"
+            [(ngModel)]="emomMinutes"
+          />
+        </div>
+      </div>
+
+    }
+
+    @if (selectedMethod === 'amrap') {
+
+      <p class="method-description">
+        As Many Rounds or Repetitions As Possible.
+        Choose how you want to challenge yourself.
+      </p>
+
+      <div class="field">
+        <label for="amrap-mode">AMRAP mode</label>
+
+        <select
+          id="amrap-mode"
+          [ngModel]="amrapMode"
+          (ngModelChange)="changeAmrapMode($event)"
+        >
+          <option value="rounds">
+            Maximum Rounds
+          </option>
+
+          <option value="max-output">
+            Maximum Repetitions in Time
+          </option>
+
+          <option value="max-reps-sets">
+            Maximum Repetitions per Set
+          </option>
+        </select>
+      </div>
+
+      @if (amrapMode === 'rounds') {
+
+        <p class="method-description">
+          Complete as many rounds of the selected
+          exercises as possible within the time limit.
+        </p>
+
+      } @else if (amrapMode === 'max-output') {
+
+        <p class="method-description">
+          Complete as many controlled repetitions
+          of one exercise as possible within the time limit.
+        </p>
+
+      } @else {
+
+        <p class="method-description">
+          Complete as many controlled repetitions
+          as possible in each set, with rest between sets.
+        </p>
+
+      }
+
+      @if (amrapMode !== 'max-reps-sets') {
+
+        <div class="number-fields">
+          <div class="field">
+            <label for="amrap-seconds">
+              Total AMRAP duration (seconds)
+            </label>
+
+            <input
+              id="amrap-seconds"
+              type="number"
+              min="1"
+              step="1"
+              [(ngModel)]="amrapSeconds"
+            />
+
+            @if (
+              amrapSeconds !== null &&
+              amrapSeconds > 0
+            ) {
+              <p class="method-description">
+                Duration: {{ formatDuration(amrapSeconds) }}
+              </p>
+            }
+          </div>
+        </div>
+
+      }
+
+    }
+
+    @if (selectedMethod === 'interval') {
+
+      <p class="method-description">
+        Alternate work exercises with passive or active
+        recovery. Repeat the stations for the selected
+        number of rounds.
+      </p>
+
+      <div class="number-fields">
+        <div class="field">
+          <label for="interval-rounds">
+            Number of rounds
+          </label>
+
+          <input
+            id="interval-rounds"
+            type="number"
+            min="1"
+            step="1"
+            [(ngModel)]="intervalRounds"
+          />
+        </div>
+      </div>
+
+      @if (intervalWork(); as draft) {
+
+        <div class="emom-pattern">
+
+          <h4>Current Station</h4>
+
+          <article class="emom-minute">
+
+            <div class="emom-minute-header">
+
+              <div>
+                <strong>
+                  {{ getExerciseName(draft.work.exercise.exerciseId) }}
+                </strong>
+
+                <p>
+                  Work:
+                  {{ getTaskTarget(draft.work, draft.scoreMetric) }}
+                </p>
+              </div>
+
+              <button
+                type="button"
+                class="remove-button"
+                (click)="cancelIntervalWork()"
+              >
+                Cancel
+              </button>
+
+            </div>
+
+          </article>
+
+        </div>
+
+        <div class="field">
+          <label for="interval-recovery-type">
+            Recovery type
+          </label>
+
+          <select
+            id="interval-recovery-type"
+            [ngModel]="recoveryType"
+            (ngModelChange)="changeRecoveryType($event)"
+          >
+            <option value="rest">Passive Recovery</option>
+            <option value="active">Active Recovery</option>
+          </select>
+        </div>
+
+        @if (recoveryType === 'rest') {
+
+          <div class="number-fields">
+            <div class="field">
+              <label for="interval-rest-seconds">
+                Recovery duration (seconds)
+              </label>
+
+              <input
+                id="interval-rest-seconds"
+                type="number"
+                min="0"
+                step="1"
+                [(ngModel)]="intervalRestSeconds"
+              />
+            </div>
+          </div>
+
+        } @else {
+
+          <p class="method-description">
+            Select an exercise for active recovery.
+            Choose a manageable effort.
+          </p>
+
+        }
+
+      } @else {
+
+        <p class="method-description">
+          Step 1: Configure the work exercise.
+        </p>
+
+      }
+
+    }
+
+    @if (selectedMethod === 'circuit') {
+
+      <p class="method-description">
+        Complete all exercises in order and repeat
+        the circuit for a fixed number of rounds.
+      </p>
+
+      <div class="number-fields">
+
+        <div class="field">
+          <label for="circuit-rounds">
+            Number of rounds
+          </label>
+
+          <input
+            id="circuit-rounds"
+            type="number"
+            min="1"
+            step="1"
+            [(ngModel)]="circuitRounds"
+          />
+        </div>
+
+        <div class="field">
+          <label for="circuit-exercise-rest">
+            Rest between exercises (seconds)
+          </label>
+
+          <input
+            id="circuit-exercise-rest"
+            type="number"
+            min="0"
+            step="1"
+            [(ngModel)]="circuitExerciseRest"
+          />
+        </div>
+
+        <div class="field">
+          <label for="circuit-round-rest">
+            Rest between rounds (seconds)
+          </label>
+
+          <input
+            id="circuit-round-rest"
+            type="number"
+            min="0"
+            step="1"
+            [(ngModel)]="circuitRoundRest"
+          />
+        </div>
+
+      </div>
+
+    }
+
+    @if (selectedMethod === 'duration') {
+
+      <p class="method-description">
+        Perform an exercise for a specified duration
+        using continuous repetitions or a static hold.
+      </p>
+
+    }
+
+    @if (showExerciseSelector) {
+
+      <div class="field">
+
+        <label for="builder-exercise">
+
+          @if (selectedMethod === 'interval') {
+            {{ intervalWork()
+              ? 'Active recovery exercise'
+              : 'Work exercise'
+            }}
+          } @else {
+            Exercise
+          }
+
+        </label>
+
+        <p class="method-description">
+          Showing exercises compatible with the selected
+          training method.
+        </p>
+
+        <div
+          class="exercise-combobox"
+          (focusout)="onExerciseFocusOut($event)"
+        >
+
+          <div class="exercise-input-wrapper">
+
+            <input
+              #exerciseInput
+              id="builder-exercise"
+              type="text"
+              role="combobox"
+              autocomplete="off"
+              aria-autocomplete="list"
+              [attr.aria-expanded]="exerciseMenuOpen()"
+              [attr.aria-controls]="
+                exerciseMenuOpen()
+                  ? 'exercise-options'
+                  : null
+              "
+              [attr.aria-activedescendant]="
+                exerciseMenuOpen() &&
+                activeExerciseIndex() >= 0 &&
+                activeExerciseIndex() < filteredExercises().length
+                  ? 'exercise-option-' + activeExerciseIndex()
+                  : null
+              "
+              placeholder="Select or search an exercise..."
+              [value]="exerciseSearch()"
+              (input)="updateExerciseSearch(exerciseInput.value)"
+              (focus)="openExerciseMenu()"
+              (click)="openExerciseMenu()"
+              (keydown)="onExerciseKeydown($event)"
+            />
+
+            <button
+              class="dropdown-arrow"
+              type="button"
+              tabindex="-1"
+              aria-label="Toggle exercise list"
+              (mousedown)="$event.preventDefault()"
+              (click)="toggleExerciseMenu(exerciseInput)"
+            >
+              {{ exerciseMenuOpen() ? '▴' : '▾' }}
+            </button>
+
+          </div>
+
+          @if (exerciseMenuOpen()) {
+
+            <div
+              id="exercise-options"
+              class="exercise-dropdown"
+              role="listbox"
+              aria-label="Available exercises"
+            >
+
+              @for (
+                exercise of filteredExercises();
+                track exercise.id;
+                let i = $index
+              ) {
+
+                <button
+                  type="button"
+                  role="option"
+                  tabindex="-1"
+                  class="exercise-option"
+                  [id]="'exercise-option-' + i"
+                  [class.selected]="
+                    selectedExerciseId() === exercise.id
+                  "
+                  [class.active]="
+                    activeExerciseIndex() === i
+                  "
+                  [attr.aria-selected]="
+                    selectedExerciseId() === exercise.id
+                  "
+                  (mousedown)="$event.preventDefault()"
+                  (click)="selectExercise(exercise)"
+                >
+                  {{ exercise.name }}
+                </button>
+
+              } @empty {
+
+                <p class="no-exercises">
+                  No matching exercises found.
+                </p>
+
+              }
+
+            </div>
+
+          }
+
+        </div>
+
+      </div>
+
+    }
+
+    @if (showHoldPosition) {
+
+      @if (selectedExercise()?.holdPosition; as position) {
+
+        <p class="method-description">
+          Hold position: {{ position }}
+        </p>
+
+      }
+
+    }
+
+    @if (
+      selectedMethod === 'reps' ||
+      selectedMethod === 'hold'
+    ) {
+
+      <div class="number-fields">
+
+        <div class="field">
+          <label for="builder-sets">Sets</label>
+
+          <input
+            id="builder-sets"
+            type="number"
+            min="1"
+            step="1"
+            [(ngModel)]="sets"
+          />
+        </div>
+
+        <div class="field">
+          <label for="builder-amount">
+            {{ selectedMethod === 'reps'
+              ? 'Repetitions'
+              : 'Hold seconds'
+            }}
+          </label>
+
+          <input
+            id="builder-amount"
+            type="number"
+            min="1"
+            step="1"
+            [(ngModel)]="amount"
+          />
+        </div>
+
+        <div class="field">
+          <label for="builder-rest">Rest seconds</label>
+
+          <input
+            id="builder-rest"
+            type="number"
+            min="0"
+            step="1"
+            [(ngModel)]="restSeconds"
+          />
+        </div>
+
+      </div>
+
+    }
+
+    @if (showTaskTarget) {
+
+      <div class="number-fields">
+
+        <div class="field">
+          <label for="task-target-type">Target type</label>
+
+          <select
+            id="task-target-type"
+            [ngModel]="taskTargetType"
+            [disabled]="!selectedExerciseId()"
+            (ngModelChange)="changeTaskTargetType($event)"
+          >
+            <option
+              value="reps"
+              [disabled]="!supportsSelectedTarget('reps')"
+            >
+              Repetitions
+            </option>
+
+            <option
+              value="time"
+              [disabled]="!supportsSelectedTarget('hold')"
+            >
+              Timed Hold
+            </option>
+
+            @if (
+              selectedMethod === 'interval' &&
+              !intervalWork()
+            ) {
+
+              <option
+                value="timed-reps"
+                [disabled]="!supportsTimedRepetitions()"
+              >
+                Timed Repetitions
+              </option>
+
+            }
+
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="task-amount">
+
+            @if (taskTargetType === 'reps') {
+              Repetitions
+            } @else if (taskTargetType === 'time') {
+              Hold seconds
+            } @else {
+              Work duration (seconds)
+            }
+
+          </label>
+
+          <input
+            id="task-amount"
+            type="number"
+            min="1"
+            step="1"
+            [attr.max]="
+              selectedMethod === 'emom' &&
+              taskTargetType === 'time'
+                ? 60
+                : null
+            "
+            [(ngModel)]="taskAmount"
+          />
+        </div>
+
+      </div>
+
+      @if (
+        selectedMethod === 'interval' &&
+        taskTargetType === 'timed-reps'
+      ) {
+
+        <p class="method-description">
+          Perform controlled repetitions throughout
+          the selected work duration.
+        </p>
+
+      }
+
+    }
+
+    @if (selectedMethod === 'emom') {
+
+      <div class="emom-actions">
+
+        <button
+          class="secondary-button"
+          type="button"
+          (click)="addEmomMinute()"
+        >
+          + Add New Minute
+        </button>
+
+        <button
+          class="secondary-button"
+          type="button"
+          [disabled]="emomPattern().length === 0"
+          (click)="addEmomMinute(true)"
+        >
+          + Add to Previous Minute
+        </button>
+
+      </div>
+
+      <div class="emom-pattern">
+
+        <h4>EMOM Minute Pattern</h4>
+
+        <p>
+          Pattern length:
+          {{ emomPattern().length }} minute(s)
+        </p>
+
+        @for (
+          minute of emomPattern();
+          track $index;
+          let minuteIndex = $index
+        ) {
+
+          <article class="emom-minute">
+
+            <div class="emom-minute-header">
+
+              <strong>Minute {{ minuteIndex + 1 }}</strong>
+
+              <button
+                type="button"
+                class="remove-button"
+                (click)="removeEmomMinute(minuteIndex)"
+              >
+                Remove minute
+              </button>
+
+            </div>
+
+            @for (
+              task of minute.tasks;
+              track task.exercise.id;
+              let taskIndex = $index
+            ) {
+
+              <div class="emom-task">
+
+                <div>
+                  <strong>
+                    {{ getExerciseName(task.exercise.exerciseId) }}
+                  </strong>
+
+                  <p>{{ getTaskTarget(task) }}</p>
+                </div>
+
+                <button
+                  type="button"
+                  class="remove-button"
+                  (click)="removeEmomTask(minuteIndex, taskIndex)"
+                >
+                  Remove
+                </button>
+
+              </div>
+
+            }
+
+          </article>
+
+        } @empty {
+
+          <div class="empty-workout">
+            <p>No minutes added yet.</p>
+            <p>Select an exercise and add your first minute.</p>
+          </div>
+
+        }
+
+        @if (
+          emomPattern().length > 0 &&
+          emomMinutes !== null &&
+          emomMinutes >= emomPattern().length
+        ) {
+
+          <p class="emom-summary">
+            Repeat this pattern until
+            {{ emomMinutes }} minutes have passed.
+          </p>
+
+        }
+
+      </div>
+
+    }
+
+    @if (
+      selectedMethod === 'amrap' &&
+      amrapMode === 'rounds'
+    ) {
+
+      <div class="emom-actions">
+
+        <button
+          class="secondary-button"
+          type="button"
+          (click)="addAmrapTask()"
+        >
+          + Add Exercise to Round
+        </button>
+
+      </div>
+
+      <div class="emom-pattern">
+
+        <h4>AMRAP Round</h4>
+
+        <p>
+          Exercises per round: {{ amrapTasks().length }}
+        </p>
+
+        @for (
+          task of amrapTasks();
+          track task.exercise.id;
+          let taskIndex = $index
+        ) {
+
+          <article class="emom-minute">
+
+            <div class="emom-minute-header">
+
+              <div>
+                <strong>
+                  {{ taskIndex + 1 }}.
+                  {{ getExerciseName(task.exercise.exerciseId) }}
+                </strong>
+
+                <p>{{ getTaskTarget(task) }}</p>
+              </div>
+
+              <button
+                type="button"
+                class="remove-button"
+                (click)="removeAmrapTask(task.exercise.id)"
+              >
+                Remove
+              </button>
+
+            </div>
+
+          </article>
+
+        } @empty {
+
+          <div class="empty-workout">
+            <p>No exercises added yet.</p>
+            <p>Select exercises to build your AMRAP round.</p>
+          </div>
+
+        }
+
+        @if (
+          amrapTasks().length > 0 &&
+          amrapSeconds !== null &&
+          amrapSeconds > 0
+        ) {
+
+          <p class="emom-summary">
+            Complete as many rounds as possible in
+            {{ formatDuration(amrapSeconds) }}.
+          </p>
+
+        }
+
+      </div>
+
+    }
+
+    @if (
+      selectedMethod === 'amrap' &&
+      amrapMode === 'max-output'
+    ) {
+
+      @if (selectedExercise(); as exercise) {
+
+        <div class="emom-pattern">
+
+          <h4>Maximum Repetitions</h4>
+
+          <article class="emom-minute">
+
+            <strong>{{ exercise.name }}</strong>
+
+            @if (
+              amrapSeconds !== null &&
+              amrapSeconds > 0
+            ) {
+
+              <p>
+                Perform as many controlled repetitions
+                as possible in
+                {{ formatDuration(amrapSeconds) }}.
+              </p>
+
+            }
+
+          </article>
+
+        </div>
+
+      }
+
+    }
+
+    @if (
+      selectedMethod === 'amrap' &&
+      amrapMode === 'max-reps-sets'
+    ) {
+
+      <div class="number-fields">
+
+        <div class="field">
+          <label for="amrap-sets">Sets</label>
+
+          <input
+            id="amrap-sets"
+            type="number"
+            min="1"
+            step="1"
+            [(ngModel)]="amrapSets"
+          />
+        </div>
+
+        <div class="field">
+          <label for="amrap-rest">Rest seconds</label>
+
+          <input
+            id="amrap-rest"
+            type="number"
+            min="0"
+            step="1"
+            [(ngModel)]="amrapRestSeconds"
+          />
+        </div>
+
+      </div>
+
+      @if (selectedExercise(); as exercise) {
+
+        <div class="emom-pattern">
+
+          <h4>Maximum Repetitions per Set</h4>
+
+          <article class="emom-minute">
+
+            <strong>{{ exercise.name }}</strong>
+
+            <p>
+              Perform as many controlled repetitions
+              as possible in each set.
+            </p>
+
+            <p>Sets: {{ amrapSets }}</p>
+
+            <p>Rest: {{ amrapRestSeconds }} seconds</p>
+
+          </article>
+
+        </div>
+
+      }
+
+    }
+
+    @if (selectedMethod === 'interval') {
+
+      <div class="emom-actions">
+
+        @if (!intervalWork()) {
+
+          <button
+            class="secondary-button"
+            type="button"
+            (click)="setIntervalWork()"
+          >
+            Set Work Exercise
+          </button>
+
+        } @else {
+
+          <button
+            class="secondary-button"
+            type="button"
+            (click)="addIntervalStation()"
+          >
+            + Add Interval Station
+          </button>
+
+        }
+
+      </div>
+
+      <div class="emom-pattern">
+
+        <h4>Interval Stations</h4>
+
+        <p>
+          Stations per round: {{ intervalStations().length }}
+        </p>
+
+        @for (
+          station of intervalStations();
+          track station.work.exercise.id;
+          let stationIndex = $index
+        ) {
+
+          <article class="emom-minute">
+
+            <div class="emom-minute-header">
+
+              <strong>Station {{ stationIndex + 1 }}</strong>
+
+              <button
+                type="button"
+                class="remove-button"
+                (click)="removeIntervalStation(station.work.exercise.id)"
+              >
+                Remove
+              </button>
+
+            </div>
+
+            <div class="emom-task">
+
+              <div>
+                <strong>
+                  Work:
+                  {{ getExerciseName(station.work.exercise.exerciseId) }}
+                </strong>
+
+                <p>
+                  {{ getTaskTarget(station.work, station.scoreMetric) }}
+                </p>
+              </div>
+
+            </div>
+
+            <div class="emom-task">
+
+              <div>
+
+                @if (station.recovery.kind === 'rest') {
+
+                  <strong>Passive Recovery</strong>
+
+                  <p>
+                    {{ station.recovery.seconds }} seconds rest
+                  </p>
+
+                } @else {
+
+                  <strong>Active Recovery</strong>
+
+                  <p>
+                    {{ getExerciseName(station.recovery.task.exercise.exerciseId) }}
+                    — {{ getTaskTarget(station.recovery.task) }}
+                  </p>
+
+                }
+
+              </div>
+
+            </div>
+
+          </article>
+
+        } @empty {
+
+          <div class="empty-workout">
+            <p>No interval stations added yet.</p>
+            <p>Configure a work exercise and its recovery.</p>
+          </div>
+
+        }
+
+        @if (
+          intervalStations().length > 0 &&
+          intervalRounds !== null &&
+          intervalRounds > 0
+        ) {
+
+          <p class="emom-summary">
+            Repeat all stations for
+            {{ intervalRounds }} rounds.
+          </p>
+
+        }
+
+      </div>
+
+    }
+
+    @if (selectedMethod === 'circuit') {
+
+      <div class="emom-actions">
+
+        <button
+          class="secondary-button"
+          type="button"
+          (click)="addCircuitTask()"
+        >
+          + Add Exercise to Circuit
+        </button>
+
+      </div>
+
+      <div class="emom-pattern">
+
+        <h4>Circuit Exercises</h4>
+
+        <p>
+          Exercises per round: {{ circuitTasks().length }}
+        </p>
+
+        @for (
+          task of circuitTasks();
+          track task.exercise.id;
+          let taskIndex = $index
+        ) {
+
+          <article class="emom-minute">
+
+            <div class="emom-minute-header">
+
+              <div>
+                <strong>
+                  {{ taskIndex + 1 }}.
+                  {{ getExerciseName(task.exercise.exerciseId) }}
+                </strong>
+
+                <p>{{ getTaskTarget(task) }}</p>
+              </div>
+
+              <button
+                type="button"
+                class="remove-button"
+                (click)="removeCircuitTask(task.exercise.id)"
+              >
+                Remove
+              </button>
+
+            </div>
+
+          </article>
+
+        } @empty {
+
+          <div class="empty-workout">
+            <p>No exercises added yet.</p>
+            <p>Select exercises to build your circuit.</p>
+          </div>
+
+        }
+
+        @if (
+          circuitTasks().length > 0 &&
+          circuitRounds !== null &&
+          circuitRounds > 0
+        ) {
+
+          <p class="emom-summary">
+            Complete {{ circuitRounds }} rounds.
+          </p>
+
+          <p>
+            Rest between exercises:
+            {{ circuitExerciseRest }} seconds.
+          </p>
+
+          <p>
+            Rest between rounds:
+            {{ circuitRoundRest }} seconds.
+          </p>
+
+        }
+
+      </div>
+
+    }
+
+    @if (selectedMethod === 'duration') {
+
+      <div class="number-fields">
+
+        <div class="field">
+          <label for="duration-execution">
+            Execution type
+          </label>
+
+          <select
+            id="duration-execution"
+            [ngModel]="durationExecution"
+            [disabled]="!selectedExerciseId()"
+            (ngModelChange)="changeDurationExecution($event)"
+          >
+            <option
+              value="reps"
+              [disabled]="!supportsSelectedTarget('reps')"
+            >
+              Continuous Repetitions
+            </option>
+
+            <option
+              value="hold"
+              [disabled]="!supportsSelectedTarget('hold')"
+            >
+              Isometric Hold
+            </option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="duration-seconds">
+            Duration (seconds)
+          </label>
+
+          <input
+            id="duration-seconds"
+            type="number"
+            min="1"
+            step="1"
+            [(ngModel)]="durationSeconds"
+          />
+        </div>
+
+      </div>
+
+      @if (selectedExercise(); as exercise) {
+
+        <div class="emom-pattern">
+
+          <h4>Duration Exercise</h4>
+
+          <article class="emom-minute">
+
+            <strong>{{ exercise.name }}</strong>
+
+            @if (durationExecution === 'reps') {
+
+              <p>
+                Perform controlled repetitions throughout
+                the selected duration.
+              </p>
+
+            } @else {
+
+              <p>
+                Maintain the isometric position for
+                the selected duration.
+              </p>
+
+            }
+
+            @if (
+              durationSeconds !== null &&
+              durationSeconds > 0
+            ) {
+
+              <p>
+                Duration: {{ formatDuration(durationSeconds) }}
+              </p>
+
+            }
+
+          </article>
+
+        </div>
+
+      }
+
+    }
+
+    <button
+      class="add-button"
+      type="button"
+      (click)="addBlock()"
+    >
+
+      @if (selectedMethod === 'emom') {
+        + Add EMOM Block
+      } @else if (selectedMethod === 'amrap') {
+        + Add AMRAP Block
+      } @else if (selectedMethod === 'interval') {
+        + Add Interval Block
+      } @else if (selectedMethod === 'circuit') {
+        + Add Circuit Block
+      } @else if (selectedMethod === 'duration') {
+        + Add Duration Block
+      } @else {
+        + Add Exercise Block
+      }
+
+    </button>
+
+    @if (errorMessage()) {
+
+      <p class="error-message" role="alert">
+        {{ errorMessage() }}
+      </p>
+
+    }
+
+  </div>
+
+  <div class="workout-preview">
+
+    <h4>
+      {{ workoutName.trim() || 'Untitled Workout' }}
+    </h4>
+
+    @if (workoutDescription.trim()) {
+      <p>{{ workoutDescription }}</p>
+    }
+
+    <p>
+      Total workout blocks: {{ blocks().length }}
+    </p>
+
+    @for (
+      block of blocks();
+      track block.id;
+      let i = $index
+    ) {
+
+      <article class="preview-block">
+
+        <div class="block-information">
+
+          @if (block.kind === 'reps') {
+
+            <h4>
+              {{ i + 1 }}.
+              {{ getExerciseName(block.exercise.exerciseId) }}
+            </h4>
+
+            <p>
+              {{ block.sets }} sets ×
+              {{ block.reps }} repetitions
+            </p>
+
+            <p>
+              Rest: {{ block.restSeconds }} seconds
+            </p>
+
+          } @else if (block.kind === 'hold') {
+
+            <h4>
+              {{ i + 1 }}.
+              {{ getExerciseName(block.exercise.exerciseId) }}
+            </h4>
+
+            <p>
+              {{ block.sets }} sets ×
+              {{ block.seconds }} seconds
+            </p>
+
+            <p>
+              Rest: {{ block.restSeconds }} seconds
+            </p>
+
+          } @else if (block.kind === 'emom') {
+
+            <h4>{{ i + 1 }}. EMOM</h4>
+
+            <p>Duration: {{ block.minutes }} minutes</p>
+
+            <p>
+              Pattern: {{ block.minutePattern.length }} minute(s)
+            </p>
+
+            <div class="preview-emom-pattern">
+
+              @for (
+                minute of block.minutePattern;
+                track $index;
+                let minuteIndex = $index
+              ) {
+
+                <div class="preview-emom-minute">
+
+                  <strong>
+                    Minute {{ minuteIndex + 1 }}
+                  </strong>
+
+                  @for (
+                    task of minute.tasks;
+                    track task.exercise.id
+                  ) {
+
+                    <p>
+                      {{ getExerciseName(task.exercise.exerciseId) }}
+                      — {{ getTaskTarget(task) }}
+                    </p>
+
+                  }
+
+                </div>
+
+              }
+
+            </div>
+
+            <p>Repeat the pattern until the EMOM ends.</p>
+
+          } @else if (block.kind === 'amrap') {
+
+            @if (block.mode === 'rounds') {
+
+              <h4>
+                {{ i + 1 }}. AMRAP — Maximum Rounds
+              </h4>
+
+              <p>
+                Duration: {{ formatDuration(block.seconds) }}
+              </p>
+
+              <p>
+                Exercises per round: {{ block.tasks.length }}
+              </p>
+
+              <div class="preview-emom-pattern">
+
+                @for (
+                  task of block.tasks;
+                  track task.exercise.id;
+                  let taskIndex = $index
+                ) {
+
+                  <div class="preview-emom-minute">
+
+                    <strong>
+                      {{ taskIndex + 1 }}.
+                      {{ getExerciseName(task.exercise.exerciseId) }}
+                    </strong>
+
+                    <p>{{ getTaskTarget(task) }}</p>
+
+                  </div>
+
+                }
+
+              </div>
+
+              <p>Complete as many rounds as possible.</p>
+
+            } @else if (block.mode === 'max-output') {
+
+              <h4>
+                {{ i + 1 }}. AMRAP — Maximum Repetitions
+              </h4>
+
+              <p>
+                Exercise:
+                {{ getExerciseName(block.exercise.exerciseId) }}
+              </p>
+
+              <p>
+                Duration: {{ formatDuration(block.seconds) }}
+              </p>
+
+              <p>
+                Perform as many controlled repetitions
+                as possible within the time limit.
+              </p>
+
+            } @else if (block.mode === 'max-reps-sets') {
+
+              <h4>
+                {{ i + 1 }}. AMRAP — Maximum Repetitions per Set
+              </h4>
+
+              <p>
+                Exercise:
+                {{ getExerciseName(block.exercise.exerciseId) }}
+              </p>
+
+              <p>Sets: {{ block.sets }}</p>
+
+              <p>Rest: {{ block.restSeconds }} seconds</p>
+
+              <p>
+                Perform as many controlled repetitions
+                as possible in each set.
+              </p>
+
+            }
+
+          } @else if (block.kind === 'interval') {
+
+            <h4>
+              {{ i + 1 }}. Interval Training
+            </h4>
+
+            <p>Rounds: {{ block.rounds }}</p>
+
+            <p>
+              Stations per round: {{ block.stations.length }}
+            </p>
+
+            <div class="preview-emom-pattern">
+
+              @for (
+                station of block.stations;
+                track station.work.exercise.id;
+                let stationIndex = $index
+              ) {
+
+                <div class="preview-emom-minute">
+
+                  <strong>
+                    Station {{ stationIndex + 1 }}
+                  </strong>
+
+                  <p>
+                    Work:
+                    {{ getExerciseName(station.work.exercise.exerciseId) }}
+                    — {{ getTaskTarget(station.work, station.scoreMetric) }}
+                  </p>
+
+                  @if (station.recovery.kind === 'rest') {
+
+                    <p>
+                      Recovery:
+                      {{ station.recovery.seconds }} seconds rest
+                    </p>
+
+                  } @else {
+
+                    <p>
+                      Active recovery:
+                      {{ getExerciseName(station.recovery.task.exercise.exerciseId) }}
+                      — {{ getTaskTarget(station.recovery.task) }}
+                    </p>
+
+                  }
+
+                </div>
+
+              }
+
+            </div>
+
+            <p>
+              Repeat all stations for {{ block.rounds }} rounds.
+            </p>
+
+          } @else if (block.kind === 'circuit') {
+
+            <h4>
+              {{ i + 1 }}. Circuit Training
+            </h4>
+
+            <p>Rounds: {{ block.rounds }}</p>
+
+            <p>
+              Exercises per round: {{ block.tasks.length }}
+            </p>
+
+            <p>
+              Rest between exercises:
+              {{ block.restBetweenExercisesSeconds }} seconds
+            </p>
+
+            <p>
+              Rest between rounds:
+              {{ block.restBetweenRoundsSeconds }} seconds
+            </p>
+
+            <div class="preview-emom-pattern">
+
+              @for (
+                task of block.tasks;
+                track task.exercise.id;
+                let taskIndex = $index
+              ) {
+
+                <div class="preview-emom-minute">
+
+                  <strong>
+                    {{ taskIndex + 1 }}.
+                    {{ getExerciseName(task.exercise.exerciseId) }}
+                  </strong>
+
+                  <p>{{ getTaskTarget(task) }}</p>
+
+                </div>
+
+              }
+
+            </div>
+
+            <p>
+              Complete {{ block.rounds }} rounds.
+            </p>
+
+          } @else if (block.kind === 'duration') {
+
+            <h4>
+              {{ i + 1 }}. Duration Training
+            </h4>
+
+            <p>
+              Exercise:
+              {{ getExerciseName(block.exercise.exerciseId) }}
+            </p>
+
+            @if (block.execution === 'hold') {
+
+              <p>Execution: Isometric Hold</p>
+
+            } @else if (block.execution === 'reps') {
+
+              <p>Execution: Continuous Repetitions</p>
+
+            }
+
+            @if (block.target.kind === 'time') {
+
+              <p>
+                Duration: {{ formatDuration(block.target.seconds) }}
+              </p>
+
+            } @else {
+
+              <p>
+                Distance: {{ block.target.meters }} meters
+              </p>
+
+            }
+
+          }
+
+        </div>
+
+        <button
+          class="remove-button"
+          type="button"
+          (click)="removeBlock(block.id)"
+        >
+          Remove
+        </button>
+
+      </article>
+
+    } @empty {
+
+      <div class="empty-workout">
+        <p>Your workout is empty.</p>
+        <p>Add your first exercise block above.</p>
+      </div>
+
+    }
+
+  </div>
+  
+
+</section>
+
