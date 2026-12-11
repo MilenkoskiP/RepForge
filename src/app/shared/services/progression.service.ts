@@ -8,16 +8,86 @@ import type {
   providedIn: 'root'
 })
 export class ProgressionService {
+  private readonly storageKey = 'repforge.progression.v1';
+
+  private readonly storageErrorState =
+    signal<string | null>(null);
+
   private readonly completedState =
-    signal<ReadonlySet<string>>(new Set<string>());
+    signal<ReadonlySet<string>>(this.loadCompletedLevels());
 
   readonly completedLevelIds =
     this.completedState.asReadonly();
 
+  readonly storageError =
+    this.storageErrorState.asReadonly();
+
+  private loadCompletedLevels(): ReadonlySet<string> {
+    try {
+      const savedData = localStorage.getItem(this.storageKey);
+
+      if (!savedData) {
+        return new Set<string>();
+      }
+
+      const parsed: unknown = JSON.parse(savedData);
+
+      if (
+        !Array.isArray(parsed) ||
+        !parsed.every(
+          id => typeof id === 'string' && id.trim().length > 0
+        )
+      ) {
+        throw new Error('Invalid progression data.');
+      }
+
+      return new Set<string>(parsed);
+
+    } catch (error) {
+      this.storageErrorState.set(
+        'Saved progression could not be loaded.'
+      );
+
+      console.warn('Failed to load saved progression:', error);
+
+      return new Set<string>();
+    }
+  }
+
+  private saveCompletedLevels(): void {
+    try {
+      const completedLevels = [
+        ...this.completedLevelIds()
+      ];
+
+      localStorage.setItem(
+        this.storageKey,
+        JSON.stringify(completedLevels)
+      );
+
+      this.storageErrorState.set(null);
+
+    } catch (error) {
+      this.storageErrorState.set(
+        'Progress could not be saved.'
+      );
+
+      console.warn('Failed to save progression:', error);
+    }
+  }
+
   getCompletedCount(track: ProgressionTrack): number {
-    return track.levels.filter(
-      level => this.completedLevelIds().has(level.id)
-    ).length;
+    let completed = 0;
+
+    for (const level of track.levels) {
+      if (!this.completedLevelIds().has(level.id)) {
+        break;
+      }
+
+      completed++;
+    }
+
+    return completed;
   }
 
   getProgressPercentage(track: ProgressionTrack): number {
@@ -74,9 +144,17 @@ export class ProgressionService {
 
     this.completedState.update(previous => {
       const updated = new Set(previous);
+
+      for (const laterLevel of track.levels.slice(currentIndex + 1)) {
+        updated.delete(laterLevel.id);
+      }
+
       updated.add(level.id);
+
       return updated;
     });
+
+    this.saveCompletedLevels();
 
     return true;
   }
