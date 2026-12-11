@@ -92,6 +92,7 @@ interface DurationBlock {
   readonly kind: 'duration';
   readonly exercise: PlannedExercise;
   readonly target: TimeOrDistance;
+  readonly execution?: 'reps' | 'hold';
 }
 
 interface CircuitBlock {
