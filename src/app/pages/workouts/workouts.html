@@ -1,39 +1,178 @@
 <h2>Workouts</h2>
 
-<p>Browse your available calisthenics workout plans.</p>
+<p>
+  Browse your available calisthenics workout plans
+  or create your own.
+</p>
 
 <app-workout-builder></app-workout-builder>
 
-<p>Total workouts: {{ dataService.workouts().length }}</p>
+<p>Total workouts: {{ totalWorkouts() }}</p>
 
-<div class="workout-grid">
-  @for (workout of dataService.workouts(); track workout.id) {
-    <article class="workout-card">
-      <h3>{{ workout.name }}</h3>
+<section class="workout-section">
 
-      <p>{{ workout.description }}</p>
+  <h3>My Workouts</h3>
 
-      <div class="workout-info">
-        <strong>Workout blocks</strong>
+  <p>
+    Custom workouts: {{ customWorkoutService.workouts().length }}
+  </p>
 
-        <span class="block-count">
-          {{ workout.blocks.length }}
-        </span>
-      </div>
-
-      <div class="workout-info">
-        <strong>Training methods</strong>
-
-        <div class="training-methods">
-          @for (block of workout.blocks; track block.id) {
-            <span class="method-tag">
-              {{ block.kind }}
-            </span>
-          }
-        </div>
-      </div>
-    </article>
-  } @empty {
-    <p>No workouts available.</p>
+  @if (deleteErrorMessage()) {
+    <p class="delete-error-message" role="alert">
+      {{ deleteErrorMessage() }}
+    </p>
   }
-</div>
+
+  <div class="workout-grid">
+
+    @for (
+      workout of customWorkoutService.workouts();
+      track workout.id
+    ) {
+
+      <article
+        class="workout-card selectable-workout"
+        [class.selected-workout]="
+          selectedWorkoutId() === workout.id
+        "
+        (click)="toggleWorkout(workout.id)"
+      >
+
+        <h3>
+          <button
+            class="workout-title-button"
+            type="button"
+            [attr.aria-expanded]="
+              selectedWorkoutId() === workout.id
+            "
+          >
+            {{ workout.name }}
+          </button>
+        </h3>
+
+        <p>{{ workout.description }}</p>
+
+        <div class="workout-info">
+
+          <strong>Workout blocks</strong>
+
+          <span class="block-count">
+            {{ workout.blocks.length }}
+          </span>
+
+        </div>
+
+        <div class="workout-info">
+
+          <strong>Training methods</strong>
+
+          <div class="training-methods">
+
+            @for (
+              block of workout.blocks;
+              track block.id
+            ) {
+
+              <span class="method-tag">
+                {{ block.kind }}
+              </span>
+
+            }
+
+          </div>
+
+        </div>
+
+        @if (selectedWorkoutId() === workout.id) {
+
+          <div class="workout-actions">
+
+            <button
+              class="delete-workout-button"
+              type="button"
+              (click)="$event.stopPropagation(); deleteWorkout(workout)"
+            >
+              Delete Workout
+            </button>
+
+          </div>
+
+        }
+
+      </article>
+
+    } @empty {
+
+      <p>
+        You haven't created any custom workouts yet.
+      </p>
+
+    }
+
+  </div>
+
+</section>
+
+<section class="workout-section">
+
+  <h3>Predefined Workouts</h3>
+
+  <p>
+    Available workouts: {{ dataService.workouts().length }}
+  </p>
+
+  <div class="workout-grid">
+
+    @for (
+      workout of dataService.workouts();
+      track workout.id
+    ) {
+
+      <article class="workout-card">
+
+        <h3>{{ workout.name }}</h3>
+
+        <p>{{ workout.description }}</p>
+
+        <div class="workout-info">
+
+          <strong>Workout blocks</strong>
+
+          <span class="block-count">
+            {{ workout.blocks.length }}
+          </span>
+
+        </div>
+
+        <div class="workout-info">
+
+          <strong>Training methods</strong>
+
+          <div class="training-methods">
+
+            @for (
+              block of workout.blocks;
+              track block.id
+            ) {
+
+              <span class="method-tag">
+                {{ block.kind }}
+              </span>
+
+            }
+
+          </div>
+
+        </div>
+
+      </article>
+
+    } @empty {
+
+      <p>No predefined workouts available.</p>
+
+    }
+
+  </div>
+
+</section>

@@ -110,6 +110,83 @@ export class CustomWorkoutService {
     return workout;
   }
 
+  updateWorkout(
+    id: string,
+    name: string,
+    description: string,
+    blocks: readonly WorkoutBlock[]
+  ): Workout | null {
+    const existingWorkout = this.workouts().find(
+      workout => workout.id === id
+    );
+
+    if (!existingWorkout) {
+      this.errorState.set(
+        'The workout could not be found.'
+      );
+
+      return null;
+    }
+
+    const trimmedName = name.trim();
+
+    if (!trimmedName) {
+      this.errorState.set(
+        'Please enter a workout name.'
+      );
+
+      return null;
+    }
+
+    if (blocks.length === 0) {
+      this.errorState.set(
+        'Add at least one workout block.'
+      );
+
+      return null;
+    }
+
+    const updatedWorkout: Workout = {
+      id: existingWorkout.id,
+      name: trimmedName,
+      description: description.trim(),
+      blocks: [...blocks]
+    };
+
+    const updatedWorkouts = this.workouts().map(
+      workout =>
+        workout.id === id
+          ? updatedWorkout
+          : workout
+    );
+
+    if (!this.saveWorkouts(updatedWorkouts)) {
+      return null;
+    }
+
+    return updatedWorkout;
+  }
+
+  deleteWorkout(id: string): boolean {
+    const workoutExists = this.workouts().some(
+      workout => workout.id === id
+    );
+
+    if (!workoutExists) {
+      this.errorState.set(
+        'The workout could not be found.'
+      );
+
+      return false;
+    }
+
+    const updatedWorkouts = this.workouts().filter(
+      workout => workout.id !== id
+    );
+
+    return this.saveWorkouts(updatedWorkouts);
+  }
+
   private saveWorkouts(
     workouts: readonly Workout[]
   ): boolean {
