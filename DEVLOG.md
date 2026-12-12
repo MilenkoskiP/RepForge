@@ -427,3 +427,75 @@ Further code review and testing are needed.
 - Review the workout builder implementation.
 - Improve component organization where necessary.
 - Prepare the application for deployment.
+
+## December 12, 2026 - Custom Workout Management and Weekly Planner
+
+### Development
+
+- Implemented a dedicated custom workout storage service.
+- Added Local Storage persistence for custom workouts.
+- Implemented saving, displaying, editing and deleting custom workouts.
+- Separated custom workouts from predefined workouts.
+- Added expandable workout cards with Edit and Delete buttons.
+- Added confirmation dialogs to prevent accidental deletion.
+- Reused the existing workout builder for editing saved workouts.
+- Preserved workout IDs when updating existing workouts.
+- Implemented cancellation of workout editing.
+- Created a dedicated weekly routine storage service.
+- Implemented a personalized weekly planner.
+- Combined predefined and custom workouts in the planner.
+- Added workout searching, selection, assignment and removal.
+- Added automatic training day and rest day counters.
+- Implemented weekly routine persistence using Local Storage.
+- Added responsive styling to the weekly planner.
+
+### Testing
+
+- Tested saving custom workouts.
+- Verified custom workouts are stored in Local Storage.
+- Tested workout deletion and editing.
+- Verified that editing does not create duplicate workouts.
+- Tested assigning multiple workouts to a single day.
+- Tested removing workout assignments.
+- Verified that removing an assignment does not delete the workout.
+- Tested automatic training and rest day counters.
+- Verified weekly routine persistence after refreshing the browser.
+- Resolved TypeScript compilation errors.
+
+Initial functionality tests passed. Comprehensive testing and
+additional edge-case testing remain pending.
+
+### AI Usage
+
+I used ChatGPT to assist with implementing custom workout
+management, Local Storage persistence, the personalized weekly
+planner, TypeScript validation and responsive styling.
+
+I integrated the suggested code, tested the functionality,
+identified implementation and design problems, and requested
+improvements where necessary.
+
+### Next Steps
+
+- Implement workout session tracking.
+- Implement workout timers.
+- Implement workout history.
+- Add progress charts.
+- Implement user preferences.
+- Implement light and dark themes.
+- Implement data import and export.
+- Perform comprehensive application testing.
+
+### Design Improvements and Testing Checklist
+
+- Align the content inside workout cards.
+- Reduce unnecessary card padding and spacing.
+- Make workout previews more compact.
+- Reduce the size of Remove buttons.
+- Improve consistency across training methods.
+- Check exercise compatibility and validation.
+- Test all seven training methods.
+- Test Local Storage persistence and invalid data handling.
+- Test responsive layouts.
+- Run automated tests and the production build.
+- Prepare for the December 14 project checkpoint.
