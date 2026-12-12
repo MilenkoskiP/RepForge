@@ -40,6 +40,25 @@ export class Workouts {
     this.deleteErrorMessage.set('');
   }
 
+    protected editWorkout(
+    workout: Workout,
+    builder: WorkoutBuilder,
+    builderSection: HTMLElement
+  ): void {
+    const started = builder.startEditing(workout);
+
+    if (!started) {
+      return;
+    }
+
+    this.selectedWorkoutId.set(null);
+
+    builderSection.scrollIntoView({
+      behavior: 'smooth',
+      block: 'start'
+    });
+  }
+
   protected deleteWorkout(workout: Workout): void {
     this.deleteErrorMessage.set('');
 

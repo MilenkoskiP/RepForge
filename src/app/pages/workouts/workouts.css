@@ -149,3 +149,34 @@
 .workout-grid:has(.selectable-workout) {
   align-items: start;
 }
+
+.edit-workout-button {
+  flex: 1;
+  padding: 10px 14px;
+  background-color: transparent;
+  color: var(--primary);
+  border: 1px solid var(--primary);
+  border-radius: 8px;
+  font: inherit;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+.edit-workout-button:hover {
+  background-color: var(--primary);
+  color: var(--background);
+}
+
+.delete-workout-button:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.delete-workout-button:disabled:hover {
+  background-color: transparent;
+  color: #ef4444;
+}
+
+.workout-actions {
+  flex-wrap: wrap;
+}

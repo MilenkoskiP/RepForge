@@ -12,6 +12,7 @@ import { DataService } from '../../../shared/services/data.service';
 import { CustomWorkoutService } from '../../../shared/services/custom-workout.service';
 
 import type {
+  Workout,
   WorkoutBlock,
   EmomMinute,
   ExerciseTask,
@@ -68,6 +69,9 @@ export class WorkoutBuilder {
 
   protected readonly saveMessage = signal('');
   protected readonly saveErrorMessage = signal('');
+
+  protected readonly editingWorkoutId =
+  signal<string | null>(null);
 
   protected workoutName = '';
   protected workoutDescription = '';
@@ -1209,49 +1213,125 @@ export class WorkoutBuilder {
     }
   }
 
-  protected saveWorkout(): void {
-  this.saveMessage.set('');
-  this.saveErrorMessage.set('');
-
-  if (
-    this.emomPattern().length > 0 ||
-    this.amrapTasks().length > 0 ||
-    this.intervalWork() !== null ||
-    this.intervalStations().length > 0 ||
-    this.circuitTasks().length > 0
-  ) {
-    this.saveErrorMessage.set(
-      'Complete or remove unfinished training blocks before saving.'
-    );
-
-    return;
+      isEditingWorkout(workoutId: string): boolean {
+    return this.editingWorkoutId() === workoutId;
   }
 
-  const workout = this.customWorkoutService.addWorkout(
-    this.workoutName,
-    this.workoutDescription,
-    this.blocks()
-  );
+    startEditing(workout: Workout): boolean {
+    const hasDraft =
+      this.workoutName.trim().length > 0 ||
+      this.workoutDescription.trim().length > 0 ||
+      this.blocks().length > 0 ||
+      this.emomPattern().length > 0 ||
+      this.amrapTasks().length > 0 ||
+      this.intervalWork() !== null ||
+      this.intervalStations().length > 0 ||
+      this.circuitTasks().length > 0;
 
-  if (!workout) {
-    this.saveErrorMessage.set(
-      this.customWorkoutService.storageError() ??
-      'The workout could not be saved.'
-    );
+    if (
+      hasDraft &&
+      !window.confirm(
+        'Discard the current unsaved workout?'
+      )
+    ) {
+      return false;
+    }
 
-    return;
+    this.resetWorkoutDraft();
+
+    this.editingWorkoutId.set(workout.id);
+
+    this.workoutName = workout.name;
+    this.workoutDescription = workout.description;
+    this.blocks.set([...workout.blocks]);
+
+    return true;
   }
 
-  this.saveMessage.set(
-    `Workout "${workout.name}" saved successfully.`
-  );
+  protected cancelEditing(): void {
+    const confirmed = window.confirm(
+      'Cancel editing and discard unsaved changes?'
+    );
 
-  this.workoutName = '';
-  this.workoutDescription = '';
-  this.blocks.set([]);
+    if (!confirmed) {
+      return;
+    }
 
-  this.clearExerciseSelection();
-}
+    this.resetWorkoutDraft();
+  }
+
+  private resetWorkoutDraft(): void {
+    this.editingWorkoutId.set(null);
+
+    this.workoutName = '';
+    this.workoutDescription = '';
+
+    this.blocks.set([]);
+    this.emomPattern.set([]);
+    this.amrapTasks.set([]);
+    this.intervalWork.set(null);
+    this.intervalStations.set([]);
+    this.circuitTasks.set([]);
+
+    this.recoveryType = 'rest';
+
+    this.saveMessage.set('');
+    this.saveErrorMessage.set('');
+    this.errorMessage.set('');
+
+    this.clearExerciseSelection();
+  }
+
+   protected saveWorkout(): void {
+    this.saveMessage.set('');
+    this.saveErrorMessage.set('');
+
+    if (
+      this.emomPattern().length > 0 ||
+      this.amrapTasks().length > 0 ||
+      this.intervalWork() !== null ||
+      this.intervalStations().length > 0 ||
+      this.circuitTasks().length > 0
+    ) {
+      this.saveErrorMessage.set(
+        'Complete or remove unfinished training blocks before saving.'
+      );
+
+      return;
+    }
+
+    const editingId = this.editingWorkoutId();
+
+    const workout = editingId === null
+      ? this.customWorkoutService.addWorkout(
+          this.workoutName,
+          this.workoutDescription,
+          this.blocks()
+        )
+      : this.customWorkoutService.updateWorkout(
+          editingId,
+          this.workoutName,
+          this.workoutDescription,
+          this.blocks()
+        );
+
+    if (!workout) {
+      this.saveErrorMessage.set(
+        this.customWorkoutService.storageError() ??
+        'The workout could not be saved.'
+      );
+
+      return;
+    }
+
+    this.resetWorkoutDraft();
+
+    this.saveMessage.set(
+      editingId === null
+        ? `Workout "${workout.name}" saved successfully.`
+        : `Workout "${workout.name}" updated successfully.`
+    );
+  }
 
   protected removeBlock(blockId: string): void {
     this.blocks.update(previous =>

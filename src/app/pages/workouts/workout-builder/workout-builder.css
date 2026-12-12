@@ -394,3 +394,21 @@
   font-weight: bold;
   margin-bottom: 0;
 }
+
+.cancel-editing-button {
+  width: 100%;
+  margin-top: 12px;
+  padding: 12px;
+  background-color: transparent;
+  color: var(--muted);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  font: inherit;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+.cancel-editing-button:hover {
+  background-color: var(--surface-hover);
+  color: var(--text);
+}

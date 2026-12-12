@@ -1,11 +1,20 @@
 <section class="workout-builder">
 
-  <h3>Create Workout</h3>
+  <h3>
+  {{ editingWorkoutId() !== null
+    ? 'Edit Workout'
+    : 'Create Workout'
+  }}
+</h3>
 
   <p>
+  @if (editingWorkoutId() !== null) {
+    Modify your saved workout and save your changes.
+  } @else {
     Build your own calisthenics workout by adding
     exercises and configuring training blocks.
-  </p>
+  }
+</p>
 
   <div class="field">
     <label for="workout-name">Workout name</label>
@@ -1590,13 +1599,28 @@
 
     <div class="save-workout-actions">
 
-      <button
-        class="add-button"
-        type="button"
-        (click)="saveWorkout()"
-      >
-        Save Workout
-      </button>
+     <button
+  class="add-button"
+  type="button"
+  (click)="saveWorkout()"
+>
+  {{ editingWorkoutId() !== null
+    ? 'Save Changes'
+    : 'Save Workout'
+  }}
+</button>
+
+@if (editingWorkoutId() !== null) {
+
+  <button
+    class="cancel-editing-button"
+    type="button"
+    (click)="cancelEditing()"
+  >
+    Cancel Editing
+  </button>
+
+}
 
       @if (saveMessage()) {
 

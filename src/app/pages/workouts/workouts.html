@@ -5,7 +5,9 @@
   or create your own.
 </p>
 
-<app-workout-builder></app-workout-builder>
+<div #builderSection>
+  <app-workout-builder #builder></app-workout-builder>
+</div>
 
 <p>Total workouts: {{ totalWorkouts() }}</p>
 
@@ -84,19 +86,26 @@
         </div>
 
         @if (selectedWorkoutId() === workout.id) {
-
           <div class="workout-actions">
 
-            <button
-              class="delete-workout-button"
-              type="button"
-              (click)="$event.stopPropagation(); deleteWorkout(workout)"
-            >
-              Delete Workout
-            </button>
+  <button
+    class="edit-workout-button"
+    type="button"
+    (click)="$event.stopPropagation(); editWorkout(workout, builder, builderSection)"
+  >
+    Edit Workout
+  </button>
 
-          </div>
+  <button
+    class="delete-workout-button"
+    type="button"
+    [disabled]="builder.isEditingWorkout(workout.id)"
+    (click)="$event.stopPropagation(); deleteWorkout(workout)"
+  >
+    Delete Workout
+  </button>
 
+</div>
         }
 
       </article>
