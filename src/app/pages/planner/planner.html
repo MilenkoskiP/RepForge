@@ -1,29 +1,228 @@
 <h2>Weekly Planner</h2>
 
-<p>View your weekly calisthenics training schedule.</p>
+<p>
+  Create and personalize your weekly calisthenics
+  training schedule.
+</p>
 
-@for (routine of dataService.routines(); track routine.id) {
-  <section>
-    <h3>{{ routine.name }}</h3>
+@if (dataService.loading()) {
 
-    <p>{{ routine.description }}</p>
+  <p>Loading workout data...</p>
 
-    @for (day of routine.days; track day.day) {
-      <article>
-        <h4>{{ day.day }}</h4>
+} @else if (dataService.error()) {
 
-        @if (day.workoutIds.length === 0) {
-          <p>Rest day</p>
-        } @else {
-          <ul>
-            @for (workoutId of day.workoutIds; track workoutId) {
-              <li>{{ getWorkoutName(workoutId) }}</li>
-            }
-          </ul>
-        }
-      </article>
-    }
+  <p class="error-message" role="alert">
+    {{ dataService.error() }}
+  </p>
+
+} @else if (dataReady()) {
+
+  <section class="planner-summary">
+
+    <div class="summary-card">
+      <h3>Training days</h3>
+      <strong>{{ trainingDays() }}</strong>
+    </div>
+
+    <div class="summary-card">
+      <h3>Rest days</h3>
+      <strong>{{ restDays() }}</strong>
+    </div>
+
+    <div class="summary-card">
+      <h3>Scheduled workouts</h3>
+      <strong>{{ totalScheduledWorkouts() }}</strong>
+    </div>
+
   </section>
-} @empty {
-  <p>No routines available.</p>
+
+  <section class="weekly-routine">
+
+    <h3>My Weekly Routine</h3>
+
+    <p>
+      Assign workouts to different days of the week.
+      Days without workouts are considered rest days.
+    </p>
+
+    <div class="planner-grid">
+
+      @for (day of days(); track day.day) {
+
+        <article class="day-card">
+
+          <div class="day-header">
+
+            <h4>{{ formatDay(day.day) }}</h4>
+
+            <span class="day-workout-count">
+              {{ day.workoutIds.length }} workout(s)
+            </span>
+
+          </div>
+
+          <div class="scheduled-workouts">
+
+            @for (
+              workoutId of day.workoutIds;
+              track workoutId
+            ) {
+
+              <div class="scheduled-workout">
+
+                <span>
+                  {{ getWorkoutName(workoutId) }}
+                </span>
+
+                <button
+                  class="remove-workout-button"
+                  type="button"
+                  [attr.aria-label]="
+                    'Remove ' + getWorkoutName(workoutId)
+                  "
+                  (click)="removeWorkout(day.day, workoutId)"
+                >
+                  Remove
+                </button>
+
+              </div>
+
+            } @empty {
+
+              <div class="rest-day">
+                Rest day
+              </div>
+
+            }
+
+          </div>
+
+          <div class="workout-assignment">
+
+            <div class="planner-field">
+
+              <label [attr.for]="'search-' + day.day">
+                Search workouts
+              </label>
+
+              <input
+                #searchInput
+                [id]="'search-' + day.day"
+                type="search"
+                placeholder="Search workout..."
+                [value]="searchByDay()[day.day] ?? ''"
+                (input)="updateSearch(day.day, searchInput.value)"
+              />
+
+            </div>
+
+            <div class="planner-field">
+
+              <label [attr.for]="'select-' + day.day">
+                Workout
+              </label>
+
+              <select
+                #workoutSelect
+                [id]="'select-' + day.day"
+                [disabled]="
+                  getAvailableWorkouts(day.day).length === 0
+                "
+                (change)="selectWorkout(day.day, workoutSelect.value)"
+              >
+
+                <option
+                  value=""
+                  [selected]="!selectedWorkoutIds()[day.day]"
+                >
+                  Select a workout
+                </option>
+
+                @for (
+                  workout of getAvailableWorkouts(day.day);
+                  track workout.id
+                ) {
+
+                  <option
+                    [value]="workout.id"
+                    [selected]="
+                      selectedWorkoutIds()[day.day] === workout.id
+                    "
+                  >
+                    {{ workout.name }}
+                  </option>
+
+                }
+
+              </select>
+
+              @if (
+                getAvailableWorkouts(day.day).length === 0
+              ) {
+
+                <p class="no-workouts-message">
+                  No matching workouts available.
+                </p>
+
+              }
+
+            </div>
+
+            <button
+              class="add-workout-button"
+              type="button"
+              [disabled]="!selectedWorkoutIds()[day.day]"
+              (click)="addWorkout(day.day)"
+            >
+              + Add Workout
+            </button>
+
+          </div>
+
+        </article>
+
+      }
+
+    </div>
+
+    <div class="planner-actions">
+
+      <button
+        class="save-routine-button"
+        type="button"
+        (click)="saveWeeklyRoutine()"
+      >
+        Save Weekly Routine
+      </button>
+
+      @if (successMessage()) {
+
+        <p class="success-message" role="status">
+          {{ successMessage() }}
+        </p>
+
+      }
+
+      @if (errorMessage()) {
+
+        <p class="error-message" role="alert">
+          {{ errorMessage() }}
+        </p>
+
+      } @else if (routineService.storageError()) {
+
+        <p class="error-message" role="alert">
+          {{ routineService.storageError() }}
+        </p>
+
+      }
+
+    </div>
+
+  </section>
+
+} @else {
+
+  <p>No workout data available.</p>
+
 }
