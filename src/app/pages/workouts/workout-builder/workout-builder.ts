@@ -9,6 +9,8 @@ import { FormsModule } from '@angular/forms';
 
 import { DataService } from '../../../shared/services/data.service';
 
+import { CustomWorkoutService } from '../../../shared/services/custom-workout.service';
+
 import type {
   WorkoutBlock,
   EmomMinute,
@@ -60,6 +62,12 @@ type IntervalWorkDraft = Pick<
 })
 export class WorkoutBuilder {
   protected readonly dataService = inject(DataService);
+
+  private readonly customWorkoutService =
+  inject(CustomWorkoutService);
+
+  protected readonly saveMessage = signal('');
+  protected readonly saveErrorMessage = signal('');
 
   protected workoutName = '';
   protected workoutDescription = '';
@@ -1200,6 +1208,50 @@ export class WorkoutBuilder {
       });
     }
   }
+
+  protected saveWorkout(): void {
+  this.saveMessage.set('');
+  this.saveErrorMessage.set('');
+
+  if (
+    this.emomPattern().length > 0 ||
+    this.amrapTasks().length > 0 ||
+    this.intervalWork() !== null ||
+    this.intervalStations().length > 0 ||
+    this.circuitTasks().length > 0
+  ) {
+    this.saveErrorMessage.set(
+      'Complete or remove unfinished training blocks before saving.'
+    );
+
+    return;
+  }
+
+  const workout = this.customWorkoutService.addWorkout(
+    this.workoutName,
+    this.workoutDescription,
+    this.blocks()
+  );
+
+  if (!workout) {
+    this.saveErrorMessage.set(
+      this.customWorkoutService.storageError() ??
+      'The workout could not be saved.'
+    );
+
+    return;
+  }
+
+  this.saveMessage.set(
+    `Workout "${workout.name}" saved successfully.`
+  );
+
+  this.workoutName = '';
+  this.workoutDescription = '';
+  this.blocks.set([]);
+
+  this.clearExerciseSelection();
+}
 
   protected removeBlock(blockId: string): void {
     this.blocks.update(previous =>

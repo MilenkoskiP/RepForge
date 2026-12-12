@@ -1579,7 +1579,7 @@
 
       </article>
 
-    } @empty {
+        } @empty {
 
       <div class="empty-workout">
         <p>Your workout is empty.</p>
@@ -1588,8 +1588,34 @@
 
     }
 
+    <div class="save-workout-actions">
+
+      <button
+        class="add-button"
+        type="button"
+        (click)="saveWorkout()"
+      >
+        Save Workout
+      </button>
+
+      @if (saveMessage()) {
+
+        <p class="success-message" role="status">
+          {{ saveMessage() }}
+        </p>
+
+      }
+
+      @if (saveErrorMessage()) {
+
+        <p class="error-message" role="alert">
+          {{ saveErrorMessage() }}
+        </p>
+
+      }
+
+    </div>
+
   </div>
-  
 
 </section>
-

@@ -384,3 +384,13 @@
   flex: 1;
 }
 
+.save-workout-actions {
+  margin-top: 24px;
+}
+
+.workout-builder .success-message {
+  color: var(--primary);
+  font-size: 14px;
+  font-weight: bold;
+  margin-bottom: 0;
+}
