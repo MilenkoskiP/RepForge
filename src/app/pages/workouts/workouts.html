@@ -5,6 +5,408 @@
   or create your own.
 </p>
 
+<div #sessionSection>
+
+  @if (sessionService.activeSession(); as session) {
+
+    <section class="active-session">
+
+      <h3>Active Workout</h3>
+
+      <h4>{{ session.plannedWorkout.name }}</h4>
+
+      <p>{{ session.plannedWorkout.description }}</p>
+
+      <div class="session-information">
+
+        <div>
+          <strong>Total workout blocks</strong>
+
+          <p>
+            {{ session.plannedWorkout.blocks.length }}
+          </p>
+        </div>
+
+        <div>
+          <strong>Completed blocks</strong>
+
+          <p>
+            {{ session.completedBlockIds.length }}
+          </p>
+        </div>
+
+      </div>
+
+      <div class="session-progress">
+
+        <div class="session-progress-header">
+
+          <strong>Workout progress</strong>
+
+          <span>{{ sessionProgress() }}%</span>
+
+        </div>
+
+        <div
+          class="session-progress-track"
+          role="progressbar"
+          aria-label="Workout progress"
+          aria-valuemin="0"
+          aria-valuemax="100"
+          [attr.aria-valuenow]="sessionProgress()"
+        >
+
+          <div
+            class="session-progress-fill"
+            [style.width.%]="sessionProgress()"
+          ></div>
+
+        </div>
+
+      </div>
+
+      @if (currentBlock(); as block) {
+
+        <div class="current-workout-block">
+
+          @if (currentRecording(); as recording) {
+
+            <div class="current-exercise-header">
+
+              <h4>
+                {{ getExerciseName(recording.exerciseId) }}
+              </h4>
+
+              <span class="method-tag">
+                {{ block.kind }}
+              </span>
+
+            </div>
+
+            <p class="current-set">
+              {{ recording.position }}
+            </p>
+
+            <div class="session-information">
+
+              <div>
+
+                <strong>Target</strong>
+
+                <p>{{ recording.target }}</p>
+
+              </div>
+
+              <div>
+
+                <strong>Rest after exercise</strong>
+
+                <p>{{ recording.restSeconds }} sec</p>
+
+              </div>
+
+              @if (
+                recording.timeLimitSeconds !== undefined
+              ) {
+
+                <div>
+
+                  <strong>
+                    @if (block.kind === 'emom') {
+                      Minute duration
+                    } @else {
+                      Time limit
+                    }
+                  </strong>
+
+                  <p>
+                    {{ recording.timeLimitSeconds }} sec
+                  </p>
+
+                </div>
+
+              }
+
+              @if (
+                block.kind === 'amrap' &&
+                block.mode === 'rounds'
+              ) {
+
+                <div>
+
+                  <strong>Recorded rounds</strong>
+
+                  <p>{{ currentAmrapRounds() }}</p>
+
+                </div>
+
+              }
+
+            </div>
+
+            <div class="performance-field">
+
+              <label for="actual-performance">
+
+                {{ getMetricLabel(recording.metric) }}
+
+              </label>
+
+              <input
+                #performanceInput
+                id="actual-performance"
+                type="number"
+                min="0"
+                step="1"
+                inputmode="numeric"
+                autocomplete="off"
+                [placeholder]="
+                  getMetricPlaceholder(recording.metric)
+                "
+                (keydown.enter)="
+                  !recording.secondaryMetric &&
+                  recordCurrentPerformance(performanceInput)
+                "
+              >
+
+            </div>
+
+            @if (
+              recording.secondaryMetric;
+              as secondaryMetric
+            ) {
+
+              <div class="performance-field">
+
+                <label for="additional-performance">
+
+                  {{ getMetricLabel(secondaryMetric) }}
+                  (optional)
+
+                </label>
+
+                <input
+                  #secondaryInput
+                  id="additional-performance"
+                  type="number"
+                  min="0"
+                  step="1"
+                  inputmode="numeric"
+                  autocomplete="off"
+                  [placeholder]="
+                    getMetricPlaceholder(secondaryMetric)
+                  "
+                  (keydown.enter)="
+                    recordCurrentPerformance(
+                      performanceInput,
+                      secondaryInput
+                    )
+                  "
+                >
+
+              </div>
+
+              <button
+                class="record-set-button"
+                type="button"
+                (click)="
+                  recordCurrentPerformance(
+                    performanceInput,
+                    secondaryInput
+                  )
+                "
+              >
+                Record Performance
+              </button>
+
+            } @else {
+
+              <button
+                class="record-set-button"
+                type="button"
+                (click)="
+                  recordCurrentPerformance(performanceInput)
+                "
+              >
+
+                @if (
+                  block.kind === 'reps' ||
+                  block.kind === 'hold' ||
+                  (
+                    block.kind === 'amrap' &&
+                    block.mode === 'max-reps-sets'
+                  )
+                ) {
+                  Record Set
+                } @else {
+                  Record Performance
+                }
+
+              </button>
+
+            }
+
+            @if (
+              block.kind === 'amrap' &&
+              block.mode === 'rounds'
+            ) {
+
+              <button
+                class="finish-amrap-button"
+                type="button"
+                (click)="finishAmrapRounds()"
+              >
+                Finish AMRAP
+              </button>
+
+            }
+
+            @if (currentBlockResults().length > 0) {
+
+              <div class="recorded-sets">
+
+                <h5>Recorded performance</h5>
+
+                @for (
+                  result of currentBlockResults();
+                  track result.attempt
+                ) {
+
+                  <div class="recorded-set">
+
+                    <span>
+
+                      @if (
+                        block.kind === 'reps' ||
+                        block.kind === 'hold' ||
+                        (
+                          block.kind === 'amrap' &&
+                          block.mode === 'max-reps-sets'
+                        )
+                      ) {
+
+                        Set {{ result.attempt }}
+
+                      } @else {
+
+                        Entry {{ result.attempt }}
+
+                      }
+
+                    </span>
+
+                    <strong>
+
+                      {{ getResultText(result) }}
+
+                    </strong>
+
+                  </div>
+
+                }
+
+              </div>
+
+            }
+
+          } @else {
+
+            <h4>Recording unavailable</h4>
+
+            <p>
+              This workout block does not contain a valid
+              recording configuration.
+            </p>
+
+          }
+
+        </div>
+
+      } @else {
+
+        <div class="workout-completed">
+
+          <h4>All workout blocks completed!</h4>
+
+          <p>
+            You have recorded all the exercises in this workout.
+          </p>
+
+        </div>
+
+      }
+
+      @if (sessionErrorMessage()) {
+
+        <p class="session-error-message" role="alert">
+
+          {{ sessionErrorMessage() }}
+
+        </p>
+
+      }
+
+      <button
+        class="start-workout-button finish-session-button"
+        type="button"
+        [disabled]="session.results.length === 0"
+        (click)="finishActiveWorkout()"
+      >
+
+        @if (
+          session.completedBlockIds.length ===
+          session.plannedWorkout.blocks.length
+        ) {
+
+          Finish Workout
+
+        } @else {
+
+          Finish Partial Workout
+
+        }
+
+      </button>
+
+      <button
+        class="cancel-session-button"
+        type="button"
+        (click)="cancelActiveWorkout()"
+      >
+        Cancel Workout
+      </button>
+
+    </section>
+
+  } @else if (sessionErrorMessage()) {
+
+    <p class="session-error-message" role="alert">
+
+      {{ sessionErrorMessage() }}
+
+    </p>
+
+  }
+
+  @if (sessionSuccessMessage()) {
+
+  <div
+    class="session-success-message"
+    [class.session-partial-message]="
+      sessionMessageType() === 'partial'
+    "
+    [class.session-cancelled-message]="
+      sessionMessageType() === 'cancelled'
+    "
+    role="status"
+  >
+    {{ sessionSuccessMessage() }}
+  </div>
+
+}
+
+</div>
+
 <div #builderSection>
   <app-workout-builder #builder></app-workout-builder>
 </div>
@@ -20,9 +422,13 @@
   </p>
 
   @if (deleteErrorMessage()) {
+
     <p class="delete-error-message" role="alert">
+
       {{ deleteErrorMessage() }}
+
     </p>
+
   }
 
   <div class="workout-grid">
@@ -41,6 +447,7 @@
       >
 
         <h3>
+
           <button
             class="workout-title-button"
             type="button"
@@ -50,6 +457,7 @@
           >
             {{ workout.name }}
           </button>
+
         </h3>
 
         <p>{{ workout.description }}</p>
@@ -59,7 +467,9 @@
           <strong>Workout blocks</strong>
 
           <span class="block-count">
+
             {{ workout.blocks.length }}
+
           </span>
 
         </div>
@@ -76,7 +486,9 @@
             ) {
 
               <span class="method-tag">
+
                 {{ block.kind }}
+
               </span>
 
             }
@@ -86,26 +498,41 @@
         </div>
 
         @if (selectedWorkoutId() === workout.id) {
+
           <div class="workout-actions">
 
-  <button
-    class="edit-workout-button"
-    type="button"
-    (click)="$event.stopPropagation(); editWorkout(workout, builder, builderSection)"
-  >
-    Edit Workout
-  </button>
+            <button
+              class="start-workout-button"
+              type="button"
+              [disabled]="
+                sessionService.activeSession() !== null
+              "
+              (click)="$event.stopPropagation(); startWorkout(workout, sessionSection)"
+            >
+              Start Workout
+            </button>
 
-  <button
-    class="delete-workout-button"
-    type="button"
-    [disabled]="builder.isEditingWorkout(workout.id)"
-    (click)="$event.stopPropagation(); deleteWorkout(workout)"
-  >
-    Delete Workout
-  </button>
+            <button
+              class="edit-workout-button"
+              type="button"
+              (click)="$event.stopPropagation(); editWorkout(workout, builder, builderSection)"
+            >
+              Edit Workout
+            </button>
 
-</div>
+            <button
+              class="delete-workout-button"
+              type="button"
+              [disabled]="
+                builder.isEditingWorkout(workout.id)
+              "
+              (click)="$event.stopPropagation(); deleteWorkout(workout)"
+            >
+              Delete Workout
+            </button>
+
+          </div>
+
         }
 
       </article>
@@ -148,7 +575,9 @@
           <strong>Workout blocks</strong>
 
           <span class="block-count">
+
             {{ workout.blocks.length }}
+
           </span>
 
         </div>
@@ -165,7 +594,9 @@
             ) {
 
               <span class="method-tag">
+
                 {{ block.kind }}
+
               </span>
 
             }
@@ -173,6 +604,17 @@
           </div>
 
         </div>
+
+        <button
+          class="start-workout-button"
+          type="button"
+          [disabled]="
+            sessionService.activeSession() !== null
+          "
+          (click)="startWorkout(workout, sessionSection)"
+        >
+          Start Workout
+        </button>
 
       </article>
 
