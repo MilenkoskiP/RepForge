@@ -499,3 +499,109 @@ improvements where necessary.
 - Test responsive layouts.
 - Run automated tests and the production build.
 - Prepare for the December 14 project checkpoint.
+
+## December 13, 2026 - Workout Session Tracking and Deployment
+
+### Development
+
+- Implemented a dedicated workout session storage service.
+- Added the ability to start, finish and cancel workout sessions.
+- Implemented performance recording for all seven training methods:
+  - Repetitions
+  - Isometric holds
+  - EMOM
+  - AMRAP
+  - Interval Training
+  - Circuit Training
+  - Duration Training
+- Implemented all three AMRAP modes.
+- Added support for passive and active recovery during interval training.
+- Implemented automatic advancement between sets, exercises, rounds and workout blocks during manual recording.
+- Added workout completion counters and a progress bar.
+- Implemented completed and partial workout saving.
+- Added confirmation dialogs when cancelling or partially completing workouts.
+- Implemented Local Storage persistence for saved workout sessions.
+- Added different notification colors for completed, partial and cancelled workouts.
+- Adjusted Angular component stylesheet size budgets.
+
+### Testing
+
+Completed initial manual functionality testing for:
+
+- Repetitions
+- Isometric holds
+- EMOM
+- AMRAP Maximum Rounds
+- AMRAP Maximum Repetitions in Time
+- AMRAP Maximum Repetitions per Set
+- Interval Training with Passive Recovery
+- Interval Training with Active Recovery
+- Circuit Training
+- Duration Training
+- Mixed workouts
+- Completed workouts
+- Partial workouts
+- Cancelled workouts
+
+Also tested workout progress indicators, automatic block advancement and colored session notifications.
+
+Initial functionality tests were successful. Comprehensive edge-case testing, detailed AMRAP scoring validation and saved-session persistence verification remain pending.
+
+### Deployment
+
+- Successfully generated the Angular production build without errors or warnings.
+- Connected the GitHub repository to Netlify.
+- Created the Netlify deployment configuration.
+- Configured Angular client-side routing for the deployed application.
+- Published RepForge online.
+- Performed an initial browser check of the deployed application.
+
+GitHub repository: https://github.com/MilenkoskiP/RepForge
+
+Live application: https://repforge-pm.netlify.app
+
+### Design and Usability Improvements Identified
+
+- Align content inside workout cards.
+- Add consistent spacing above Start Workout buttons.
+- Reduce unnecessary padding and margins.
+- Reduce the size of Remove buttons.
+- Make dropdowns and numerical inputs consistent in height.
+- Prevent mouse-wheel scrolling from accidentally changing numerical values.
+- Display previous exercise results during active workouts.
+- Display a complete workout summary before saving.
+- Improve the compactness of EMOM, AMRAP, Interval and Circuit cards.
+- Display remaining-minute recovery information for EMOM.
+- Improve time formatting, such as displaying 60 seconds as 1 minute.
+- Display No rest instead of 0 seconds where appropriate.
+- Display only information relevant to each training method.
+- Improve desktop and mobile responsiveness.
+- Optimize CSS and remove unnecessary duplication.
+
+### Project Scope and Decisions
+
+RepForge will primarily focus on calisthenics workout planning, performance recording and progress tracking.
+
+Automatic workout timers have been postponed as an optional enhancement to avoid unnecessary complexity before the core functionality is completed.
+
+The current application is prepared for the December 14 project checkpoint. Further development will continue after receiving feedback and the additional project requirement.
+
+### AI Usage
+
+I used ChatGPT to assist with implementing the session storage service, workout performance recording, Angular templates, CSS styling, validation, deployment configuration and testing procedures.
+
+I integrated the generated code, manually tested the application, identified usability problems and requested improvements.
+
+I decided to prioritize the workout planner and progress tracker rather than introduce unnecessary complexity through advanced automatic workout timers.
+
+### Next Steps
+
+- Implement Workout History.
+- Implement performance tracking and progress charts.
+- Implement user preferences.
+- Implement light and dark themes.
+- Implement data import and export.
+- Address the identified design and usability improvements.
+- Implement the additional requirement received at the checkpoint.
+- Perform comprehensive application testing.
+- Update project documentation for the final submission.
