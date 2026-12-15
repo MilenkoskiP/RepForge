@@ -1,11 +1,232 @@
-<h2>Workout History</h2>
+<section class="history-page">
+  <header class="history-header">
+    <h2>Workout History</h2>
+    <p>Review your previous calisthenics training sessions.</p>
+  </header>
 
-<p>Review your previous calisthenics training sessions.</p>
+  <section class="history-stats">
+    <article class="stat-card">
+      <span>Total Sessions</span>
+      <strong>{{ totalSessions() }}</strong>
+    </article>
 
-<section>
-  <h3>Completed workouts</h3>
+    <article class="stat-card completed-stat">
+      <span>Completed</span>
+      <strong>{{ completedSessions() }}</strong>
+    </article>
 
-  <p>No workout sessions recorded yet.</p>
+    <article class="stat-card partial-stat">
+      <span>Partial</span>
+      <strong>{{ partialSessions() }}</strong>
+    </article>
+  </section>
 
-  <p>Your completed workouts will appear here.</p>
+  @if (storageError()) {
+    <div class="history-error" role="alert">
+      {{ storageError() }}
+    </div>
+  }
+
+  @if (actionError()) {
+    <div class="history-error" role="alert">
+      {{ actionError() }}
+    </div>
+  }
+
+  <section class="history-sessions">
+    <h3>Recorded Workouts</h3>
+
+    <div class="history-controls">
+      <input
+        #searchInput
+        class="history-search"
+        type="search"
+        placeholder="Search workout history..."
+        aria-label="Search workout history"
+        [value]="searchQuery()"
+        (input)="searchQuery.set(searchInput.value)"
+      />
+
+      <div class="history-filters">
+        <button
+          type="button"
+          class="filter-button"
+          [class.active]="statusFilter() === 'all'"
+          [attr.aria-pressed]="statusFilter() === 'all'"
+          (click)="statusFilter.set('all')"
+        >
+          All ({{ totalSessions() }})
+        </button>
+
+        <button
+          type="button"
+          class="filter-button"
+          [class.active]="statusFilter() === 'completed'"
+          [attr.aria-pressed]="statusFilter() === 'completed'"
+          (click)="statusFilter.set('completed')"
+        >
+          Completed ({{ completedSessions() }})
+        </button>
+
+        <button
+          type="button"
+          class="filter-button"
+          [class.active]="statusFilter() === 'partial'"
+          [attr.aria-pressed]="statusFilter() === 'partial'"
+          (click)="statusFilter.set('partial')"
+        >
+          Partial ({{ partialSessions() }})
+        </button>
+      </div>
+
+      <div class="history-filter-summary">
+        <span>
+          Showing {{ filteredSessions().length }}
+          of {{ totalSessions() }} sessions
+        </span>
+
+        @if (searchQuery() || statusFilter() !== 'all') {
+          <button
+            type="button"
+            class="reset-filter-button"
+            (click)="resetFilters()"
+          >
+            Clear Filters
+          </button>
+        }
+      </div>
+    </div>
+
+    @if (sessions().length === 0) {
+      <div class="empty-history">
+        <h3>No workout sessions recorded yet.</h3>
+        <p>Your completed and partial workouts will appear here.</p>
+      </div>
+    } @else if (filteredSessions().length === 0) {
+      <div class="empty-history">
+        <h3>No matching workouts.</h3>
+        <p>Try another search or change the selected filter.</p>
+      </div>
+    } @else {
+      <div class="session-list">
+        @for (session of filteredSessions(); track session.id) {
+          <article class="session-card">
+            <div class="session-header">
+              <h3>{{ session.plannedWorkout.name }}</h3>
+
+              <span
+                class="session-status"
+                [class.completed]="session.status === 'completed'"
+                [class.partial]="session.status === 'partial'"
+              >
+                {{ session.status === 'completed' ? 'Completed' : 'Partial' }}
+              </span>
+            </div>
+
+            <p>
+              {{ session.startedAt | date:'EEEE, d MMMM yyyy' }}
+              at {{ session.startedAt | date:'HH:mm' }}
+            </p>
+
+            <p>{{ session.plannedWorkout.description }}</p>
+
+            <div class="session-details">
+              <span>
+                Duration: {{ getSessionDuration(session) }}
+              </span>
+
+              <span>
+                Planned blocks: {{ session.plannedWorkout.blocks.length }}
+              </span>
+
+              <span>
+                Recorded blocks: {{ session.results.length }}
+              </span>
+            </div>
+
+            <details class="session-results">
+              <summary class="results-toggle">
+                Workout Results
+              </summary>
+
+              <div class="recorded-blocks">
+                @for (
+                  block of session.plannedWorkout.blocks;
+                  track block.id;
+                  let blockIndex = $index
+                ) {
+                  <div class="recorded-block">
+                    <h4>
+                      Block {{ blockIndex + 1 }} —
+                      {{ getBlockLabel(block) }}
+                    </h4>
+
+                    @if (getBlockResult(session, block.id); as result) {
+                      @if (result.completedRounds !== undefined) {
+                        <p>
+                          Recorded rounds: {{ result.completedRounds }}
+                        </p>
+                      }
+
+                      @if (result.durationSeconds !== undefined) {
+                        <p>
+                          Recorded block time:
+                          {{ formatDuration(result.durationSeconds) }}
+                        </p>
+                      }
+
+                      @for (entry of result.exercises; track $index) {
+                        <div class="exercise-result">
+                          <div class="exercise-result-info">
+                            <strong>
+                              {{ getExerciseName(block, entry.plannedExerciseId) }}
+                            </strong>
+
+                            <span>
+                              Attempt {{ entry.attempt }}
+                            </span>
+                          </div>
+
+                          <strong class="performance-value">
+                            {{ getResultText(entry) }}
+                          </strong>
+
+                          @if (entry.notes) {
+                            <p>{{ entry.notes }}</p>
+                          }
+                        </div>
+                      } @empty {
+                        <p>No individual exercise results recorded.</p>
+                      }
+
+                      @if (result.notes) {
+                        <p>{{ result.notes }}</p>
+                      }
+                    } @else {
+                      <p>No results recorded for this block.</p>
+                    }
+                  </div>
+                }
+
+                @if (session.notes) {
+                  <p>{{ session.notes }}</p>
+                }
+              </div>
+            </details>
+
+            <div class="session-actions">
+              <button
+                type="button"
+                class="delete-session-button"
+                [attr.aria-label]="'Delete session ' + session.plannedWorkout.name"
+                (click)="deleteSession(session)"
+              >
+                Delete Session
+              </button>
+            </div>
+          </article>
+        }
+      </div>
+    }
+  </section>
 </section>

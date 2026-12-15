@@ -1,7 +1,5 @@
 import { Injectable, signal } from '@angular/core';
-
 import type { Workout } from '../models/workout';
-
 import type {
   BlockResult,
   WorkoutSession
@@ -77,12 +75,11 @@ export class SessionService {
       return false;
     }
 
-    const blockExists =
-      session.plannedWorkout.blocks.some(
+    if (
+      !session.plannedWorkout.blocks.some(
         block => block.id === result.blockId
-      );
-
-    if (!blockExists) {
+      )
+    ) {
       return false;
     }
 
@@ -120,8 +117,7 @@ export class SessionService {
 
     const allBlocksCompleted =
       session.plannedWorkout.blocks.every(
-        block =>
-          session.completedBlockIds.includes(block.id)
+        block => session.completedBlockIds.includes(block.id)
       );
 
     const finishedSession: WorkoutSession = {
@@ -129,18 +125,16 @@ export class SessionService {
       plannedWorkout: session.plannedWorkout,
       startedAt: session.startedAt,
       finishedAt: new Date().toISOString(),
-      status: allBlocksCompleted
-        ? 'completed'
-        : 'partial',
+      status: allBlocksCompleted ? 'completed' : 'partial',
       results: session.results
     };
 
-    const updatedSessions = [
-      finishedSession,
-      ...this.sessions()
-    ];
-
-    if (!this.saveSessions(updatedSessions)) {
+    if (
+      !this.saveSessions([
+        finishedSession,
+        ...this.sessions()
+      ])
+    ) {
       return null;
     }
 
@@ -151,6 +145,26 @@ export class SessionService {
 
   cancelSession(): void {
     this.activeSessionState.set(null);
+  }
+
+  deleteSession(sessionId: string): boolean {
+    if (this.loadFailed) {
+      return false;
+    }
+
+    const sessionExists = this.sessions().some(
+      session => session.id === sessionId
+    );
+
+    if (!sessionExists) {
+      return false;
+    }
+
+    const updatedSessions = this.sessions().filter(
+      session => session.id !== sessionId
+    );
+
+    return this.saveSessions(updatedSessions);
   }
 
   private loadSessions(): void {
@@ -168,15 +182,13 @@ export class SessionService {
       if (
         !Array.isArray(parsed) ||
         !parsed.every(
-          (session: unknown) =>
-            this.isStoredSession(session)
+          (session: unknown) => this.isStoredSession(session)
         )
       ) {
         throw new Error('Invalid workout session data.');
       }
 
       this.sessionsState.set(parsed);
-
     } catch (error) {
       this.loadFailed = true;
 
@@ -204,10 +216,9 @@ export class SessionService {
       this.errorState.set(null);
 
       return true;
-
     } catch (error) {
       this.errorState.set(
-        'The workout session could not be saved.'
+        'Workout session changes could not be saved.'
       );
 
       console.warn(
