@@ -1,20 +1,52 @@
+
 import { Routes } from '@angular/router';
 
 import { Dashboard } from './pages/dashboard/dashboard';
-import { Exercises } from './pages/exercises/exercises';
-import { Workouts } from './pages/workouts/workouts';
-import { Planner } from './pages/planner/planner';
-import { History } from './pages/history/history';
-import { Progress } from './pages/progress/progress';
-import { Settings } from './pages/settings/settings';
 
 export const routes: Routes = [
-  { path: '', component: Dashboard },
-  { path: 'exercises', component: Exercises },
-  { path: 'workouts', component: Workouts },
-  { path: 'planner', component: Planner },
-  { path: 'history', component: History },
-  { path: 'progress', component: Progress },
-  { path: 'settings', component: Settings },
-  { path: '**', redirectTo: '' }
+  {
+    path: '',
+    component: Dashboard,
+    pathMatch: 'full'
+  },
+  {
+    path: 'exercises',
+    loadComponent: () =>
+      import('./pages/exercises/exercises')
+        .then(module => module.Exercises)
+  },
+  {
+    path: 'workouts',
+    loadComponent: () =>
+      import('./pages/workouts/workouts')
+        .then(module => module.Workouts)
+  },
+  {
+    path: 'planner',
+    loadComponent: () =>
+      import('./pages/planner/planner')
+        .then(module => module.Planner)
+  },
+  {
+    path: 'history',
+    loadComponent: () =>
+      import('./pages/history/history')
+        .then(module => module.History)
+  },
+  {
+    path: 'progress',
+    loadComponent: () =>
+      import('./pages/progress/progress')
+        .then(module => module.Progress)
+  },
+  {
+    path: 'settings',
+    loadComponent: () =>
+      import('./pages/settings/settings')
+        .then(module => module.Settings)
+  },
+  {
+    path: '**',
+    redirectTo: ''
+  }
 ];
