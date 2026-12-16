@@ -605,3 +605,61 @@ I decided to prioritize the workout planner and progress tracker rather than int
 - Implement the additional requirement received at the checkpoint.
 - Perform comprehensive application testing.
 - Update project documentation for the final submission.
+
+
+## December 15, 2026 — Workout History and Progress Tracking
+
+### Workout History
+- Implemented a dedicated workout history page.
+- Added completed and partial workout session statistics.
+- Added workout history search and status filtering.
+- Implemented expandable workout results with individual exercise performances.
+- Added session deletion with confirmation.
+- Verified that saved workout sessions persist after refreshing.
+
+### Exercise Performance Tracking
+- Created PerformanceService to extract exercise results from saved workout sessions.
+- Divided the Progress page into Exercise Performance and Skill Progressions.
+- Added exercise selection based on recorded workout results.
+- Implemented persistent exercise selection using Local Storage.
+- Added training session and recorded attempt statistics.
+- Implemented total repetitions and recorded exercise duration.
+- Added best single-set records and average repetitions per set.
+- Added longest dedicated isometric hold records.
+- Implemented separate timed AMRAP records based on configured time limits.
+- Preserved existing skill progression trees and unlocked levels.
+
+### Performance History and Charts
+- Created a reusable PerformanceHistory component.
+- Grouped exercise performances by workout session.
+- Created a reusable PerformanceChart component.
+- Implemented interactive SVG performance charts without external chart libraries.
+- Added dynamic performance metric selection.
+- Added expandable chart data tables.
+- Limited charts to the latest 12 matching sessions for readability.
+- Implemented automatic recalculation when recorded sessions are deleted.
+
+### Testing
+- Verified exercise selection and performance statistics.
+- Verified exercise selection persistence after refreshing.
+- Verified existing skill progression data.
+- Created a temporary workout with three push-up sets.
+- Recorded 20, 18 and 16 repetitions for a total of 54 repetitions.
+- Verified automatic updates to workout history, personal records and charts.
+- Verified that deleting the temporary session restored the previous statistics.
+- Removed the temporary test workout.
+- Successfully completed the Angular production build.
+
+### Production Build
+- Initial bundle size: 495.23 kB.
+- Estimated transfer size: 114.52 kB.
+- Build duration: 9.352 seconds.
+- No compilation errors or warnings reported.
+
+### Next Steps
+- Implement the Settings page.
+- Implement user preferences and dark/light theme selection.
+- Implement Local Storage data export and import.
+- Complete remaining usability and responsive design improvements.
+- Perform comprehensive final application testing.
+- Update project documentation and prepare the final submission.
