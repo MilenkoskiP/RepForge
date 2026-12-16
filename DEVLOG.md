@@ -663,3 +663,55 @@ I decided to prioritize the workout planner and progress tracker rather than int
 - Complete remaining usability and responsive design improvements.
 - Perform comprehensive final application testing.
 - Update project documentation and prepare the final submission.
+
+
+## December 16, 2026 — Settings, Themes and Application Optimization
+
+### Settings and User Preferences
+- Created PreferencesService using Angular signals.
+- Connected the existing UserPreferences model to the Settings page.
+- Implemented interactive dark and light theme selection.
+- Added visual previews for both themes.
+- Implemented automatic preference saving using Local Storage.
+- Added validation and error handling for saved preferences.
+- Preserved the activeRoutineId preference.
+- Prepared the Data Management section for future export and import functionality.
+
+### Application-wide Theme Support
+- Implemented dynamic theme switching through the root application component.
+- Added separate CSS variables for dark and light themes.
+- Preserved the selected theme after refreshing the application.
+- Added theme-aware colors for primary buttons, warnings, errors and completed statuses.
+- Improved color contrast across History, Progress, Planner, Workouts and Workout Builder.
+- Preserved existing layouts and workout functionality.
+
+### Application Optimization
+- Identified an initial bundle size warning during the production build.
+- Replaced eager loading with lazy loading for six application pages.
+- Kept the Dashboard eagerly loaded.
+- Reduced the initial bundle from 504.95 kB to 290.41 kB.
+- Achieved an initial bundle size reduction of approximately 42.5%.
+- Reduced the estimated initial transfer size from 115.62 kB to 78.54 kB.
+- Preserved the existing Angular bundle size budgets.
+
+### Testing
+- Tested dark and light theme switching.
+- Tested theme persistence after refreshing.
+- Reviewed theme compatibility across all seven application pages.
+- Verified button readability and status colors.
+- Tested navigation after implementing lazy loading.
+- Verified that existing workout history and progress tracking remained functional.
+
+### Production Build
+- Initial bundle size: 290.41 kB.
+- Estimated initial transfer size: 78.54 kB.
+- Build duration: 5.693 seconds.
+- No compilation errors or warnings reported.
+
+### Next Steps
+- Implement training data export and import.
+- Add backup file validation.
+- Implement safe restoration of saved training data.
+- Test data persistence and restoration.
+- Continue usability improvements and final application testing.
+
