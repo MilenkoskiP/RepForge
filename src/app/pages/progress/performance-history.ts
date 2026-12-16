@@ -181,12 +181,12 @@ interface PerformanceSessionGroup {
 
     .history-status.completed {
       color: var(--primary);
-      background: rgba(74, 222, 128, 0.12);
+      background: var(--success-background);
     }
 
     .history-status.partial {
-      color: #eab308;
-      background: rgba(234, 179, 8, 0.12);
+      color: var(--warning);
+      background: var(--warning-background);
     }
 
     .performance-entries {

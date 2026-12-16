@@ -115,8 +115,8 @@
   flex-shrink: 0;
   padding: 6px 10px;
   background-color: transparent;
-  color: #ef4444;
-  border: 1px solid #ef4444;
+  color: var(--danger);
+  border: 1px solid var(--danger);
   border-radius: 6px;
   font: inherit;
   font-size: 12px;
@@ -124,8 +124,8 @@
 }
 
 .remove-workout-button:hover {
-  background-color: #ef4444;
-  color: #ffffff;
+  background-color: var(--danger-solid);
+  color: var(--on-danger);
 }
 
 .rest-day {
@@ -240,7 +240,7 @@
 }
 
 .error-message {
-  color: #ef4444;
+  color: var(--danger);
   font-size: 14px;
   font-weight: bold;
 }

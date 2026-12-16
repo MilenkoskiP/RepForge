@@ -1,18 +1,132 @@
+
 <h2>Settings</h2>
 
 <p>Personalize your RepForge experience.</p>
 
-<section>
+<section class="settings-section">
   <h3>Appearance</h3>
-  <p>Manage your application theme.</p>
+
+  <p>
+    Choose the appearance that suits you best.
+  </p>
+
+  <div class="theme-options">
+    <button
+      type="button"
+      class="theme-option"
+      [class.selected]="theme() === 'dark'"
+      [attr.aria-pressed]="theme() === 'dark'"
+      (click)="setTheme('dark')"
+    >
+      <div class="theme-preview dark-preview">
+        <div class="preview-header"></div>
+
+        <div class="preview-content">
+          <div class="preview-card"></div>
+          <div class="preview-card"></div>
+        </div>
+      </div>
+
+      <div class="theme-information">
+        <strong>Dark Mode</strong>
+
+        <span>
+          A darker appearance for comfortable training.
+        </span>
+
+        @if (theme() === 'dark') {
+          <span class="selected-label">Selected</span>
+        }
+      </div>
+    </button>
+
+    <button
+      type="button"
+      class="theme-option"
+      [class.selected]="theme() === 'light'"
+      [attr.aria-pressed]="theme() === 'light'"
+      (click)="setTheme('light')"
+    >
+      <div class="theme-preview light-preview">
+        <div class="preview-header"></div>
+
+        <div class="preview-content">
+          <div class="preview-card"></div>
+          <div class="preview-card"></div>
+        </div>
+      </div>
+
+      <div class="theme-information">
+        <strong>Light Mode</strong>
+
+        <span>
+          A bright and clean application appearance.
+        </span>
+
+        @if (theme() === 'light') {
+          <span class="selected-label">Selected</span>
+        }
+      </div>
+    </button>
+  </div>
+
+  @if (storageError(); as error) {
+    <p class="settings-error" role="alert">
+      {{ error }}
+    </p>
+  } @else {
+    <p class="settings-note">
+      Your appearance preference is saved automatically
+      on this device.
+    </p>
+  }
 </section>
 
-<section>
-  <h3>Training preferences</h3>
-  <p>Customize your calisthenics training preferences.</p>
+<section class="settings-section">
+  <h3>Training Preferences</h3>
+
+  <p>
+    Manage your personal calisthenics training preferences.
+  </p>
+
+  <div class="settings-placeholder">
+    <strong>Training preferences</strong>
+
+    <p>
+      Additional training preferences are not available yet.
+    </p>
+  </div>
 </section>
 
-<section>
-  <h3>Data management</h3>
-  <p>Import and export your saved training data.</p>
+<section class="settings-section">
+  <h3>Data Management</h3>
+
+  <p>
+    Back up and restore your saved training data.
+  </p>
+
+  <div class="settings-placeholder">
+    <strong>Export Training Data</strong>
+
+    <p>
+      Save your workouts, training history, skill
+      progressions and preferences in a backup file.
+    </p>
+
+    <button type="button" disabled>
+      Export Data
+    </button>
+  </div>
+
+  <div class="settings-placeholder">
+    <strong>Import Training Data</strong>
+
+    <p>
+      Restore previously exported RepForge training data.
+    </p>
+
+    <button type="button" disabled>
+      Import Data
+    </button>
+  </div>
 </section>

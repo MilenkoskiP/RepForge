@@ -351,16 +351,16 @@
 .remove-button {
   padding: 9px 14px;
   background-color: transparent;
-  color: #ef4444;
-  border: 1px solid #ef4444;
+  color: var(--danger);
+  border: 1px solid var(--danger);
   border-radius: 6px;
   font: inherit;
   cursor: pointer;
 }
 
 .remove-button:hover {
-  background-color: #ef4444;
-  color: #ffffff;
+  background-color: var(--danger-solid);
+  color: var(--on-danger);
 }
 
 .empty-workout {
@@ -371,7 +371,7 @@
 }
 
 .workout-builder .error-message {
-  color: #ef4444;
+  color: var(--danger);
   font-size: 14px;
   font-weight: bold;
 }

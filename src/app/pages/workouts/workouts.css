@@ -151,14 +151,14 @@
 
 .delete-workout-button,
 .cancel-session-button {
-  color: #ef4444;
-  border: 1px solid #ef4444;
+  color: var(--danger);
+  border: 1px solid var(--danger);
 }
 
 .delete-workout-button:hover:not(:disabled),
 .cancel-session-button:hover:not(:disabled) {
-  background-color: #ef4444;
-  color: #ffffff;
+  background-color: var(--danger-solid);
+  color: var(--on-danger);
 }
 
 .start-workout-button,
@@ -414,7 +414,7 @@
 
 .delete-error-message,
 .session-error-message {
-  color: #ef4444;
+  color: var(--danger);
   font-weight: bold;
 }
 
@@ -447,11 +447,11 @@
 }
 
 .session-partial-message {
-  color: #eab308;
-  border-color: #eab308;
+  color: var(--warning);
+  border-color: var(--warning);
 }
 
 .session-cancelled-message {
-  color: #ef4444;
-  border-color: #ef4444;
+  color: var(--danger);
+  border-color: var(--danger);
 }

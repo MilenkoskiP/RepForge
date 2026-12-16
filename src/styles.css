@@ -1,11 +1,52 @@
+
 :root {
+  color-scheme: dark;
+
   --background: #101318;
   --surface: #1c2129;
   --surface-hover: #262d37;
   --primary: #4ade80;
+  --on-primary: #101318;
   --text: #f1f5f9;
   --muted: #9ca3af;
   --border: #303743;
+
+  --danger: #f87171;
+  --danger-solid: #b91c1c;
+  --on-danger: #ffffff;
+
+  --warning: #eab308;
+  --warning-background: rgba(234, 179, 8, 0.12);
+  --success-background: rgba(74, 222, 128, 0.12);
+
+  --danger-background: rgba(248, 113, 113, 0.06);
+  --danger-background-hover: rgba(248, 113, 113, 0.15);
+  --danger-border: rgba(248, 113, 113, 0.3);
+}
+
+:root[data-theme='light'] {
+  color-scheme: light;
+
+  --background: #f3f6f8;
+  --surface: #ffffff;
+  --surface-hover: #e8edf2;
+  --primary: #15803d;
+  --on-primary: #ffffff;
+  --text: #17212b;
+  --muted: #526071;
+  --border: #d1d5db;
+
+  --danger: #b91c1c;
+  --danger-solid: #b91c1c;
+  --on-danger: #ffffff;
+
+  --warning: #92400e;
+  --warning-background: #fef3c7;
+  --success-background: #dcfce7;
+
+  --danger-background: #fef2f2;
+  --danger-background-hover: #fee2e2;
+  --danger-border: #fca5a5;
 }
 
 * {
@@ -41,7 +82,7 @@ button {
   border: none;
   border-radius: 8px;
   background-color: var(--primary);
-  color: var(--background);
+  color: var(--on-primary);
   font: inherit;
   font-weight: bold;
   cursor: pointer;

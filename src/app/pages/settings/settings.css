@@ -1,0 +1,259 @@
+
+:host {
+  display: block;
+}
+
+.settings-section {
+  display: grid;
+  gap: 16px;
+  padding: 24px;
+  margin-bottom: 20px;
+}
+
+.settings-section > h3 {
+  margin: 0;
+  color: var(--primary);
+  font-size: 1.3rem;
+}
+
+.settings-section > p {
+  margin: 0;
+  color: var(--muted);
+}
+
+.theme-options {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.theme-option {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+  padding: 16px;
+  margin: 0;
+  background-color: var(--background);
+  color: var(--text);
+  border: 2px solid var(--border);
+  border-radius: 12px;
+  text-align: left;
+  font-weight: normal;
+  cursor: pointer;
+  transition: border-color 0.2s, background-color 0.2s;
+}
+
+.theme-option:hover {
+  opacity: 1;
+  border-color: var(--primary);
+}
+
+.theme-option.selected {
+  border-color: var(--primary);
+}
+
+.theme-option:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 3px;
+}
+
+.theme-preview {
+  display: grid;
+  gap: 12px;
+  width: 100%;
+  padding: 14px;
+  border: 1px solid;
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.dark-preview {
+  background-color: #101318;
+  border-color: #303743;
+}
+
+.light-preview {
+  background-color: #f3f6f8;
+  border-color: #d1d5db;
+}
+
+.preview-header {
+  height: 24px;
+  border-radius: 5px;
+}
+
+.dark-preview .preview-header {
+  background-color: #1c2129;
+  border-bottom: 3px solid #4ade80;
+}
+
+.light-preview .preview-header {
+  background-color: #ffffff;
+  border-bottom: 3px solid #15803d;
+}
+
+.preview-content {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.preview-card {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 10px;
+  min-height: 70px;
+  padding: 12px;
+  border: 1px solid;
+  border-radius: 6px;
+}
+
+.dark-preview .preview-card {
+  background-color: #1c2129;
+  border-color: #303743;
+}
+
+.light-preview .preview-card {
+  background-color: #ffffff;
+  border-color: #d1d5db;
+}
+
+.preview-card::before,
+.preview-card::after {
+  content: '';
+  display: block;
+  height: 5px;
+  border-radius: 4px;
+}
+
+.preview-card::before {
+  width: 80%;
+}
+
+.preview-card::after {
+  width: 50%;
+}
+
+.dark-preview .preview-card::before {
+  background-color: #4ade80;
+}
+
+.dark-preview .preview-card::after {
+  background-color: #9ca3af;
+}
+
+.light-preview .preview-card::before {
+  background-color: #15803d;
+}
+
+.light-preview .preview-card::after {
+  background-color: #94a3b8;
+}
+
+.theme-information {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.theme-information strong {
+  color: var(--text);
+  font-size: 1.1rem;
+}
+
+.theme-information span {
+  color: var(--muted);
+  font-size: 0.85rem;
+  line-height: 1.5;
+}
+
+.theme-information .selected-label {
+  color: var(--primary);
+  font-weight: bold;
+}
+
+.settings-section .settings-note {
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+
+.settings-section .settings-error {
+  color: var(--danger, #ef4444);
+  font-size: 0.9rem;
+  font-weight: bold;
+}
+
+.settings-placeholder {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 16px;
+  background-color: var(--background);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+}
+
+.settings-placeholder strong {
+  color: var(--text);
+}
+
+.settings-placeholder p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+.settings-placeholder button:disabled {
+  background-color: var(--surface-hover);
+  color: var(--muted);
+  border: 1px solid var(--border);
+  cursor: not-allowed;
+  opacity: 0.7;
+}
+
+@media (max-width: 600px) {
+  .settings-section {
+    padding: 16px;
+    gap: 12px;
+  }
+
+  .theme-options {
+    gap: 10px;
+  }
+
+  .theme-option {
+    padding: 10px;
+    gap: 12px;
+  }
+
+  .theme-preview {
+    padding: 8px;
+    gap: 8px;
+  }
+
+  .preview-content {
+    gap: 6px;
+  }
+
+  .preview-card {
+    min-height: 50px;
+    padding: 8px;
+  }
+
+  .theme-information strong {
+    font-size: 1rem;
+  }
+
+  .theme-information span {
+    font-size: 0.8rem;
+  }
+}
+
+@media (max-width: 420px) {
+  .theme-options {
+    grid-template-columns: 1fr;
+  }
+}

@@ -1,9 +1,27 @@
-import { Component } from '@angular/core';
+
+import { Component, inject } from '@angular/core';
+
+import { PreferencesService } from '../../shared/services/preferences.service';
+
+import type { Theme } from '../../shared/models/preferences';
 
 @Component({
-  imports: [],
   selector: 'app-settings',
-  styleUrl: './settings.css',
+  imports: [],
   templateUrl: './settings.html',
+  styleUrl: './settings.css'
 })
-export class Settings {}
+export class Settings {
+  protected readonly preferencesService =
+    inject(PreferencesService);
+
+  protected readonly theme =
+    this.preferencesService.theme;
+
+  protected readonly storageError =
+    this.preferencesService.storageError;
+
+  protected setTheme(theme: Theme): void {
+    this.preferencesService.setTheme(theme);
+  }
+}

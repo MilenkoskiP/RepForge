@@ -34,7 +34,7 @@
 .progress-nav-button.active {
   background: var(--primary);
   border-color: var(--primary);
-  color: #101318;
+  color: var(--on-primary);
 }
 
 .progress-nav-button:focus-visible {
@@ -362,7 +362,7 @@
 }
 
 .error-message {
-  color: #ef4444;
+  color: var(--danger);
 }
 
 .mastered {
