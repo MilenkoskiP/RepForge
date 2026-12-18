@@ -26,6 +26,7 @@
 .filter-panel input,
 .filter-panel select {
   width: 100%;
+  min-width: 0;
   box-sizing: border-box;
   padding: 12px;
   color: var(--text);
@@ -86,6 +87,8 @@
   border: 1px solid var(--border);
   border-radius: 12px;
   transition: border-color 0.2s;
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 
 .exercise-card:hover {
@@ -121,6 +124,7 @@
 .tag,
 .training-tag {
   padding: 6px 10px;
+  max-width: 100%;
   border-radius: 6px;
   font-size: 12px;
 }
@@ -193,4 +197,69 @@
 
 .exercise-grid:has(.exercise-details) {
   align-items: start;
+}
+
+@media (max-width: 600px) {
+  .filter-panel {
+    padding: 16px;
+    margin-top: 16px;
+    gap: 12px;
+  }
+
+  .filter-grid {
+    gap: 12px;
+  }
+
+  .search-field,
+  .filter-field {
+    gap: 4px;
+  }
+
+  .filter-panel input,
+  .filter-panel select {
+    min-height: 44px;
+    padding: 10px;
+  }
+
+  .result-count {
+    margin: 16px 0 12px;
+  }
+
+  .exercise-grid {
+    gap: 12px;
+  }
+
+  .exercise-card {
+    padding: 16px;
+  }
+
+  .exercise-card h3 {
+    margin-bottom: 4px;
+    font-size: 20px;
+  }
+
+  .exercise-card h4 {
+    margin: 0 0 6px;
+    padding-top: 12px;
+  }
+
+  .tags {
+    gap: 6px;
+  }
+
+  .tag,
+  .training-tag {
+    padding: 4px 8px;
+  }
+
+  .details-button {
+    min-height: 44px;
+    margin-top: 16px;
+    padding: 10px;
+  }
+
+  .exercise-details {
+    margin-top: 12px;
+    padding-top: 4px;
+  }
 }

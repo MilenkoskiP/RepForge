@@ -4,6 +4,8 @@
   background-color: var(--surface);
   border: 1px solid var(--border);
   border-radius: 12px;
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 
 .workout-builder h3 {
@@ -35,6 +37,8 @@
 .field textarea,
 .field select {
   width: 100%;
+  min-width: 0;
+  min-height: 46px;
   box-sizing: border-box;
   padding: 12px;
   background-color: var(--background);
@@ -228,8 +232,8 @@
 }
 
 .emom-pattern {
-  margin: 24px 0;
-  padding: 20px;
+  margin: 16px 0;
+  padding: 16px;
   background-color: var(--surface);
   border: 1px solid var(--border);
   border-radius: 10px;
@@ -241,8 +245,8 @@
 }
 
 .emom-minute {
-  margin-top: 12px;
-  padding: 16px;
+  margin: 10px 0 0;
+  padding: 12px;
   background-color: var(--background);
   border: 1px solid var(--border);
   border-radius: 8px;
@@ -269,6 +273,17 @@
   gap: 12px;
   padding: 12px 0;
   border-top: 1px solid var(--border);
+}
+
+.emom-minute-header > div,
+.emom-task > div {
+  min-width: 0;
+  flex: 1 1 160px;
+}
+
+.emom-minute-header p {
+  margin: 4px 0 0;
+  font-size: 14px;
 }
 
 .emom-task strong {
@@ -304,8 +319,8 @@
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 16px;
-  padding: 18px;
+  gap: 12px;
+  padding: 14px;
   margin: 12px 0;
   background-color: var(--background);
   border: 1px solid var(--border);
@@ -313,7 +328,7 @@
 }
 
 .block-information {
-  flex: 1;
+  flex: 1 1 220px;
   min-width: 0;
 }
 
@@ -330,7 +345,7 @@
 .preview-emom-pattern {
   display: grid;
   gap: 10px;
-  margin: 16px 0;
+  margin: 12px 0 0;
 }
 
 .preview-emom-minute {
@@ -350,6 +365,7 @@
 
 .remove-button {
   padding: 9px 14px;
+  min-height: 44px;
   background-color: transparent;
   color: var(--danger);
   border: 1px solid var(--danger);
@@ -411,4 +427,67 @@
 .cancel-editing-button:hover {
   background-color: var(--surface-hover);
   color: var(--text);
+}
+
+@media (max-width: 600px) {
+  .workout-builder {
+    padding: 16px;
+    margin: 20px 0 24px;
+  }
+
+  .field {
+    gap: 6px;
+    margin-bottom: 14px;
+  }
+
+  .field input,
+  .field textarea,
+  .field select {
+    padding: 10px;
+  }
+
+  .block-editor {
+    padding: 12px;
+    margin-top: 18px;
+  }
+
+  .block-editor h4,
+  .workout-builder .method-description {
+    margin-bottom: 12px;
+  }
+
+  .number-fields {
+    gap: 12px;
+  }
+
+  .emom-actions {
+    margin-bottom: 16px;
+  }
+
+  .emom-pattern {
+    padding: 12px;
+  }
+
+  .emom-minute {
+    padding: 10px;
+  }
+
+  .emom-minute-header,
+  .emom-task {
+    gap: 8px;
+  }
+
+  .workout-preview {
+    margin-top: 20px;
+    padding-top: 16px;
+  }
+
+  .preview-block {
+    padding: 12px;
+    align-items: flex-start;
+  }
+
+  .preview-emom-minute {
+    padding: 10px;
+  }
 }
