@@ -715,3 +715,96 @@ I decided to prioritize the workout planner and progress tracker rather than int
 - Test data persistence and restoration.
 - Continue usability improvements and final application testing.
 
+## December 17, 2026 — Data Management and Training Reports
+
+Development and final testing continued after midnight on December 18.
+
+### Navigation Improvements
+- Fixed the Dashboard navigation active state.
+- Updated router link matching to ignore query parameters, fragments and matrix parameters.
+- Preserved the existing application navigation structure.
+
+### Training Data Backup
+- Implemented BackupService for exporting personal training data.
+- Added JSON backup generation with format and version information.
+- Included saved custom workouts, weekly routines, workout sessions, skill progressions, user preferences and exercise selection.
+- Added automatic backup file naming with timestamps.
+- Added a JSON backup export button to the Settings page.
+
+### Backup Validation and Restoration
+- Created a separate backup validator.
+- Implemented validation of backup format, version and stored data structures.
+- Added validation for nested workout and session data.
+- Implemented backup file selection and import preview.
+- Displayed the number of custom workouts, training sessions and completed skill levels before importing.
+- Added a warning explaining that restoration replaces existing saved data.
+- Added an option to back up current data before confirming restoration.
+- Implemented confirmation and cancellation controls.
+- Added error messages for invalid or incompatible backup files.
+
+### Training Report Export
+- Created TrainingReportService for generating readable TXT reports.
+- Added training overview statistics.
+- Included exercise performance statistics and personal records.
+- Included completed skill progression levels.
+- Added detailed workout history with exercise attempts, training methods, repetitions and recorded durations.
+- Preserved JSON export as the format used for complete data restoration.
+
+### Excel Report Export
+- Initially implemented CSV export for spreadsheet compatibility.
+- Identified a CSV compatibility issue caused by how Excel interpreted the delimiter.
+- Evaluated ExcelJS as an alternative but removed it after npm audit reported dependency vulnerabilities.
+- Installed write-excel-file to generate native XLSX spreadsheets.
+- Created ExcelReportService as a separate service.
+- Implemented four worksheets:
+  - Training Overview
+  - Exercise Performance
+  - Workout History
+  - Skill Progressions
+- Added formatted column headers and appropriate column widths.
+- Implemented filters and frozen header rows.
+- Added alternating row colors and individual cell borders.
+- Added color indicators for completed and partial workout sessions.
+- Removed the obsolete CSV export methods.
+
+### Settings and Data Management Interface
+- Organized Data Management into Training Reports, Export Training Data and Import Training Data.
+- Added separate buttons for Excel, TXT and JSON exports.
+- Added backup validation feedback and confirmation controls.
+- Preserved the existing dark and light theme support.
+
+### Testing
+- Verified TXT training report generation.
+- Verified native XLSX export in Microsoft Excel.
+- Reviewed all four exported Excel worksheets.
+- Verified spreadsheet borders, column organization and formatting.
+- Compared exported TXT and Excel training statistics.
+- Verified a JSON backup containing 10 custom workouts, 15 training sessions and 3 completed skill levels.
+- Confirmed that the backup contained 64 recorded exercise attempts and 567 total repetitions.
+- Tested valid backup validation and restoration.
+- Verified restoration of workout history and custom workouts.
+- Tested an incompatible JSON file and verified that the application rejected it.
+- Verified that obsolete CSV references were removed.
+- Successfully completed TypeScript compilation.
+- Successfully completed the Angular production build.
+- Ran npm audit, which reported zero known vulnerabilities.
+
+### Production Build
+- Initial bundle size: 289.84 kB.
+- Estimated transfer size: 78.50 kB.
+- Build duration: 5.320 seconds.
+- No compilation errors or build warnings reported.
+- Excel generation uses a dynamically loaded dependency.
+
+### AI Assistance
+- Used ChatGPT to assist with implementation, debugging, dependency selection and report formatting.
+- Manually tested exported files, backup restoration and validation feedback.
+- Used external library documentation to support Excel report generation.
+
+### Next Steps
+- Complete remaining backup persistence and restoration checks.
+- Continue responsive design and usability improvements.
+- Review application accessibility and error handling.
+- Implement and review automated tests.
+- Complete project documentation.
+- Prepare the application for final submission.
