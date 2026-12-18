@@ -1285,7 +1285,7 @@
             </p>
 
             <p>
-              Rest: {{ block.restSeconds }} seconds
+              Rest: {{ block.restSeconds ?? 0 }} seconds
             </p>
 
           } @else if (block.kind === 'hold') {
@@ -1301,7 +1301,7 @@
             </p>
 
             <p>
-              Rest: {{ block.restSeconds }} seconds
+              Rest: {{ block.restSeconds ?? 0 }} seconds
             </p>
 
           } @else if (block.kind === 'emom') {
@@ -1422,7 +1422,7 @@
 
               <p>Sets: {{ block.sets }}</p>
 
-              <p>Rest: {{ block.restSeconds }} seconds</p>
+              <p>Rest: {{ block.restSeconds ?? 0 }} seconds</p>
 
               <p>
                 Perform as many controlled repetitions
@@ -1504,12 +1504,12 @@
 
             <p>
               Rest between exercises:
-              {{ block.restBetweenExercisesSeconds }} seconds
+              {{ block.restBetweenExercisesSeconds ?? 0 }} seconds
             </p>
 
             <p>
               Rest between rounds:
-              {{ block.restBetweenRoundsSeconds }} seconds
+              {{ block.restBetweenRoundsSeconds ?? 0 }} seconds
             </p>
 
             <div class="preview-emom-pattern">
