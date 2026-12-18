@@ -1,3 +1,4 @@
+
 <header>
   <h1>{{ title() }}</h1>
   <p>Workout Planner & Progress Tracker</p>
@@ -5,7 +6,12 @@
 
 <nav>
   <a routerLink="/" routerLinkActive="active"
-     [routerLinkActiveOptions]="{ exact: true }">Dashboard</a>
+     [routerLinkActiveOptions]="{
+       paths: 'exact',
+       queryParams: 'ignored',
+       fragment: 'ignored',
+       matrixParams: 'ignored'
+     }">Dashboard</a>
   <a routerLink="/exercises" routerLinkActive="active">Exercises</a>
   <a routerLink="/workouts" routerLinkActive="active">Workouts</a>
   <a routerLink="/planner" routerLinkActive="active">Planner</a>
