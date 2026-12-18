@@ -74,3 +74,15 @@ main {
     padding: 20px;
   }
 }
+
+@media (min-width: 601px) and (max-width: 900px) {
+  nav {
+    padding: 12px 20px;
+    gap: 6px;
+  }
+
+  nav a {
+    padding: 10px 12px;
+    font-size: 15px;
+  }
+}
