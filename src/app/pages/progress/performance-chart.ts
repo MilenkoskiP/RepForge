@@ -92,6 +92,12 @@ interface SessionPoint {
           <div class="chart-container">
             <h4>{{ metric.label }}</h4>
 
+            <div
+              class="chart-plot"
+              tabindex="0"
+              role="region"
+              aria-label="Performance chart; scroll horizontally to view all sessions"
+            >
             <svg
               viewBox="0 0 640 240"
               role="img"
@@ -176,6 +182,7 @@ interface SessionPoint {
                 </text>
               }
             </svg>
+            </div>
 
             <p class="chart-caption">
               Workout sessions - oldest to newest
@@ -245,6 +252,8 @@ interface SessionPoint {
     .chart-section {
       display: grid;
       gap: 14px;
+      min-width: 0;
+      overflow-wrap: anywhere;
     }
 
     .chart-section > h3 {
@@ -273,6 +282,7 @@ interface SessionPoint {
     .chart-selector select {
       box-sizing: border-box;
       width: 100%;
+      min-width: 0;
       min-height: 44px;
       padding: 10px 14px;
       color: var(--text);
@@ -337,6 +347,17 @@ interface SessionPoint {
       overflow: visible;
     }
 
+    .chart-plot {
+      min-width: 0;
+      max-width: 100%;
+      overflow-x: auto;
+    }
+
+    .chart-plot:focus-visible {
+      outline: 2px solid var(--primary);
+      outline-offset: 2px;
+    }
+
     .grid-line {
       stroke: var(--border);
       stroke-width: 1;
@@ -386,6 +407,7 @@ interface SessionPoint {
     }
 
     .chart-details {
+      min-width: 0;
       padding: 12px;
       background: var(--background);
       border: 1px solid var(--border);
@@ -406,11 +428,14 @@ interface SessionPoint {
 
     .chart-table-container {
       overflow-x: auto;
+      min-width: 0;
+      max-width: 100%;
       margin-top: 12px;
     }
 
     table {
       width: 100%;
+      min-width: 540px;
       border-collapse: collapse;
       font-size: 0.85rem;
     }
@@ -450,6 +475,10 @@ interface SessionPoint {
     }
 
     @media (max-width: 600px) {
+      .chart-container svg {
+        min-width: 640px;
+      }
+
       .chart-container {
         padding: 10px;
       }
@@ -463,7 +492,7 @@ interface SessionPoint {
       }
 
       .chart-stat span {
-        font-size: 0.75rem;
+        font-size: 0.85rem;
       }
     }
   `]

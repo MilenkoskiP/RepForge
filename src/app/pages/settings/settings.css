@@ -8,6 +8,8 @@
   gap: 16px;
   padding: 24px;
   margin-bottom: 20px;
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 
 .settings-section > h3 {
@@ -194,6 +196,14 @@
   background-color: var(--background);
   border: 1px solid var(--border);
   border-radius: 10px;
+  min-width: 0;
+}
+
+.settings-placeholder button {
+  max-width: 100%;
+  min-width: 0;
+  min-height: 44px;
+  overflow-wrap: anywhere;
 }
 
 .settings-placeholder strong {
@@ -264,6 +274,7 @@
   display: grid;
   gap: 12px;
   width: 100%;
+  min-width: 0;
   padding: 16px;
   background-color: var(--surface);
   border: 1px solid var(--border);
@@ -317,6 +328,7 @@
   display: flex;
   flex-wrap: wrap;
   gap: 10px;
+  max-width: 100%;
 }
 
 .import-actions .confirm-import {
@@ -331,11 +343,21 @@
 }
 
 @media (max-width: 600px) {
+  .settings-placeholder,
+  .import-confirmation {
+    padding: 12px;
+  }
+
   .backup-summary {
     grid-template-columns: 1fr;
   }
 
   .import-actions {
     flex-direction: column;
+    width: 100%;
+  }
+
+  .settings-placeholder > button {
+    width: 100%;
   }
 }

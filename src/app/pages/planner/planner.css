@@ -9,6 +9,8 @@
 }
 
 .summary-card {
+  min-width: 0;
+  overflow-wrap: anywhere;
   padding: 20px;
   background-color: var(--surface);
   border: 1px solid var(--border);
@@ -113,6 +115,7 @@
 
 .remove-workout-button {
   flex-shrink: 0;
+  min-height: 44px;
   padding: 6px 10px;
   background-color: transparent;
   color: var(--danger);
@@ -261,7 +264,7 @@
   }
 
   .summary-card h3 {
-    font-size: 12px;
+    font-size: 13px;
   }
 
   .summary-card strong {
@@ -278,5 +281,32 @@
 
   .day-card {
     padding: 14px;
+    margin-bottom: 0;
+  }
+
+  .scheduled-workout {
+    flex-wrap: wrap;
+    gap: 8px;
+    padding: 10px;
+  }
+
+  .scheduled-workout span {
+    flex-basis: 140px;
+  }
+
+  .planner-field input,
+  .planner-field select {
+    min-height: 44px;
+    font-size: 16px;
+    padding: 10px;
+  }
+
+  .day-header,
+  .scheduled-workouts {
+    margin-bottom: 12px;
+  }
+
+  .workout-assignment {
+    padding-top: 12px;
   }
 }

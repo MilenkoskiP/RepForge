@@ -244,6 +244,17 @@ interface PerformanceSessionGroup {
     }
 
     @media (max-width: 600px) {
+      .history-summary {
+        display: grid;
+        grid-template-columns: 12px minmax(0, 1fr);
+        gap: 8px;
+      }
+
+      .history-status {
+        grid-column: 2;
+        justify-self: start;
+      }
+
       .history-card {
         padding: 10px;
       }

@@ -9,6 +9,8 @@
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: 12px;
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 
 .history-header {
@@ -91,6 +93,7 @@
 .history-search {
   box-sizing: border-box;
   width: 100%;
+  min-width: 0;
   min-height: 42px;
   padding: 10px 14px;
   margin: 0;
@@ -405,7 +408,7 @@
   }
 
   .stat-card span {
-    font-size: 0.75rem;
+    font-size: 0.85rem;
   }
 
   .stat-card strong {
@@ -429,12 +432,24 @@
   }
 
   .filter-button {
+    min-height: 44px;
     padding: 8px 10px;
-    font-size: 0.8rem;
+    font-size: 0.85rem;
   }
 
   .history-filters {
     gap: 6px;
+  }
+
+  .history-search {
+    min-height: 44px;
+    font-size: 16px;
+  }
+
+  .reset-filter-button,
+  .delete-session-button,
+  .results-toggle {
+    min-height: 44px;
   }
 }
 

@@ -51,6 +51,8 @@
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: 12px;
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 
 .performance-section > h3,
@@ -80,6 +82,7 @@
 
 .exercise-selector select {
   width: 100%;
+  min-width: 0;
   min-height: 44px;
   box-sizing: border-box;
   padding: 10px 14px;
@@ -393,6 +396,7 @@
   }
 
   .performance-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 8px;
   }
 
@@ -401,7 +405,7 @@
   }
 
   .performance-stat span {
-    font-size: 0.75rem;
+    font-size: 0.85rem;
   }
 
   .performance-stat strong {
@@ -418,8 +422,15 @@
   }
 
   .level {
+    display: grid;
+    grid-template-columns: 36px minmax(0, 1fr);
     padding: 10px;
     gap: 8px;
+  }
+
+  .level-status {
+    grid-column: 2;
+    font-size: 11px;
   }
 
   .challenge {
