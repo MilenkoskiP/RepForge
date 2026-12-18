@@ -257,3 +257,85 @@
     grid-template-columns: 1fr;
   }
 }
+
+
+
+.import-confirmation {
+  display: grid;
+  gap: 12px;
+  width: 100%;
+  padding: 16px;
+  background-color: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+}
+
+.import-confirmation h4 {
+  margin: 0;
+  color: var(--primary);
+}
+
+.import-confirmation p {
+  overflow-wrap: anywhere;
+}
+
+.backup-summary {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.backup-summary > div {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 12px;
+  background-color: var(--background);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+
+.backup-summary strong {
+  color: var(--primary);
+  font-size: 1.5rem;
+}
+
+.backup-summary span {
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+
+.import-confirmation .import-warning {
+  padding: 12px;
+  background-color: var(--warning-background);
+  color: var(--warning);
+  border-radius: 8px;
+  font-weight: bold;
+}
+
+.import-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.import-actions .confirm-import {
+  background-color: var(--danger-solid);
+  color: var(--on-danger);
+}
+
+.import-actions .cancel-import {
+  background-color: var(--surface-hover);
+  color: var(--text);
+  border: 1px solid var(--border);
+}
+
+@media (max-width: 600px) {
+  .backup-summary {
+    grid-template-columns: 1fr;
+  }
+
+  .import-actions {
+    flex-direction: column;
+  }
+}

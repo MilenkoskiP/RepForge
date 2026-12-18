@@ -1,9 +1,9 @@
-
 <h2>Settings</h2>
 
 <p>Personalize your RepForge experience.</p>
 
 <section class="settings-section">
+
   <h3>Appearance</h3>
 
   <p>
@@ -11,6 +11,7 @@
   </p>
 
   <div class="theme-options">
+
     <button
       type="button"
       class="theme-option"
@@ -18,16 +19,20 @@
       [attr.aria-pressed]="theme() === 'dark'"
       (click)="setTheme('dark')"
     >
+
       <div class="theme-preview dark-preview">
+
         <div class="preview-header"></div>
 
         <div class="preview-content">
           <div class="preview-card"></div>
           <div class="preview-card"></div>
         </div>
+
       </div>
 
       <div class="theme-information">
+
         <strong>Dark Mode</strong>
 
         <span>
@@ -37,7 +42,9 @@
         @if (theme() === 'dark') {
           <span class="selected-label">Selected</span>
         }
+
       </div>
+
     </button>
 
     <button
@@ -47,16 +54,20 @@
       [attr.aria-pressed]="theme() === 'light'"
       (click)="setTheme('light')"
     >
+
       <div class="theme-preview light-preview">
+
         <div class="preview-header"></div>
 
         <div class="preview-content">
           <div class="preview-card"></div>
           <div class="preview-card"></div>
         </div>
+
       </div>
 
       <div class="theme-information">
+
         <strong>Light Mode</strong>
 
         <span>
@@ -66,23 +77,32 @@
         @if (theme() === 'light') {
           <span class="selected-label">Selected</span>
         }
+
       </div>
+
     </button>
+
   </div>
 
   @if (storageError(); as error) {
+
     <p class="settings-error" role="alert">
       {{ error }}
     </p>
+
   } @else {
+
     <p class="settings-note">
       Your appearance preference is saved automatically
       on this device.
     </p>
+
   }
+
 </section>
 
 <section class="settings-section">
+
   <h3>Training Preferences</h3>
 
   <p>
@@ -90,43 +110,221 @@
   </p>
 
   <div class="settings-placeholder">
+
     <strong>Training preferences</strong>
 
     <p>
       Additional training preferences are not available yet.
     </p>
+
   </div>
+
 </section>
 
 <section class="settings-section">
+
   <h3>Data Management</h3>
 
   <p>
-    Back up and restore your saved training data.
+    Export your training reports, back up your personal
+    data and restore previously saved information.
   </p>
 
   <div class="settings-placeholder">
-    <strong>Export Training Data</strong>
+
+    <strong>Training Reports</strong>
 
     <p>
-      Save your workouts, training history, skill
-      progressions and preferences in a backup file.
+      Download organized reports of your workout history,
+      exercise performance and personal achievements.
     </p>
 
-    <button type="button" disabled>
-      Export Data
-    </button>
+    <div class="import-actions">
+
+      <button
+        type="button"
+        [disabled]="exportingReport()"
+        (click)="exportReport('xlsx')"
+      >
+        {{
+          exportingReport()
+            ? 'Generating Report...'
+            : 'Export for Excel (.xlsx)'
+        }}
+      </button>
+
+      <button
+        type="button"
+        [disabled]="exportingReport()"
+        (click)="exportReport('txt')"
+      >
+        Export Training Report (.txt)
+      </button>
+
+    </div>
+
+    @if (reportMessage(); as message) {
+
+      <p
+        [class.settings-note]="message.success"
+        [class.settings-error]="!message.success"
+        [attr.role]="message.success ? 'status' : 'alert'"
+      >
+        {{ message.text }}
+      </p>
+
+    }
+
   </div>
 
   <div class="settings-placeholder">
+
+    <strong>Export Training Data</strong>
+
+    <p>
+      Download a JSON backup containing your custom workouts,
+      weekly routine, training history, skill progressions
+      and preferences.
+    </p>
+
+    <button
+      type="button"
+      (click)="exportData()"
+    >
+      Export Backup (.json)
+    </button>
+
+    @if (exportMessage(); as message) {
+
+      <p
+        [class.settings-note]="message.success"
+        [class.settings-error]="!message.success"
+        [attr.role]="message.success ? 'status' : 'alert'"
+      >
+        {{ message.text }}
+      </p>
+
+    }
+
+  </div>
+
+  <div class="settings-placeholder">
+
     <strong>Import Training Data</strong>
 
     <p>
-      Restore previously exported RepForge training data.
+      Restore previously exported RepForge training data
+      from a JSON backup file.
     </p>
 
-    <button type="button" disabled>
-      Import Data
+    <input
+      #backupInput
+      type="file"
+      accept=".json,application/json"
+      hidden
+      (change)="selectBackup($event)"
+    >
+
+    <button
+      type="button"
+      [disabled]="importing()"
+      (click)="backupInput.click()"
+    >
+      {{
+        importing()
+          ? 'Validating...'
+          : 'Import Backup (.json)'
+      }}
     </button>
+
+    @if (importMessage(); as message) {
+
+      <p
+        [class.settings-note]="message.success"
+        [class.settings-error]="!message.success"
+        [attr.role]="message.success ? 'status' : 'alert'"
+      >
+        {{ message.text }}
+      </p>
+
+    }
+
+    @if (pendingBackup(); as backup) {
+
+      <div class="import-confirmation">
+
+        <h4>Backup Information</h4>
+
+        <p>
+          File: {{ selectedBackupName() }}
+        </p>
+
+        <p>
+          Exported: {{ formatBackupDate(backup.exportedAt) }}
+        </p>
+
+        <div class="backup-summary">
+
+          <div>
+            <strong>
+              {{ countItems(backup.data.workouts) }}
+            </strong>
+            <span>Custom workouts</span>
+          </div>
+
+          <div>
+            <strong>
+              {{ countItems(backup.data.sessions) }}
+            </strong>
+            <span>Training sessions</span>
+          </div>
+
+          <div>
+            <strong>
+              {{ countItems(backup.data.progression) }}
+            </strong>
+            <span>Completed skill levels</span>
+          </div>
+
+        </div>
+
+        <p class="import-warning" role="alert">
+          Importing this backup will replace your existing
+          saved training data. Export your current data
+          before continuing.
+        </p>
+
+        <div class="import-actions">
+
+          <button
+            type="button"
+            (click)="exportData()"
+          >
+            Back Up Current Data
+          </button>
+
+          <button
+            type="button"
+            class="confirm-import"
+            (click)="confirmImport()"
+          >
+            Confirm Import
+          </button>
+
+          <button
+            type="button"
+            class="cancel-import"
+            (click)="cancelImport()"
+          >
+            Cancel
+          </button>
+
+        </div>
+
+      </div>
+
+    }
+
   </div>
+
 </section>
