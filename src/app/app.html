@@ -1,31 +1,39 @@
 
+<a
+  class="skip-link"
+  href="#main-content"
+  (click)="skipToMainContent($event)"
+>
+  Skip to main content
+</a>
+
 <header>
   <h1>{{ title() }}</h1>
   <p>Workout Planner & Progress Tracker</p>
 </header>
 
-<nav>
-  <a routerLink="/" routerLinkActive="active"
+<nav aria-label="Main navigation">
+  <a routerLink="/" routerLinkActive="active" ariaCurrentWhenActive="page"
      [routerLinkActiveOptions]="{
        paths: 'exact',
        queryParams: 'ignored',
        fragment: 'ignored',
        matrixParams: 'ignored'
      }">Dashboard</a>
-  <a routerLink="/exercises" routerLinkActive="active">Exercises</a>
-  <a routerLink="/workouts" routerLinkActive="active">Workouts</a>
-  <a routerLink="/planner" routerLinkActive="active">Planner</a>
-  <a routerLink="/history" routerLinkActive="active">History</a>
-  <a routerLink="/progress" routerLinkActive="active">Progress</a>
-  <a routerLink="/settings" routerLinkActive="active">Settings</a>
+  <a routerLink="/exercises" routerLinkActive="active" ariaCurrentWhenActive="page">Exercises</a>
+  <a routerLink="/workouts" routerLinkActive="active" ariaCurrentWhenActive="page">Workouts</a>
+  <a routerLink="/planner" routerLinkActive="active" ariaCurrentWhenActive="page">Planner</a>
+  <a routerLink="/history" routerLinkActive="active" ariaCurrentWhenActive="page">History</a>
+  <a routerLink="/progress" routerLinkActive="active" ariaCurrentWhenActive="page">Progress</a>
+  <a routerLink="/settings" routerLinkActive="active" ariaCurrentWhenActive="page">Settings</a>
 </nav>
 
-<main>
+<main id="main-content" tabindex="-1" [attr.aria-busy]="dataService.loading()">
   @if (dataService.loading()) {
-    <p>Loading workout data...</p>
+    <p role="status">Loading workout data...</p>
   } @else if (dataService.error()) {
-    <p>{{ dataService.error() }}</p>
-    <button (click)="dataService.loadData()">Try again</button>
+    <p role="alert">{{ dataService.error() }}</p>
+    <button type="button" (click)="dataService.loadData()">Try again</button>
   } @else {
     <router-outlet></router-outlet>
   }

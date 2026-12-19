@@ -1,8 +1,10 @@
 import {
   Component,
   computed,
+  ElementRef,
   inject,
-  signal
+  signal,
+  viewChild
 } from '@angular/core';
 
 import { DataService } from '../../shared/services/data.service';
@@ -65,6 +67,14 @@ interface IntervalRecordingStep {
   styleUrl: './workouts.css'
 })
 export class Workouts {
+  private readonly sessionSection = viewChild<ElementRef<HTMLElement>>('sessionSection');
+
+  private focusSessionControl(selector: string): void {
+    requestAnimationFrame(() => {
+      this.sessionSection()?.nativeElement.querySelector<HTMLElement>(selector)?.focus();
+    });
+  }
+
   protected readonly dataService = inject(DataService);
 
   protected readonly customWorkoutService =
@@ -758,6 +768,8 @@ export class Workouts {
     if (secondaryInput) {
       secondaryInput.value = '';
     }
+
+    this.focusSessionControl(this.currentRecording() ? '#actual-performance' : '.finish-session-button');
   }
 
   protected finishAmrapRounds(): void {
@@ -796,6 +808,8 @@ export class Workouts {
       this.sessionErrorMessage.set(
         'The AMRAP results could not be saved.'
       );
+    } else {
+      this.focusSessionControl(this.currentRecording() ? '#actual-performance' : '.finish-session-button');
     }
   }
 
@@ -816,6 +830,7 @@ export class Workouts {
       );
     } else {
       this.selectedWorkoutId.set(null);
+      this.focusSessionControl('#actual-performance');
     }
 
     sessionSection.scrollIntoView({
@@ -877,6 +892,7 @@ this.sessionSuccessMessage.set(
     ? 'Workout completed and saved successfully!'
     : 'Partial workout saved successfully!'
 );
+    this.focusSessionControl('.session-success-message');
   }
 
   protected cancelActiveWorkout(): void {
@@ -896,6 +912,7 @@ this.sessionSuccessMessage.set(
   this.sessionSuccessMessage.set(
     'Workout cancelled successfully. No progress was saved.'
   );
+  this.focusSessionControl('.session-success-message');
 }
 
   protected toggleWorkout(workoutId: string): void {
@@ -922,6 +939,10 @@ this.sessionSuccessMessage.set(
     builderSection.scrollIntoView({
       behavior: 'smooth',
       block: 'start'
+    });
+
+    requestAnimationFrame(() => {
+      builderSection.querySelector<HTMLInputElement>('#workout-name')?.focus();
     });
   }
 

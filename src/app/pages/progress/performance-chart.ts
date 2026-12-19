@@ -205,8 +205,14 @@ interface SessionPoint {
           <details class="chart-details">
             <summary>View Chart Data</summary>
 
-            <div class="chart-table-container">
+            <div
+              class="chart-table-container"
+              tabindex="0"
+              role="region"
+              aria-label="Performance chart data; scroll horizontally to view all columns"
+            >
               <table>
+                <caption class="visually-hidden">{{ metric.label }} across workout sessions</caption>
                 <thead>
                   <tr>
                     <th scope="col">Session</th>
@@ -287,7 +293,7 @@ interface SessionPoint {
       padding: 10px 14px;
       color: var(--text);
       background: var(--background);
-      border: 1px solid var(--border);
+      border: 1px solid var(--control-border);
       border-radius: 8px;
       font: inherit;
       cursor: pointer;

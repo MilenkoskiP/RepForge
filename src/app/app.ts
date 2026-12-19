@@ -48,4 +48,16 @@ export class App implements OnInit {
   ngOnInit(): void {
     this.dataService.loadData();
   }
+
+  protected skipToMainContent(event: Event): void {
+  event.preventDefault();
+
+  const mainContent =
+    this.document.getElementById('main-content');
+
+  if (mainContent) {
+    mainContent.focus();
+    mainContent.scrollIntoView({ block: 'start' });
+  }
+}
 }

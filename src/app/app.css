@@ -45,7 +45,7 @@ nav a:hover {
 
 nav a.active {
   background-color: var(--primary);
-  color: var(--background);
+  color: var(--on-primary);
   font-weight: bold;
 }
 

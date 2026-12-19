@@ -158,7 +158,7 @@
 .edit-workout-button:hover:not(:disabled),
 .finish-amrap-button:hover:not(:disabled) {
   background-color: var(--primary);
-  color: var(--background);
+  color: var(--on-primary);
 }
 
 .delete-workout-button,
@@ -178,7 +178,7 @@
   width: 100%;
   padding: 12px;
   background-color: var(--primary);
-  color: var(--background);
+  color: var(--on-primary);
   border: none;
   border-radius: 8px;
   font: inherit;
@@ -358,10 +358,9 @@
   padding: 12px;
   background-color: var(--surface);
   color: var(--text);
-  border: 1px solid var(--border);
+  border: 1px solid var(--control-border);
   border-radius: 8px;
   font: inherit;
-  outline: none;
   appearance: textfield;
   -moz-appearance: textfield;
 }

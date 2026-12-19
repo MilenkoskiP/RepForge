@@ -99,11 +99,10 @@
   margin: 0;
   color: var(--text);
   background: var(--background);
-  border: 1px solid var(--border);
+  border: 1px solid var(--control-border);
   border-radius: 8px;
   font: inherit;
   font-size: 0.9rem;
-  outline: none;
   transition: border-color 0.2s ease;
 }
 

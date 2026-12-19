@@ -89,7 +89,7 @@
   margin: 0;
   background: var(--background);
   color: var(--text);
-  border: 1px solid var(--border);
+  border: 1px solid var(--control-border);
   border-radius: 8px;
   font: inherit;
   cursor: pointer;
@@ -272,7 +272,7 @@
 
 .level.completed .level-number {
   background-color: var(--primary);
-  color: var(--background);
+  color: var(--on-primary);
   border-color: var(--primary);
 }
 
@@ -329,7 +329,7 @@
   box-sizing: border-box;
   background-color: var(--surface);
   color: var(--text);
-  border: 1px solid var(--border);
+  border: 1px solid var(--control-border);
   border-radius: 8px;
   padding: 12px;
   font: inherit;
@@ -341,7 +341,7 @@
 
 .challenge button {
   background-color: var(--primary);
-  color: var(--background);
+  color: var(--on-primary);
   border: none;
   border-radius: 8px;
   padding: 12px;

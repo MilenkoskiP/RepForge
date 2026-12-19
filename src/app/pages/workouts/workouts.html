@@ -149,12 +149,15 @@
               <label for="actual-performance">
 
                 {{ getMetricLabel(recording.metric) }}
+                (required)
 
               </label>
 
               <input
                 #performanceInput
                 id="actual-performance"
+                required
+                [attr.aria-describedby]="sessionErrorMessage() ? 'session-recording-error' : null"
                 type="number"
                 min="0"
                 step="1"
@@ -188,6 +191,7 @@
                 <input
                   #secondaryInput
                   id="additional-performance"
+                  [attr.aria-describedby]="sessionErrorMessage() ? 'session-recording-error' : null"
                   type="number"
                   min="0"
                   step="1"
@@ -338,7 +342,7 @@
 
       @if (sessionErrorMessage()) {
 
-        <p class="session-error-message" role="alert">
+        <p id="session-recording-error" class="session-error-message" role="alert">
 
           {{ sessionErrorMessage() }}
 
@@ -392,6 +396,7 @@
 
   <div
     class="session-success-message"
+    tabindex="-1"
     [class.session-partial-message]="
       sessionMessageType() === 'partial'
     "

@@ -37,12 +37,13 @@
     <h3>Recorded Workouts</h3>
 
     <div class="history-controls">
+      <label class="visually-hidden" for="history-search">Search workout history</label>
       <input
+        id="history-search"
         #searchInput
         class="history-search"
         type="search"
         placeholder="Search workout history..."
-        aria-label="Search workout history"
         [value]="searchQuery()"
         (input)="searchQuery.set(searchInput.value)"
       />
@@ -80,7 +81,7 @@
       </div>
 
       <div class="history-filter-summary">
-        <span>
+        <span role="status">
           Showing {{ filteredSessions().length }}
           of {{ totalSessions() }} sessions
         </span>

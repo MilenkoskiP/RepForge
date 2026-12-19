@@ -17,10 +17,13 @@
 </p>
 
   <div class="field">
-    <label for="workout-name">Workout name</label>
+    <label for="workout-name">Workout name (required)</label>
 
     <input
       id="workout-name"
+      required
+      [attr.aria-invalid]="saveErrorMessage() && !workoutName.trim() ? true : null"
+      [attr.aria-describedby]="saveErrorMessage() ? 'workout-save-error' : null"
       type="text"
       placeholder="My Upper Body Workout"
       [(ngModel)]="workoutName"
@@ -38,9 +41,15 @@
     ></textarea>
   </div>
 
-  <div class="block-editor">
+  <div class="block-editor" role="group" aria-label="Exercise block configuration"
+       [attr.aria-describedby]="errorMessage() ? 'builder-block-error' : 'builder-instructions'">
 
     <h4>Add Exercise Block</h4>
+
+    <p id="builder-instructions" class="method-description">
+      Select an exercise and complete the values shown for this method. All number fields are required.
+      Sets and targets must be positive whole numbers; rest can be zero.
+    </p>
 
     <div class="field">
       <label for="builder-method">Training method</label>
@@ -77,6 +86,7 @@
           <input
             id="emom-minutes"
             type="number"
+            required
             min="1"
             step="1"
             [(ngModel)]="emomMinutes"
@@ -149,6 +159,7 @@
             <input
               id="amrap-seconds"
               type="number"
+            required
               min="1"
               step="1"
               [(ngModel)]="amrapSeconds"
@@ -186,6 +197,7 @@
           <input
             id="interval-rounds"
             type="number"
+            required
             min="1"
             step="1"
             [(ngModel)]="intervalRounds"
@@ -254,6 +266,7 @@
               <input
                 id="interval-rest-seconds"
                 type="number"
+            required
                 min="0"
                 step="1"
                 [(ngModel)]="intervalRestSeconds"
@@ -297,6 +310,7 @@
           <input
             id="circuit-rounds"
             type="number"
+            required
             min="1"
             step="1"
             [(ngModel)]="circuitRounds"
@@ -311,6 +325,7 @@
           <input
             id="circuit-exercise-rest"
             type="number"
+            required
             min="0"
             step="1"
             [(ngModel)]="circuitExerciseRest"
@@ -325,6 +340,7 @@
           <input
             id="circuit-round-rest"
             type="number"
+            required
             min="0"
             step="1"
             [(ngModel)]="circuitRoundRest"
@@ -493,6 +509,7 @@
           <input
             id="builder-sets"
             type="number"
+            required
             min="1"
             step="1"
             [(ngModel)]="sets"
@@ -510,6 +527,7 @@
           <input
             id="builder-amount"
             type="number"
+            required
             min="1"
             step="1"
             [(ngModel)]="amount"
@@ -522,6 +540,7 @@
           <input
             id="builder-rest"
             type="number"
+            required
             min="0"
             step="1"
             [(ngModel)]="restSeconds"
@@ -592,6 +611,7 @@
           <input
             id="task-amount"
             type="number"
+            required
             min="1"
             step="1"
             [attr.max]="
@@ -861,6 +881,7 @@
           <input
             id="amrap-sets"
             type="number"
+            required
             min="1"
             step="1"
             [(ngModel)]="amrapSets"
@@ -873,6 +894,7 @@
           <input
             id="amrap-rest"
             type="number"
+            required
             min="0"
             step="1"
             [(ngModel)]="amrapRestSeconds"
@@ -1163,6 +1185,7 @@
           <input
             id="duration-seconds"
             type="number"
+            required
             min="1"
             step="1"
             [(ngModel)]="durationSeconds"
@@ -1240,7 +1263,7 @@
 
     @if (errorMessage()) {
 
-      <p class="error-message" role="alert">
+      <p id="builder-block-error" class="error-message" role="alert">
         {{ errorMessage() }}
       </p>
 
@@ -1632,7 +1655,7 @@
 
       @if (saveErrorMessage()) {
 
-        <p class="error-message" role="alert">
+        <p id="workout-save-error" class="error-message" role="alert">
           {{ saveErrorMessage() }}
         </p>
 
