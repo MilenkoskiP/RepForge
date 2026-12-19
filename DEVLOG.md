@@ -885,3 +885,109 @@ Development and final testing continued after midnight on December 18.
 - Prepare the final project submission.
 
 Final manual verification continued after midnight on December 19, 2026.
+
+## December 19, 2026 — Accessibility, Validation and Automated Testing
+
+### Accessibility Improvements
+
+- Added a keyboard-accessible skip link to the main application content.
+- Improved navigation semantics and current-page identification.
+- Corrected missing form field identifiers in Workout History and Settings.
+- Improved form labels, required-field instructions and accessible error messages.
+- Added consistent keyboard focus indicators across application pages.
+- Improved input boundaries and button text contrast in both dark and light themes.
+- Improved keyboard focus placement during workout editing, recording, completion and cancellation.
+- Added keyboard accessibility to performance chart data tables.
+- Preserved existing responsive layouts and visual design.
+
+### Validation and Reliability
+
+- Reused existing backup validation functions to validate stored and newly created workout configurations.
+- Improved validation of nested workout blocks and workout session results.
+- Added validation of recorded exercise references.
+- Added duplicate session ID detection.
+- Improved skill progression persistence by updating completed levels only after successful storage.
+- Added protection against overwriting unreadable saved progression data.
+- Preserved existing training methods, performance calculations, storage keys, datasets and version 1 backup compatibility.
+
+### Automated Testing
+
+- Preserved all 11 existing automated tests.
+- Added 76 new automated test cases across eight new specification files.
+- Added shared synthetic test fixtures and isolated in-memory storage.
+- Expanded automated testing of sessions, performance calculations, skill progressions, routines, custom workouts, application data loading and backup validation.
+- Added tests covering invalid inputs, corrupted stored data, storage failures and backup restoration.
+- Final result: 87 passing tests and 0 failing tests across 16 test files.
+
+### Automated Browser Testing
+
+- Tested all seven application pages at screen widths of 375, 390, 440, 768, 1024 and 1440 pixels in dark and light themes.
+- Completed 84 responsive layout checks.
+- Completed 73 keyboard interaction assertions.
+- Completed 37 training method and session assertions.
+- Completed 16 backup and report assertions.
+- Completed 19 reliability assertions.
+- Verified seven production route loads.
+- Used an isolated Chrome profile and synthetic training data.
+- Verified JSON backup restoration and rejection of invalid backup data.
+- Verified TXT training report totals and XLSX worksheet content programmatically.
+- No unexpected runtime exceptions or Chrome audit issues were reported during the final automated browser checks.
+
+### Manual Testing and Code Review
+
+- Reviewed modifications to workout, session, progression and backup validation services.
+- Verified that previously saved workouts, weekly routines, training sessions and skill progressions remained available.
+- Verified Dashboard statistics of 87 exercises, 25 workouts and one routine.
+- Confirmed that all 15 previously recorded sessions remained available, including 11 completed and four partial sessions.
+- Verified existing weekly routine statistics and exercise performance records.
+- Verified keyboard navigation, exercise search and visible focus indicators.
+- Verified rejection of missing workout names, missing exercise selections and invalid set values.
+- Confirmed independent horizontal keyboard scrolling of performance charts and data tables.
+- Reviewed mobile layouts, form validation and readability in dark and light themes.
+- Removed temporary browser testing files after reviewing the Codex report.
+- Independently reran the automated tests and production build.
+
+### Skip Navigation Correction
+
+- Identified an issue during manual testing where activating the skip navigation link redirected the application to Dashboard from other pages.
+- Investigated the existing fragment link and its interaction with application routing.
+- Updated the skip link to invoke a component method that prevents the default navigation behaviour.
+- Implemented direct keyboard focus and scrolling to the current page's main content.
+- Manually verified that the corrected skip link remains on the current application page.
+- Reran the complete automated test suite, TypeScript compilation and production build after the correction.
+- Confirmed that all 87 automated tests continued to pass.
+
+### Production Build and Validation
+
+- TypeScript compilation completed successfully.
+- Final production build completed without warnings.
+- Initial bundle size: 301.44 kB.
+- Estimated transfer size: 81.34 kB.
+- Initial bundle increased by 8.33 kB compared with the December 18 production build.
+- npm audit reported zero vulnerabilities during the Codex validation session.
+- Git diff whitespace checks passed.
+
+### University Requirements Review
+
+- Reviewed implementation evidence relating to architecture, routing, state management, accessibility, validation, persistence, automated testing and deployment.
+- Identified missing parameterized routing for further requirements review.
+- Identified stricter TypeScript compiler settings and outdated README information for separate review.
+- Official university guidelines were unavailable to Codex during this session, so complete requirements compliance was not claimed.
+
+### AI Assistance
+
+- Used ChatGPT to prepare the development scope, review Codex results, inspect code modifications and guide manual testing.
+- Used Codex to implement targeted accessibility and validation improvements, reproduce defects, create automated tests and perform isolated browser testing.
+- Personally reviewed the generated changes and independently verified automated test and production build results.
+- Identified the skip navigation issue during manual testing and corrected it with ChatGPT assistance.
+- Preserved the existing application architecture and avoided unnecessary dependencies.
+
+### Next Steps
+
+- Review the official university project requirements and parameterized routing.
+- Complete further screen-reader, real-device and cross-browser accessibility testing.
+- Review native confirmation dialog accessibility.
+- Perform final visual verification of Excel reports.
+- Review strict TypeScript compiler settings.
+- Update README.md and complete the final project documentation.
+- Prepare the final submission and project presentation.
