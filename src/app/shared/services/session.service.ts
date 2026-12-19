@@ -1,4 +1,5 @@
 import { Injectable, signal } from '@angular/core';
+import { isStoredWorkout, isStoredSession, isRecordedBlockResult } from './backup-validator';
 import type { Workout } from '../models/workout';
 import type {
   BlockResult,
@@ -46,7 +47,7 @@ export class SessionService {
   startSession(workout: Workout): boolean {
     if (
       this.activeSession() !== null ||
-      workout.blocks.length === 0 ||
+      !isStoredWorkout(workout) ||
       this.loadFailed
     ) {
       return false;
@@ -75,11 +76,11 @@ export class SessionService {
       return false;
     }
 
-    if (
-      !session.plannedWorkout.blocks.some(
-        block => block.id === result.blockId
-      )
-    ) {
+    const block = session.plannedWorkout.blocks.find(
+      item => item.id === result.blockId
+    );
+
+    if (!block || !isRecordedBlockResult(result, block)) {
       return false;
     }
 
@@ -182,8 +183,9 @@ export class SessionService {
       if (
         !Array.isArray(parsed) ||
         !parsed.every(
-          (session: unknown) => this.isStoredSession(session)
-        )
+          (session: unknown) => isStoredSession(session)
+        ) ||
+        new Set(parsed.map(session => session.id)).size !== parsed.length
       ) {
         throw new Error('Invalid workout session data.');
       }
@@ -230,37 +232,4 @@ export class SessionService {
     }
   }
 
-  private isStoredSession(
-    value: unknown
-  ): value is WorkoutSession {
-    if (
-      typeof value !== 'object' ||
-      value === null
-    ) {
-      return false;
-    }
-
-    const session = value as Partial<WorkoutSession>;
-
-    return (
-      typeof session.id === 'string' &&
-      session.id.trim().length > 0 &&
-      typeof session.startedAt === 'string' &&
-      typeof session.finishedAt === 'string' &&
-      Number.isFinite(Date.parse(session.startedAt)) &&
-      Number.isFinite(Date.parse(session.finishedAt)) &&
-      Date.parse(session.finishedAt) >=
-        Date.parse(session.startedAt) &&
-      (
-        session.status === 'completed' ||
-        session.status === 'partial'
-      ) &&
-      typeof session.plannedWorkout === 'object' &&
-      session.plannedWorkout !== null &&
-      typeof session.plannedWorkout.id === 'string' &&
-      typeof session.plannedWorkout.name === 'string' &&
-      Array.isArray(session.plannedWorkout.blocks) &&
-      Array.isArray(session.results)
-    );
-  }
 }

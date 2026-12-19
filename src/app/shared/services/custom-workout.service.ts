@@ -1,4 +1,5 @@
 import { Injectable, signal } from '@angular/core';
+import { isStoredWorkout } from './backup-validator';
 
 import type {
   Workout,
@@ -41,7 +42,7 @@ export class CustomWorkoutService {
 
       if (
         !Array.isArray(parsed) ||
-        !parsed.every(item => this.isStoredWorkout(item))
+        !parsed.every(item => isStoredWorkout(item))
       ) {
         throw new Error('Invalid saved workout data.');
       }
@@ -98,6 +99,11 @@ export class CustomWorkoutService {
       blocks: [...blocks]
     };
 
+    if (!isStoredWorkout(workout)) {
+      this.errorState.set('The workout contains an invalid block configuration.');
+      return null;
+    }
+
     const updatedWorkouts = [
       ...this.workouts(),
       workout
@@ -152,6 +158,11 @@ export class CustomWorkoutService {
       description: description.trim(),
       blocks: [...blocks]
     };
+
+    if (!isStoredWorkout(updatedWorkout)) {
+      this.errorState.set('The workout contains an invalid block configuration.');
+      return null;
+    }
 
     const updatedWorkouts = this.workouts().map(
       workout =>
@@ -223,40 +234,4 @@ export class CustomWorkoutService {
     }
   }
 
-  private isStoredWorkout(
-    value: unknown
-  ): value is Workout {
-    if (
-      typeof value !== 'object' ||
-      value === null
-    ) {
-      return false;
-    }
-
-    const workout = value as Partial<Workout>;
-
-    return (
-      typeof workout.id === 'string' &&
-      workout.id.trim().length > 0 &&
-      typeof workout.name === 'string' &&
-      workout.name.trim().length > 0 &&
-      typeof workout.description === 'string' &&
-      Array.isArray(workout.blocks) &&
-      workout.blocks.length > 0 &&
-      workout.blocks.every(block =>
-        typeof block === 'object' &&
-        block !== null &&
-        typeof block.id === 'string' &&
-        [
-          'reps',
-          'hold',
-          'emom',
-          'amrap',
-          'interval',
-          'circuit',
-          'duration'
-        ].includes(block.kind)
-      )
-    );
-  }
 }

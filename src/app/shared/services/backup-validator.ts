@@ -1,5 +1,6 @@
 import type { RepForgeBackup } from './backup.service';
-import type { WorkoutBlock } from '../models/workout';
+import type { Workout, WorkoutBlock } from '../models/workout';
+import type { BlockResult, WorkoutSession } from '../models/session';
 
 type DataObject = Record<string, unknown>;
 
@@ -440,6 +441,33 @@ function isSessionList(value: unknown): boolean {
   return Array.isArray(value) &&
     value.every(isSession) &&
     hasUniqueIds(value);
+}
+
+// Apply the same nested validation to saved records and imported backups.
+export function isStoredWorkout(value: unknown): value is Workout {
+  return isWorkout(value);
+}
+
+export function isStoredSession(value: unknown): value is WorkoutSession {
+  return isSession(value);
+}
+
+export function isRecordedBlockResult(
+  value: unknown,
+  block: WorkoutBlock
+): value is BlockResult {
+  if (!isBlockResult(value) || value['blockId'] !== block.id) {
+    return false;
+  }
+
+  const plannedIds = new Set(getPlannedExerciseIds(block));
+  const exercises = value['exercises'];
+
+  return Array.isArray(exercises) && exercises.every(exercise =>
+    isObject(exercise) &&
+    typeof exercise['plannedExerciseId'] === 'string' &&
+    plannedIds.has(exercise['plannedExerciseId'])
+  );
 }
 
 function isPreferences(value: unknown): boolean {
