@@ -13,6 +13,8 @@ export class ProgressionService {
   private readonly storageErrorState =
     signal<string | null>(null);
 
+  private loadFailed = false;
+
   private readonly completedState =
     signal<ReadonlySet<string>>(this.loadCompletedLevels());
 
@@ -26,7 +28,7 @@ export class ProgressionService {
     try {
       const savedData = localStorage.getItem(this.storageKey);
 
-      if (!savedData) {
+      if (savedData === null) {
         return new Set<string>();
       }
 
@@ -44,6 +46,7 @@ export class ProgressionService {
       return new Set<string>(parsed);
 
     } catch (error) {
+      this.loadFailed = true;
       this.storageErrorState.set(
         'Saved progression could not be loaded.'
       );
@@ -54,18 +57,16 @@ export class ProgressionService {
     }
   }
 
-  private saveCompletedLevels(): void {
+  private saveCompletedLevels(completedLevels: ReadonlySet<string>): boolean {
     try {
-      const completedLevels = [
-        ...this.completedLevelIds()
-      ];
-
       localStorage.setItem(
         this.storageKey,
-        JSON.stringify(completedLevels)
+        JSON.stringify([...completedLevels])
       );
 
+      this.completedState.set(completedLevels);
       this.storageErrorState.set(null);
+      return true;
 
     } catch (error) {
       this.storageErrorState.set(
@@ -73,6 +74,7 @@ export class ProgressionService {
       );
 
       console.warn('Failed to save progression:', error);
+      return false;
     }
   }
 
@@ -123,6 +125,10 @@ export class ProgressionService {
     levelId: string,
     amount: number
   ): boolean {
+    if (this.loadFailed) {
+      return false;
+    }
+
     const currentIndex = this.getCompletedCount(track);
     const level = track.levels[currentIndex];
 
@@ -142,20 +148,14 @@ export class ProgressionService {
       return false;
     }
 
-    this.completedState.update(previous => {
-      const updated = new Set(previous);
+    const updated = new Set(this.completedLevelIds());
 
-      for (const laterLevel of track.levels.slice(currentIndex + 1)) {
-        updated.delete(laterLevel.id);
-      }
+    for (const laterLevel of track.levels.slice(currentIndex + 1)) {
+      updated.delete(laterLevel.id);
+    }
 
-      updated.add(level.id);
+    updated.add(level.id);
 
-      return updated;
-    });
-
-    this.saveCompletedLevels();
-
-    return true;
+    return this.saveCompletedLevels(updated);
   }
 }

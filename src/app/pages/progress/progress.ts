@@ -264,7 +264,8 @@ export class Progress {
     } else {
       this.setMessage(
         track.id,
-        'Target not reached. Keep training!',
+        this.progressionService.storageError() ??
+          'Target not reached. Keep training!',
         false
       );
     }

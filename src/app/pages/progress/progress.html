@@ -216,6 +216,10 @@
   <section class="skills-section">
     <h3>Calisthenics Progression</h3>
 
+    @if (progressionService.storageError(); as error) {
+      <p class="error-message" role="alert">{{ error }}</p>
+    }
+
     <p>
       Train your body, master new skills and unlock
       increasingly difficult challenges.
@@ -325,12 +329,14 @@
                 }
 
                 <label [attr.for]="track.id + '-result'">
-                  Your performance
+                  Your performance ({{ currentLevel.requirement.kind === 'reps' ? 'repetitions' : 'seconds' }}, required)
                 </label>
 
                 <input
                   #resultInput
                   [id]="track.id + '-result'"
+                  required
+                  [attr.aria-describedby]="messages()[track.id] ? track.id + '-feedback' : null"
                   type="number"
                   min="1"
                   step="1"
@@ -362,7 +368,8 @@
             @if (messages()[track.id]; as message) {
               <p
                 class="feedback"
-                role="status"
+                [id]="track.id + '-feedback'"
+                [attr.role]="message.success ? 'status' : 'alert'"
                 [class.success-message]="message.success"
                 [class.error-message]="!message.success"
               >
