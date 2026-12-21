@@ -4,9 +4,9 @@ import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 
 import { App } from './app';
-import { Exercises } from './pages/exercises/exercises';
 import type { Exercise } from './shared/models/exercise';
 import { DataService } from './shared/services/data.service';
+import { routes } from './app.routes';
 
 describe('App', () => {
   let fixture: ComponentFixture<App>;
@@ -16,7 +16,7 @@ describe('App', () => {
     await TestBed.configureTestingModule({
       imports: [App],
       providers: [
-        provideRouter([{ path: 'exercises', component: Exercises }]),
+        provideRouter(routes),
         provideHttpClient(),
         provideHttpClientTesting()
       ]
@@ -109,4 +109,31 @@ describe('App', () => {
     expect(compiled.textContent).toContain('Failed to load application data.');
     expect(compiled.querySelector('button')?.textContent).toContain('Try again');
   });
+
+  it.each(['/exercises', '/exercises/push-up', '/settings'])(
+    'keeps the current URL and focuses main content when skipping navigation on %s',
+    async url => {
+      loadEmptyData();
+      const router = TestBed.inject(Router);
+      await router.navigateByUrl(url);
+      await fixture.whenStable();
+
+      const compiled = fixture.nativeElement as HTMLElement;
+      const main = compiled.querySelector('main')!;
+      const scroll = vi.fn();
+      Object.defineProperty(main, 'scrollIntoView', { configurable: true, value: scroll });
+      const focus = vi.spyOn(main, 'focus');
+      const click = new MouseEvent('click', { bubbles: true, cancelable: true });
+      compiled.querySelector<HTMLAnchorElement>('.skip-link')!.dispatchEvent(click);
+      await fixture.whenStable();
+
+      expect(click.defaultPrevented).toBe(true);
+      expect(focus).toHaveBeenCalledOnce();
+      expect(scroll).toHaveBeenCalledWith({ block: 'start' });
+      expect(router.url).toBe(url);
+      const activeLinks = compiled.querySelectorAll('nav a[aria-current="page"]');
+      expect(activeLinks).toHaveLength(1);
+      expect(activeLinks[0].textContent).toBe(url === '/settings' ? 'Settings' : 'Exercises');
+    }
+  );
 });
