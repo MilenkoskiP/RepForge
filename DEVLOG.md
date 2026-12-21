@@ -991,3 +991,87 @@ Final manual verification continued after midnight on December 19, 2026.
 - Review strict TypeScript compiler settings.
 - Update README.md and complete the final project documentation.
 - Prepare the final submission and project presentation.
+
+## December 20, 2026 — Parameterized Routing, Strict Compilation and Regression Testing
+
+### Parameterized Routing
+
+- Implemented parameterized exercise routing using `/exercises/:id`.
+- Connected exercise detail visibility to the current route.
+- Enabled direct links to individual exercises.
+- Preserved the existing Exercise Library layout, search functionality and filters.
+- Verified browser Back and Forward navigation.
+- Verified direct URL navigation and page refresh.
+- Implemented graceful handling of invalid exercise identifiers.
+- Improved invalid exercise error messages using bold text and the existing theme-dependent error colour.
+- Preserved the existing empty search results interface.
+
+### TypeScript and Angular Improvements
+
+- Enabled strict TypeScript compilation.
+- Enabled strict Angular template checking.
+- Verified compatibility of the existing application with the stricter compiler settings.
+- Successfully compiled application and test TypeScript configurations.
+- Preserved existing architecture and dependencies.
+
+### Automated Testing
+
+- Preserved all 87 previously implemented automated tests.
+- Added four exercise routing regression tests.
+- Added three skip navigation regression tests.
+- Tested direct exercise links, invalid identifiers, filter preservation and data loading recovery.
+- Verified that skip navigation remains on the current application page.
+- Final result: 94 passing tests and 0 failing tests across 16 test files.
+
+### Browser and Accessibility Testing
+
+- Completed 95 targeted automated browser checks during the Codex testing session.
+- No runtime exceptions were reported during those checks.
+- Reviewed responsive layouts and keyboard interactions.
+- Manually verified exercise detail navigation and browser history behaviour.
+- Verified invalid exercise error messages in both dark and light themes.
+- Confirmed that unsuccessful exercise searches display the existing empty state and reset controls.
+
+### Excel Report Verification
+
+- Successfully exported and opened the XLSX training report in Microsoft Excel.
+- Manually reviewed all four worksheets:
+  - Training Overview
+  - Exercise Performance
+  - Workout History
+  - Skill Progressions
+- Verified worksheet formatting, filters, frozen headers and status colours.
+- Cross-checked 15 recorded sessions, including 11 completed and four partial sessions.
+- Verified 64 recorded exercise attempts, 567 repetitions and 580 seconds of recorded exercise time.
+- Confirmed three completed skill progression levels.
+- No functional export defects were identified during visual verification.
+- Excel displayed an accessibility advisory that remains to be investigated.
+
+### Production Build and Validation
+
+- Application TypeScript compilation completed successfully.
+- Test TypeScript compilation completed successfully.
+- Final production build completed without warnings.
+- Initial bundle size: 302.58 kB.
+- Estimated transfer size: 81.50 kB.
+- npm audit reported zero vulnerabilities during the Codex validation session.
+- Git diff whitespace checks passed.
+- Limited permanent changes to seven existing project files.
+- Kept temporary testing documentation outside tracked application files.
+
+### AI Assistance
+
+- Used ChatGPT to prepare the development scope, review implementation changes and guide manual testing.
+- Used Codex to implement parameterized exercise routing, enable stricter compiler settings and expand automated regression coverage.
+- Reviewed Codex's generated changes and session report.
+- Personally verified navigation behaviour, error message styling and Excel report contents.
+- Independently reran automated tests, TypeScript compilation and the production build.
+
+### Next Steps
+
+- Complete the review against official university project requirements.
+- Complete remaining real-device, cross-browser and screen-reader testing.
+- Review remaining accessibility advisories.
+- Update README.md and complete final project documentation.
+- Verify production deployment and direct exercise links.
+- Prepare the final submission and project presentation.
