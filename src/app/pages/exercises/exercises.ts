@@ -4,6 +4,9 @@ import {
   inject,
   signal
 } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
+import { ActivatedRoute, NavigationEnd, Router } from '@angular/router';
+import { filter, map } from 'rxjs';
 
 import { DataService } from '../../shared/services/data.service';
 import type { Exercise } from '../../shared/models/exercise';
@@ -16,14 +19,27 @@ import type { Exercise } from '../../shared/models/exercise';
 })
 export class Exercises {
   protected readonly dataService = inject(DataService);
+  private readonly route = inject(ActivatedRoute);
+  private readonly router = inject(Router);
 
   protected readonly searchTerm = signal('');
   protected readonly selectedMuscle = signal('');
   protected readonly selectedEquipment = signal('');
   protected readonly selectedTrainingType = signal('');
 
-  protected readonly selectedExerciseId =
-    signal<string | null>(null);
+  // The optional componentless child supplies the ID; the library keeps its filters.
+  protected readonly selectedExerciseId = toSignal(
+    this.router.events.pipe(
+      filter(event => event instanceof NavigationEnd),
+      map(() => this.route.snapshot.firstChild?.paramMap.get('id') ?? null)
+    ),
+    { initialValue: this.route.snapshot.firstChild?.paramMap.get('id') ?? null }
+  );
+
+  protected readonly exerciseNotFound = computed(() => {
+    const id = this.selectedExerciseId();
+    return id !== null && !this.dataService.exercises().some(exercise => exercise.id === id);
+  });
 
   protected readonly muscleGroups = computed(() =>
     this.uniqueOptions(
@@ -112,8 +128,10 @@ export class Exercises {
   }
 
   protected toggleDetails(exerciseId: string): void {
-    this.selectedExerciseId.update(current =>
-      current === exerciseId ? null : exerciseId
+    void this.router.navigate(
+      this.selectedExerciseId() === exerciseId
+        ? ['/exercises']
+        : ['/exercises', exerciseId]
     );
   }
 
@@ -130,7 +148,7 @@ export class Exercises {
     this.selectedMuscle.set('');
     this.selectedEquipment.set('');
     this.selectedTrainingType.set('');
-    this.selectedExerciseId.set(null);
+    void this.router.navigate(['/exercises']);
   }
 
   private uniqueOptions(

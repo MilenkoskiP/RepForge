@@ -263,3 +263,8 @@
     padding-top: 4px;
   }
 }
+
+.exercise-not-found {
+  color: var(--danger);
+  font-weight: 700;
+}

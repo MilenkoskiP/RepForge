@@ -15,6 +15,12 @@
 
 } @else {
 
+  @if (exerciseNotFound()) {
+  <p class="exercise-not-found" role="status">
+    Exercise not found. Choose an exercise from the library below.
+  </p>
+}
+
   <section class="filter-panel">
 
     <div class="search-field">

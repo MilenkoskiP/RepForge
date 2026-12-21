@@ -13,7 +13,9 @@ export const routes: Routes = [
     path: 'exercises',
     loadComponent: () =>
       import('./pages/exercises/exercises')
-        .then(module => module.Exercises)
+        .then(module => module.Exercises),
+    // Keep the library mounted when opening or closing exercise details.
+    children: [{ path: ':id', children: [] }]
   },
   {
     path: 'workouts',
