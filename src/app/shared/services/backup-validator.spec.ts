@@ -3,6 +3,30 @@ import { backupFixture, repsBlock, sessionFixture, workoutFixture } from './serv
 import type { WorkoutBlock } from '../models/workout';
 
 describe('backup validation', () => {
+  it.each([1, 10, undefined])('accepts optional exercise and session rating %s alongside legacy categories', difficultyRating => {
+    const backup = backupFixture();
+    const session = sessionFixture({ difficultyRating, difficulty: 'hard', notes: 'Observations', results: [{
+      blockId: repsBlock.id, exercises: [{ plannedExerciseId: 'planned-push', attempt: 1, reps: 10, difficultyRating, difficulty: 'easy' }]
+    }] });
+    expect(() => validateBackup({ ...backup, data: { ...backup.data, sessions: [session] } })).not.toThrow();
+  });
+
+  it.each([0, 11, -1, 1.5, NaN, Infinity, '5', null, true, {}, []])('rejects invalid imported rating %s at both levels', difficultyRating => {
+    const backup = backupFixture();
+    for (const session of [
+      { ...sessionFixture(), difficultyRating },
+      { ...sessionFixture(), results: [{ blockId: repsBlock.id, exercises: [{ plannedExerciseId: 'planned-push', attempt: 1, reps: 10, difficultyRating }] }] }
+    ]) {
+      expect(() => validateBackup({ ...backup, data: { ...backup.data, sessions: [session] } })).toThrow('Invalid workout history');
+    }
+  });
+
+  it('rejects numerical feedback on an attempt without recorded performance', () => {
+    const backup = backupFixture();
+    expect(() => validateBackup({ ...backup, data: { ...backup.data, sessions: [sessionFixture({ results: [{
+      blockId: repsBlock.id, exercises: [{ plannedExerciseId: 'planned-push', attempt: 1, difficultyRating: 5 }]
+    }] })] } })).toThrow('Invalid workout history');
+  });
   it('accepts complete version 1 backups and empty storage represented by null', () => {
     expect(() => validateBackup(backupFixture())).not.toThrow();
     expect(() => validateBackup({

@@ -1,5 +1,5 @@
 import { SessionService } from './session.service';
-import { isolateStorage, workoutFixture, sessionFixture } from './service-test-helpers';
+import { isolateStorage, workoutFixture, sessionFixture, repsBlock } from './service-test-helpers';
 import type { BlockResult } from '../models/session';
 
 describe('SessionService', () => {
@@ -149,5 +149,104 @@ describe('SessionService', () => {
     const service = new SessionService();
     expect(service.storageError()).toContain('could not be loaded');
     expect(service.startSession(workoutFixture())).toBe(false);
+  });
+
+  it.each([1, 5, 10])('persists exercise and overall ratings of %s with notes, IDs and legacy feedback intact', rating => {
+    const service = new SessionService();
+    service.startSession(workoutFixture());
+    service.recordBlockResult({ ...result, exercises: [
+      { ...result.exercises[0], difficulty: 'hard' },
+      { ...result.exercises[0], attempt: 2, reps: 9 }
+    ] }, true);
+    const id = service.activeSession()?.id;
+    const saved = service.finishSession({ difficultyRating: rating, notes: '  Keep elbows steady.  ', exercises: [
+      { blockId: result.blockId, plannedExerciseId: 'planned-push', difficultyRating: rating }
+    ] });
+    expect(saved?.id).toBe(id);
+    expect(saved?.difficultyRating).toBe(rating);
+    expect(saved?.notes).toBe('Keep elbows steady.');
+    expect(saved?.results[0].exercises.map(entry => entry.difficultyRating)).toEqual([rating, rating]);
+    expect(saved?.results[0].exercises[0].difficulty).toBe('hard');
+    expect(new SessionService().sessions()).toEqual([saved]);
+  });
+
+  it.each([0, 11, -1, 1.5, NaN, Infinity])('rejects invalid feedback %s before writing or clearing active results', difficultyRating => {
+    const service = new SessionService();
+    service.startSession(workoutFixture());
+    service.recordBlockResult(result, false);
+    const active = service.activeSession();
+    const write = vi.spyOn(localStorage, 'setItem');
+    expect(service.finishSession({ difficultyRating })).toBeNull();
+    expect(service.finishSession({ exercises: [{ blockId: result.blockId, plannedExerciseId: 'planned-push', difficultyRating }] })).toBeNull();
+    expect(service.activeSession()).toBe(active);
+    expect(write).not.toHaveBeenCalled();
+  });
+
+  it('keeps ratings independent across exercises, blocks and work/recovery roles', () => {
+    const service = new SessionService();
+    const work = { id: 'work', exerciseId: 'test-push' };
+    const recovery = { id: 'recovery', exerciseId: 'test-push' };
+    service.startSession(workoutFixture([
+      { id: 'interval', kind: 'interval', rounds: 1, stations: [{ work: { exercise: work, amount: { kind: 'reps', reps: 10 } },
+        recovery: { kind: 'active', task: { exercise: recovery, amount: { kind: 'time', seconds: 20 } } } }] },
+      repsBlock
+    ]));
+    service.recordBlockResult({ blockId: 'interval', exercises: [
+      { plannedExerciseId: 'work', attempt: 1, reps: 10 },
+      { plannedExerciseId: 'recovery', attempt: 2, seconds: 20 }
+    ] }, true);
+    service.recordBlockResult(result, false);
+    const saved = service.finishSession({ difficultyRating: 9, exercises: [
+      { blockId: 'interval', plannedExerciseId: 'work', difficultyRating: 7 },
+      { blockId: 'interval', plannedExerciseId: 'recovery', difficultyRating: 2 }
+    ] });
+    expect(saved?.status).toBe('partial');
+    expect(saved?.results[0].exercises.map(entry => entry.difficultyRating)).toEqual([7, 2]);
+    expect(saved?.results[1].exercises[0].difficultyRating).toBeUndefined();
+    expect(saved?.difficultyRating).toBe(9);
+  });
+
+  it('rejects feedback for absent or unmeasured results and duplicate group feedback', () => {
+    const service = new SessionService();
+    service.startSession(workoutFixture());
+    const entry = { blockId: result.blockId, plannedExerciseId: 'planned-push', difficultyRating: 5 };
+    expect(service.finishSession({ exercises: [entry] })).toBeNull();
+    service.recordBlockResult({ ...result, exercises: [{ plannedExerciseId: 'planned-push', attempt: 1 }] }, false);
+    expect(service.finishSession({ exercises: [entry] })).toBeNull();
+    service.recordBlockResult(result, false);
+    expect(service.finishSession({ exercises: [entry, entry] })).toBeNull();
+    expect(service.finishSession({ exercises: [{ ...entry, blockId: 'missing' }] })).toBeNull();
+    const saved = service.finishSession({ notes: '  ' });
+    expect(saved?.notes).toBeUndefined();
+    expect(saved?.difficultyRating).toBeUndefined();
+    expect(saved?.results[0].exercises[0].difficultyRating).toBeUndefined();
+  });
+
+  it('retries feedback after a failed write without changing performance, then starts with no feedback', () => {
+    const service = new SessionService();
+    service.startSession(workoutFixture());
+    service.recordBlockResult(result, true);
+    const active = service.activeSession();
+    const feedback = { difficultyRating: 10, notes: 'Technique notes', exercises: [
+      { blockId: result.blockId, plannedExerciseId: 'planned-push', difficultyRating: 1 }
+    ] };
+    const write = vi.spyOn(localStorage, 'setItem').mockImplementation(() => { throw new Error('Full'); });
+    expect(service.finishSession(feedback)).toBeNull();
+    expect(service.activeSession()).toBe(active);
+    expect(service.sessions()).toEqual([]);
+    write.mockRestore();
+    expect(service.finishSession(feedback)?.notes).toBe(feedback.notes);
+    service.startSession(workoutFixture());
+    service.recordBlockResult(result, true);
+    expect(service.finishSession()?.difficultyRating).toBeUndefined();
+  });
+
+  it('protects invalid stored numerical feedback from overwrite', () => {
+    const stored = JSON.stringify([sessionFixture({ difficultyRating: 11 })]);
+    localStorage.setItem(key, stored);
+    const service = new SessionService();
+    expect(service.storageError()).toContain('could not be loaded');
+    expect(service.startSession(workoutFixture())).toBe(false);
+    expect(localStorage.getItem(key)).toBe(stored);
   });
 });

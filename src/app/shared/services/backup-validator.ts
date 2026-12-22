@@ -1,6 +1,7 @@
 import type { RepForgeBackup } from './backup.service';
 import type { Workout, WorkoutBlock } from '../models/workout';
 import type { BlockResult, WorkoutSession } from '../models/session';
+import { isDifficultyRating } from './workout-summary';
 
 type DataObject = Record<string, unknown>;
 
@@ -309,6 +310,9 @@ function isExerciseResult(value: unknown): boolean {
     isOptionalNumber(value['distanceMeters']) &&
     isOptionalNumber(value['calories']) &&
     isDifficulty(value['difficulty']) &&
+    (value['difficultyRating'] === undefined || isDifficultyRating(value['difficultyRating'])) &&
+    (value['difficultyRating'] === undefined ||
+      ['reps', 'seconds', 'distanceMeters', 'calories'].some(key => value[key] !== undefined)) &&
     isOptionalText(value['notes']);
 }
 
@@ -390,6 +394,7 @@ function isSession(value: unknown): value is DataObject {
     !Array.isArray(results) ||
     !results.every(isBlockResult) ||
     !isDifficulty(value['difficulty']) ||
+    (value['difficultyRating'] !== undefined && !isDifficultyRating(value['difficultyRating'])) ||
     !isOptionalText(value['notes'])
   ) {
     return false;

@@ -11,6 +11,9 @@ export interface ExerciseResult {
   readonly distanceMeters?: number;
   readonly calories?: number;
   readonly difficulty?: Difficulty;
+  // One exercise/block rating, repeated on its recorded attempts for compatibility.
+  // Future recommendations must count the group once, not each attempt.
+  readonly difficultyRating?: number;
   readonly notes?: string;
 }
 
@@ -30,5 +33,18 @@ export interface WorkoutSession {
   readonly status: SessionStatus;
   readonly results: readonly BlockResult[];
   readonly difficulty?: Difficulty;
+  readonly difficultyRating?: number;
+  readonly notes?: string;
+}
+
+export interface ExerciseFeedback {
+  readonly blockId: string;
+  readonly plannedExerciseId: string;
+  readonly difficultyRating?: number;
+}
+
+export interface SessionFeedback {
+  readonly exercises?: readonly ExerciseFeedback[];
+  readonly difficultyRating?: number;
   readonly notes?: string;
 }

@@ -1,10 +1,26 @@
 import { TestBed } from '@angular/core/testing';
 import { BackupService } from './backup.service';
 import { SessionService } from './session.service';
-import { backupFixture, isolateStorage, workoutFixture } from './service-test-helpers';
+import { backupFixture, isolateStorage, sessionFixture, workoutFixture } from './service-test-helpers';
 
 describe('BackupService', () => {
   isolateStorage();
+  it('round trips numerical and categorical feedback, notes and IDs through version 1 JSON and refresh', async () => {
+    const session = sessionFixture({ difficultyRating: 10, difficulty: 'hard', notes: 'Keep technique steady.', results: [{
+      blockId: 'reps-block', exercises: [
+        { plannedExerciseId: 'planned-push', attempt: 1, reps: 10, difficultyRating: 1, difficulty: 'easy' }
+      ]
+    }] });
+    const backup = { ...backupFixture(), data: { ...backupFixture().data, sessions: [session] } };
+    const backupService = service();
+    const parsed = await backupService.readBackup(fileWithText(JSON.stringify(backup)));
+    backupService.restoreBackup(parsed);
+    expect(backupService.createBackup().data.sessions).toEqual([session]);
+    expect(new SessionService().sessions()).toEqual([session]);
+    const previous = localStorage.getItem('repforge.sessions.v1');
+    expect(() => backupService.restoreBackup({ ...backup, data: { ...backup.data, sessions: [{ ...session, difficultyRating: 0 }] } })).toThrow();
+    expect(localStorage.getItem('repforge.sessions.v1')).toBe(previous);
+  });
   const keys = [
     'repforge.workouts.v1', 'repforge.routine.v1', 'repforge.sessions.v1',
     'repforge.progression.v1', 'repforge.preferences.v1', 'repforge.progress-selection.v1'

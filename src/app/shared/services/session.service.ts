@@ -3,8 +3,10 @@ import { isStoredWorkout, isStoredSession, isRecordedBlockResult } from './backu
 import type { Workout } from '../models/workout';
 import type {
   BlockResult,
-  WorkoutSession
+  WorkoutSession,
+  SessionFeedback
 } from '../models/session';
+import { hasRecordedPerformance, isDifficultyRating, summarizeBlock } from './workout-summary';
 
 interface ActiveSession {
   readonly id: string;
@@ -109,12 +111,41 @@ export class SessionService {
     return true;
   }
 
-  finishSession(): WorkoutSession | null {
+  finishSession(feedback: SessionFeedback = {}): WorkoutSession | null {
     const session = this.activeSession();
 
     if (!session || this.loadFailed) {
       return null;
     }
+
+    const exerciseFeedback = feedback.exercises ?? [];
+    const keys = exerciseFeedback.map(entry => JSON.stringify([entry.blockId, entry.plannedExerciseId]));
+    const validFeedback =
+      (feedback.difficultyRating === undefined || isDifficultyRating(feedback.difficultyRating)) &&
+      (feedback.notes === undefined || typeof feedback.notes === 'string') &&
+      new Set(keys).size === keys.length &&
+      exerciseFeedback.every(entry => {
+        const block = session.plannedWorkout.blocks.find(item => item.id === entry.blockId);
+        const result = session.results.find(item => item.blockId === entry.blockId);
+        return block !== undefined &&
+          summarizeBlock(block, result).some(item => item.exercise.id === entry.plannedExerciseId && item.canRate) &&
+          (entry.difficultyRating === undefined || isDifficultyRating(entry.difficultyRating));
+      });
+
+    if (!validFeedback) {
+      this.errorState.set('Difficulty ratings must be whole numbers from 1 to 10 and belong to recorded exercises.');
+      return null;
+    }
+
+    const results = session.results.map(block => ({
+      ...block,
+      exercises: block.exercises.map(result => {
+        const entry = exerciseFeedback.find(item => item.blockId === block.blockId && item.plannedExerciseId === result.plannedExerciseId);
+        if (!entry || !hasRecordedPerformance(result)) { return result; }
+        const { difficultyRating: previousRating, ...performance } = result;
+        return entry.difficultyRating === undefined ? performance : { ...performance, difficultyRating: entry.difficultyRating };
+      })
+    }));
 
     const allBlocksCompleted =
       session.plannedWorkout.blocks.every(
@@ -127,8 +158,12 @@ export class SessionService {
       startedAt: session.startedAt,
       finishedAt: new Date().toISOString(),
       status: allBlocksCompleted ? 'completed' : 'partial',
-      results: session.results
+      results,
+      ...(feedback.difficultyRating === undefined ? {} : { difficultyRating: feedback.difficultyRating }),
+      ...(feedback.notes?.trim() ? { notes: feedback.notes.trim() } : {})
     };
+
+    if (!isStoredSession(finishedSession)) { return null; }
 
     if (
       !this.saveSessions([
