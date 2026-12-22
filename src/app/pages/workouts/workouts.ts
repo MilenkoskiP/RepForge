@@ -6,11 +6,14 @@ import {
   signal,
   viewChild
 } from '@angular/core';
+import { FormsModule } from '@angular/forms';
 
 import { DataService } from '../../shared/services/data.service';
 import { CustomWorkoutService } from '../../shared/services/custom-workout.service';
 import { SessionService } from '../../shared/services/session.service';
 import { WorkoutBuilder } from './workout-builder/workout-builder';
+import { DifficultyRating } from './difficulty-rating';
+import { summarizeBlock } from '../../shared/services/workout-summary';
 
 import type {
   Workout,
@@ -22,7 +25,8 @@ import type {
 } from '../../shared/models/workout';
 
 import type {
-  ExerciseResult
+  ExerciseResult,
+  ExerciseFeedback
 } from '../../shared/models/session';
 
 type RecordingMetric =
@@ -62,7 +66,7 @@ interface IntervalRecordingStep {
 
 @Component({
   selector: 'app-workouts',
-  imports: [WorkoutBuilder],
+  imports: [WorkoutBuilder, DifficultyRating, FormsModule],
   templateUrl: './workouts.html',
   styleUrl: './workouts.css'
 })
@@ -91,6 +95,65 @@ export class Workouts {
   protected readonly sessionErrorMessage = signal('');
 
   protected readonly sessionSuccessMessage = signal('');
+  protected readonly reviewingFeedback = signal(false);
+  protected readonly exerciseFeedback = signal<readonly ExerciseFeedback[]>([]);
+  protected readonly overallDifficulty = signal<number | undefined>(undefined);
+  protected readonly feedbackNotes = signal('');
+  protected readonly workoutSummary = computed(() => {
+    const session = this.sessionService.activeSession();
+    return session?.plannedWorkout.blocks.map(block => {
+      const result = session.results.find(item => item.blockId === block.id);
+      return { block, result, exercises: summarizeBlock(block, result) };
+    }) ?? [];
+  });
+  protected readonly hasEmom = computed(() =>
+    this.workoutSummary().some(summary => summary.block.kind === 'emom')
+  );
+  protected readonly hasAmrap = computed(() =>
+    this.workoutSummary().some(summary => summary.block.kind === 'amrap')
+  );
+
+  protected getBlockLabel(block: WorkoutBlock): string {
+    // Use the same method names as the workout builder and history details.
+    switch (block.kind) {
+      case 'reps': return 'Repetitions';
+      case 'hold': return 'Isometric Hold';
+      case 'emom': return 'EMOM';
+      case 'interval': return 'Interval Training';
+      case 'circuit': return 'Circuit Training';
+      case 'duration': return 'Duration Training';
+      case 'amrap':
+        switch (block.mode) {
+          case 'rounds': return 'AMRAP - Maximum Rounds';
+          case 'max-output': return 'AMRAP - Maximum Output';
+          case 'max-reps-sets': return 'AMRAP - Maximum Repetitions per Set';
+        }
+    }
+  }
+
+  protected exerciseRating(blockId: string, plannedExerciseId: string): number | undefined {
+    return this.exerciseFeedback().find(item => item.blockId === blockId && item.plannedExerciseId === plannedExerciseId)?.difficultyRating;
+  }
+
+  protected setExerciseRating(blockId: string, plannedExerciseId: string, difficultyRating: number | undefined): void {
+    this.exerciseFeedback.update(entries => [
+      ...entries.filter(item => item.blockId !== blockId || item.plannedExerciseId !== plannedExerciseId),
+      { blockId, plannedExerciseId, difficultyRating }
+    ]);
+  }
+
+  private resetFeedback(): void {
+    this.reviewingFeedback.set(false);
+    this.exerciseFeedback.set([]);
+    this.overallDifficulty.set(undefined);
+    this.feedbackNotes.set('');
+  }
+
+  protected returnToRecording(): void {
+    this.reviewingFeedback.set(false);
+    this.sessionErrorMessage.set('');
+    this.focusSessionControl(this.currentRecording() ? '#actual-performance' : '.finish-session-button');
+  }
   protected readonly sessionMessageType =
   signal<'completed' | 'partial' | 'cancelled'>('completed');
 
@@ -180,7 +243,7 @@ export class Workouts {
   protected getExerciseName(exerciseId: string): string {
     return this.dataService.exercises().find(
       exercise => exercise.id === exerciseId
-    )?.name ?? 'Unknown exercise';
+    )?.name ?? exerciseId;
   }
 
   protected getMetricLabel(metric: RecordingMetric): string {
@@ -829,6 +892,7 @@ export class Workouts {
         'Unable to start this workout. Finish or cancel any active workout first.'
       );
     } else {
+      this.resetFeedback();
       this.selectedWorkoutId.set(null);
       this.focusSessionControl('#actual-performance');
     }
@@ -873,8 +937,17 @@ export class Workouts {
       }
     }
 
-    const finishedSession =
-      this.sessionService.finishSession();
+    this.reviewingFeedback.set(true);
+    this.focusSessionControl('#feedback-heading');
+  }
+
+  protected saveWorkoutFeedback(): void {
+    this.sessionErrorMessage.set('');
+    const finishedSession = this.sessionService.finishSession({
+      exercises: this.exerciseFeedback(),
+      difficultyRating: this.overallDifficulty(),
+      notes: this.feedbackNotes()
+    });
 
     if (!finishedSession) {
       this.sessionErrorMessage.set(
@@ -886,6 +959,7 @@ export class Workouts {
     }
 
     this.sessionMessageType.set(finishedSession.status);
+    this.resetFeedback();
 
 this.sessionSuccessMessage.set(
   finishedSession.status === 'completed'
@@ -905,6 +979,7 @@ this.sessionSuccessMessage.set(
   }
 
   this.sessionService.cancelSession();
+  this.resetFeedback();
   this.sessionErrorMessage.set('');
 
   this.sessionMessageType.set('cancelled');

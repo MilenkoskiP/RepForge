@@ -511,3 +511,18 @@
   color: var(--danger);
   border-color: var(--danger);
 }
+
+.feedback-block { margin: 16px 0; padding: 12px; border: 1px solid var(--border); border-radius: 8px; }
+.feedback-block h5 { margin: 0 0 8px; font-size: 16px; }
+.feedback-exercise + .feedback-exercise { border-top: 1px solid var(--border); padding-top: 12px; }
+.feedback-exercise p { margin: 6px 0; overflow-wrap: anywhere; }
+.feedback-exercise .target-achieved {
+  color: var(--primary);
+  font-weight: bold;
+}
+.feedback-exercise .target-not-achieved {
+  color: var(--danger);
+  font-weight: bold;
+}
+.workout-feedback textarea { display: block; width: 100%; min-width: 0; padding: 12px; font: inherit; color: var(--text); background: var(--surface); border: 1px solid var(--control-border); border-radius: 8px; resize: vertical; }
+.feedback-actions { display: flex; flex-wrap: wrap; gap: 12px; margin: 16px 0; }

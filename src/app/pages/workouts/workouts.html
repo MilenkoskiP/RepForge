@@ -65,6 +65,59 @@
 
       </div>
 
+      @if (reviewingFeedback()) {
+        <form class="workout-feedback" (ngSubmit)="saveWorkoutFeedback()">
+          <h4 id="feedback-heading" tabindex="-1">Workout Summary &amp; Feedback</h4>
+          <p>Review your recorded results. All feedback is optional.</p>
+          <p>Target checks compare recorded amounts.</p>
+          @if (hasEmom()) {
+            <p>EMOM timing is unverified.</p>
+          }
+          @if (hasAmrap()) {
+            <p>AMRAP output targets are open.</p>
+          }
+          <p id="difficulty-guide">How difficult did it feel? 1–2: Very easy · 3–4: Easy · 5–6: Moderate · 7–8: Hard · 9–10: Very hard. These are app conventions.</p>
+          @for (summary of workoutSummary(); track summary.block.id; let blockIndex = $index) {
+            <div class="feedback-block">
+              <h5>Block {{ blockIndex + 1 }} · {{ getBlockLabel(summary.block) }}</h5>
+              @if (summary.result?.completedRounds !== undefined) {
+                <p>Recorded rounds: {{ summary.result?.completedRounds }}</p>
+              }
+              @for (exercise of summary.exercises; track $index; let exerciseIndex = $index) {
+                <div class="feedback-exercise">
+                  <strong>{{ getExerciseName(exercise.exercise.exerciseId) }} · {{ exercise.role === 'recovery' ? 'Active recovery' : 'Work' }}</strong>
+                  <p>Planned: {{ exercise.target }}</p>
+                  <p>Actual:
+                    @for (result of exercise.results; track $index) {
+                      <span>Attempt {{ result.attempt }}: {{ getResultText(result) }}{{ $last ? '' : '; ' }}</span>
+                    } @empty { Not recorded }
+                  </p>
+                  <p
+                    [class.target-achieved]="exercise.achievement === 'Target achieved'"
+                    [class.target-not-achieved]="exercise.achievement === 'Target not achieved'"
+                  >{{ exercise.achievement }}</p>
+                  @if (exercise.canRate) {
+                    <app-difficulty-rating
+                      [controlId]="'exercise-rating-' + blockIndex + '-' + exerciseIndex"
+                      [label]="getExerciseName(exercise.exercise.exerciseId) + ' difficulty, block ' + (blockIndex + 1) + ', ' + exercise.role"
+                      [rating]="exerciseRating(summary.block.id, exercise.exercise.id)"
+                      (ratingChange)="setExerciseRating(summary.block.id, exercise.exercise.id, $event)" />
+                  }
+                </div>
+              }
+            </div>
+          }
+          <app-difficulty-rating controlId="overall-difficulty" label="Overall workout difficulty"
+            [rating]="overallDifficulty()" (ratingChange)="overallDifficulty.set($event)" />
+          <label for="feedback-notes">Observations and technique notes (optional)</label>
+          <textarea id="feedback-notes" name="feedbackNotes" rows="3"
+            [ngModel]="feedbackNotes()" (ngModelChange)="feedbackNotes.set($event)"></textarea>
+          <div class="feedback-actions">
+            <button type="submit">Save {{ session.completedBlockIds.length === session.plannedWorkout.blocks.length ? 'Workout' : 'Partial Workout' }}</button>
+            <button type="button" (click)="returnToRecording()">Return to workout</button>
+          </div>
+        </form>
+      } @else {
       @if (currentBlock(); as block) {
 
         <div class="current-workout-block">
@@ -340,6 +393,8 @@
 
       }
 
+      }
+
       @if (sessionErrorMessage()) {
 
         <p id="session-recording-error" class="session-error-message" role="alert">
@@ -350,6 +405,7 @@
 
       }
 
+      @if (!reviewingFeedback()) {
       <button
         class="start-workout-button finish-session-button"
         type="button"
@@ -371,6 +427,7 @@
         }
 
       </button>
+      }
 
       <button
         class="cancel-session-button"
