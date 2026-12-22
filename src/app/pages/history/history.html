@@ -151,6 +151,12 @@
               </summary>
 
               <div class="recorded-blocks">
+                @if (session.difficultyRating !== undefined) {
+                  <p>Overall workout difficulty: {{ session.difficultyRating }}/10</p>
+                }
+                @if (session.difficulty) {
+                  <p>Overall difficulty (legacy): {{ session.difficulty }}</p>
+                }
                 @for (
                   block of session.plannedWorkout.blocks;
                   track block.id;
@@ -195,6 +201,12 @@
                           @if (entry.notes) {
                             <p>{{ entry.notes }}</p>
                           }
+                          @if (entry.difficultyRating !== undefined) {
+                            <p>Exercise difficulty: {{ entry.difficultyRating }}/10 (exercise/block rating)</p>
+                          }
+                          @if (entry.difficulty) {
+                            <p>Exercise difficulty (legacy): {{ entry.difficulty }}</p>
+                          }
                         </div>
                       } @empty {
                         <p>No individual exercise results recorded.</p>
@@ -210,7 +222,7 @@
                 }
 
                 @if (session.notes) {
-                  <p>{{ session.notes }}</p>
+                  <p class="session-observations">Observations: {{ session.notes }}</p>
                 }
               </div>
             </details>

@@ -1,0 +1,91 @@
+import { TestBed } from '@angular/core/testing';
+import { signal } from '@angular/core';
+import { DataService } from './data.service';
+import { TrainingReportService } from './training-report.service';
+import { ExcelReportService } from './excel-report.service';
+import { isolateStorage, sessionFixture } from './service-test-helpers';
+
+interface ReportSheet {
+  readonly sheet: string;
+  readonly data: readonly (readonly { readonly value: string | number }[])[];
+}
+
+const excel = vi.hoisted(() => ({
+  toFile: vi.fn<() => Promise<void>>().mockResolvedValue(undefined),
+  write: vi.fn<(sheets: readonly ReportSheet[]) => { toFile: () => Promise<void> }>()
+}));
+
+vi.mock('write-excel-file/browser', () => ({ default: excel.write }));
+
+describe('Training report feedback', () => {
+  isolateStorage();
+
+  beforeEach(() => {
+    excel.write.mockClear();
+    excel.write.mockReturnValue({ toFile: excel.toFile });
+    localStorage.setItem('repforge.sessions.v1', JSON.stringify([
+      sessionFixture({ difficultyRating: 7, difficulty: 'hard', notes: 'Technique observations', results: [{
+        blockId: 'reps-block', exercises: [
+          { plannedExerciseId: 'planned-push', attempt: 1, reps: 10, difficultyRating: 5, difficulty: 'easy', notes: 'Exercise note' },
+          { plannedExerciseId: 'planned-push', attempt: 2, reps: 8, difficultyRating: 5 }
+        ]
+      }] }),
+      sessionFixture({ id: 'older-session' }),
+      sessionFixture({ id: 'no-attempts', results: [], difficultyRating: 1, difficulty: 'moderate' })
+    ]));
+    TestBed.configureTestingModule({ providers: [{ provide: DataService, useValue: {
+      exercises: signal([{ id: 'test-push', name: 'Synthetic Push-up' }]),
+      progressions: signal([]), loading: signal(false), error: signal(null)
+    } }] });
+  });
+
+  it('exports numerical ratings, legacy categories, observations and unchanged totals to TXT', async () => {
+    let reportBlob: Blob | undefined;
+    vi.stubGlobal('URL', {
+      createObjectURL: (blob: Blob) => { reportBlob = blob; return 'blob:synthetic'; },
+      revokeObjectURL: vi.fn()
+    });
+    vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {});
+    TestBed.inject(TrainingReportService).downloadTextReport();
+    if (!reportBlob) { throw new Error('No TXT file produced'); }
+    const blob = reportBlob;
+    const text = await new Promise<string>((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => resolve(String(reader.result));
+      reader.onerror = () => reject(reader.error);
+      reader.readAsText(blob);
+    });
+    expect(text).toContain('Overall workout difficulty: 7/10');
+    expect(text).toContain('Exercise difficulty: 5/10');
+    expect(text).toContain('Difficulty: hard');
+    expect(text).toContain('Difficulty: easy');
+    expect(text).toContain('Technique observations');
+    expect(text).toContain('Total repetitions: 28');
+    expect(text).not.toContain('undefined/10');
+  });
+
+  it('adds separate numerical/legacy columns and group identifiers to the existing XLSX history sheet', async () => {
+    await TestBed.inject(ExcelReportService).downloadExcel();
+    const sheets = excel.write.mock.calls[0][0];
+    expect(sheets.map(sheet => sheet.sheet)).toEqual(['Training Overview', 'Exercise Performance', 'Workout History', 'Skill Progressions']);
+    const history = sheets[2].data.map(row => row.map(cell => cell.value));
+    const headers = history[0];
+    const column = (name: string): number => headers.indexOf(name);
+    const first = history.find((row, index) => index > 0 && row[column('Session ID')] === 'test-session');
+    expect(first?.[column('Exercise difficulty (1-10; repeated group rating)')]).toBe(5);
+    expect(first?.[column('Overall workout difficulty (1-10)')]).toBe(7);
+    expect(first?.[column('Exercise difficulty (legacy)')]).toBe('easy');
+    expect(first?.[column('Overall difficulty (legacy)')]).toBe('hard');
+    expect(first?.[column('Session notes')]).toBe('Technique observations');
+    expect(first?.[column('Block ID')]).toBe('reps-block');
+    expect(first?.[column('Planned exercise ID')]).toBe('planned-push');
+    const older = history.find(row => row[column('Session ID')] === 'older-session');
+    expect(older?.[column('Exercise difficulty (1-10; repeated group rating)')]).toBe('');
+    expect(older?.[column('Overall workout difficulty (1-10)')]).toBe('');
+    const empty = history.find(row => row[column('Session ID')] === 'no-attempts');
+    expect(empty?.[column('Overall workout difficulty (1-10)')]).toBe(1);
+    expect(empty?.[column('Overall difficulty (legacy)')]).toBe('moderate');
+    expect(sheets[0].data.find(row => row[0].value === 'Total repetitions')?.[1].value).toBe(28);
+    expect(history.every(row => row.length === headers.length)).toBe(true);
+  });
+});

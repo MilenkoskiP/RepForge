@@ -199,6 +199,10 @@ export class TrainingReportService {
         );
       }
 
+      if (session.difficultyRating !== undefined) {
+        lines.push(`Overall workout difficulty: ${session.difficultyRating}/10`);
+      }
+
       if (session.notes) {
         lines.push(`Notes: ${session.notes}`);
       }
@@ -279,6 +283,10 @@ export class TrainingReportService {
             lines.push(
               `  Difficulty: ${result.difficulty}`
             );
+          }
+
+          if (result.difficultyRating !== undefined) {
+            lines.push(`  Exercise difficulty: ${result.difficultyRating}/10 (exercise/block rating)`);
           }
 
           if (result.notes) {

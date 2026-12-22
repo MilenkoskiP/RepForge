@@ -457,3 +457,4 @@
     grid-template-columns: 1fr;
   }
 }
+.session-observations { white-space: pre-wrap; overflow-wrap: anywhere; }

@@ -179,10 +179,15 @@ export class ExcelReportService {
             : null,
           result.distanceMeters ?? null,
           result.calories ?? null,
-          result.difficulty ?? session.difficulty ?? null,
+          result.difficulty ?? null,
           notes || null,
           session.notes ?? null,
-          entry.sessionId
+          entry.sessionId,
+          result.plannedExerciseId,
+          entry.block.id,
+          result.difficultyRating ?? null,
+          session.difficultyRating ?? null,
+          session.difficulty ?? null
         ]);
       }
 
@@ -201,10 +206,15 @@ export class ExcelReportService {
           null,
           null,
           null,
-          session.difficulty ?? null,
+          null,
           null,
           session.notes ?? null,
-          session.id
+          session.id,
+          null,
+          null,
+          null,
+          session.difficultyRating ?? null,
+          session.difficulty ?? null
         ]);
       }
     }
@@ -273,10 +283,15 @@ export class ExcelReportService {
           'Block duration (sec)',
           'Distance (m)',
           'Calories',
-          'Difficulty',
+          'Exercise difficulty (legacy)',
           'Exercise / block notes',
           'Session notes',
-          'Session ID'
+          'Session ID',
+          'Planned exercise ID',
+          'Block ID',
+          'Exercise difficulty (1-10; repeated group rating)',
+          'Overall workout difficulty (1-10)',
+          'Overall difficulty (legacy)'
         ],
         historyRows
       ),
