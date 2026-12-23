@@ -1196,3 +1196,193 @@ Final manual verification continued after midnight on December 19, 2026.
 - Integrate the recommendations into the existing application interface.
 - Preserve user control without automatically modifying workout plans.
 - Continue final university requirements review, documentation and submission preparation.
+
+## December 23, 2026 — Automatic Progression Recommendations
+
+### Development Objective
+
+- Implemented the automatic progression recommendation functionality identified by the professor as the missing hard part of RepForge.
+- Built upon the workout performance and numerical difficulty feedback foundation implemented on December 22.
+- Combined recorded exercise performance, planned targets, comparable historical sessions and subjective difficulty ratings.
+- Preserved user control over workout plans and manual skill progressions.
+
+### Recommendation Algorithm
+
+- Implemented typed recommendation models and a deterministic pure recommendation function.
+- Added four recommendation outcomes: Increase, Maintain, Reduce and Insufficient Information.
+- Required two comparable completed sessions with valid exercise-specific difficulty ratings.
+- Implemented comparisons between planned targets and actual recorded results.
+- Used low difficulty ratings of 1–4 to support increases when both sessions achieved every required target.
+- Used high difficulty ratings of 9–10 to support reductions when both sessions contained measured target misses.
+- Maintained existing targets when the available evidence did not support an increase or reduction.
+- Implemented readable explanations describing the evidence behind each recommendation.
+- Limited suggestions to individual target adjustments without automatically modifying workout definitions.
+- Preserved independence between different exercises, blocks and work/recovery roles.
+
+### Historical Comparison and Reliability
+
+- Selected the two most recent sessions belonging to the same workout.
+- Prevented incomplete or unrated recent sessions from being skipped in favor of older favorable records.
+- Implemented structured workout configuration comparison.
+- Required a new comparison baseline following changes to workout targets or relevant configuration.
+- Validated chronological relationships between session start and finish dates.
+- Detected missing measurements, conflicting ratings and ambiguous exercise associations.
+- Distinguished valid measured zero from missing performance information.
+- Deduplicated repeated exercise difficulty ratings within the same session and exercise group.
+- Preserved all previously recorded historical workout results.
+- Added a 10,000-attempt per-group analysis ceiling to prevent excessive expected-attempt allocations.
+- Required recorded repetition measurements to be finite, non-negative safe integers.
+
+### Training Method Support
+
+- Implemented recommendation handling for regular repetitions and isometric holds.
+- Supported primary measurement analysis for circuit and interval training.
+- Supported duration and distance training while preserving their measurement semantics.
+- Implemented comparable per-set output analysis for AMRAP maximum repetitions per set.
+- Used exact integer arithmetic for the AMRAP ten-percent decline threshold.
+- Prevented progression increases based solely on two all-zero AMRAP sessions.
+- Preserved honest insufficient-information outcomes for EMOM, timed AMRAP rounds and timed AMRAP maximum output when execution timing could not be verified.
+- Kept every proposed adjustment limited to its associated exercise group and applicable target.
+
+### Angular Recommendation Service
+
+- Implemented a reactive recommendation service using Angular dependency injection and computed signals.
+- Connected recommendations to current predefined workouts, custom workout definitions and session history.
+- Supported automatic recommendation updates following session additions, deletions and relevant workout definition changes.
+- Added loading and source-error handling.
+- Preserved separation between recommendation calculations and user interface presentation.
+- Avoided recommendation persistence because recommendations are derived from existing application data.
+- Preserved the existing manual skill progression service.
+
+### Progression Recommendations Interface
+
+- Added a standalone Progression Recommendations component to the existing Progress page.
+- Integrated recommendations with the shared exercise selector.
+- Allowed planned but unrecorded exercises to be selected without inflating recorded exercise statistics.
+- Displayed workout names, exercises, training methods, block identities and work/recovery roles.
+- Displayed current targets and suggested targets when applicable.
+- Displayed previous and latest session dates, statuses, performance and numerical exercise difficulty.
+- Implemented independent recommendation cards for different workout groups.
+- Added loading, error and empty states.
+- Clearly separated automatic recommendations from manual skill progression tracking.
+- Preserved existing performance statistics, charts and exercise history.
+
+### Explanation and Visual Refinements
+
+- Added a Why this recommendation? heading.
+- Removed raw session identifiers and technical ISO timestamps from visible explanations.
+- Preserved formatted session dates in the evidence panels.
+- Deduplicated repeated explanation messages while preserving distinct limitations.
+- Clearly identified historical sessions that are incompatible with the current workout configuration.
+- Preserved genuine missing-rating and missing-measurement distinctions.
+- Implemented consistent semantic colours:
+  - Green for Increase and Completed.
+  - Blue for Maintain.
+  - Red for Reduce.
+  - Orange for Insufficient Information and Partial.
+- Applied green and red styling to actual increase and reduction suggestions.
+- Preserved neutral historical measurements and current targets.
+- Updated Partial status colours in Workout History, Exercise Performance, recommendation panels and XLSX report styling.
+- Preserved existing light and dark themes, keyboard navigation and responsive layouts.
+- Preserved visible text labels so colour is not the sole indicator of meaning.
+
+### Stress Testing and Correctness Review
+
+- Reviewed all existing recommendation source and test files.
+- Evaluated 700 combinations of numerical difficulty and performance evidence using independent test expectations.
+- Tested rating boundaries, inconsistent performance, insufficient history, invalid measurements and extreme numeric values.
+- Tested determinism, input immutability and independence from Local Storage.
+- Measured bounded workloads containing large session histories, workout configurations and attempt counts.
+
+The review identified two correctness defects:
+
+- Invalid start/finish chronology could be accepted by the pure recommendation API.
+- Floating-point rounding could produce an incorrect AMRAP percentage-decline decision at extreme valid integer values.
+
+Both defects were reproduced through regression tests and corrected using targeted changes.
+
+- Added finite date validation and chronological consistency checks.
+- Replaced floating-point percentage comparison with exact BigInt ratio arithmetic.
+- Converted both expected-failure reproductions into ordinary passing regression tests.
+- Preserved existing normal recommendation behavior.
+- Identified repeated circuit summarization as a possible future performance optimization.
+
+### Personal Manual Verification
+
+- Created synthetic custom workouts for recommendation testing.
+- Verified insufficient information when no sessions were available.
+- Verified insufficient information after one completed session.
+- Recorded two successful low-difficulty sessions and verified an increase from 10 to 11 repetitions per set.
+- Recorded two successful moderate-difficulty sessions and verified maintenance of the existing target.
+- Recorded two unsuccessful high-difficulty sessions and verified a reduction from 10 to 9 repetitions per set.
+- Recorded a partial session and verified that the previous increase recommendation was withdrawn.
+- Changed the target of an existing workout and verified that a new comparison baseline was required.
+- Confirmed that historical repetitions and difficulty ratings remained preserved after editing the workout.
+- Reviewed the refined explanations and incompatible-session presentation.
+
+### Automated Testing and Browser Verification
+
+- Preserved all 154 previously implemented automated tests.
+- Added 166 automated tests throughout today's development.
+- Tested recommendation decisions, historical comparison, numerical boundaries, performance, reactive service updates and interface integration.
+- Added focused regression coverage for explanation formatting and spreadsheet status styling.
+- Final result: 320 passing tests and zero failing tests across 21 test files.
+- Codex performed isolated Chrome verification using synthetic records.
+- Verified recommendation updates through actual recording and saving of workout sessions.
+- Tested both themes, responsive desktop/mobile layouts, status colours and keyboard focus.
+- Reported minimum measured contrast ratios of 6.120:1 in dark mode and 4.567:1 in light mode for the checked recommendation text.
+- No uncaught browser runtime errors were reported during successful isolated runs.
+
+### Independent Production Validation
+
+- Personally reran the complete automated test suite.
+- Verified 320 passing tests across 21 test files.
+- Application and test TypeScript checks passed.
+- Production build completed successfully without budget warnings.
+- Initial bundle size: 306.57 kB.
+- Estimated initial transfer size: 82.55 kB.
+- Lazy Progress bundle size: 69.21 kB.
+- Estimated Progress transfer size: 15.89 kB.
+- Git diff whitespace checks passed.
+- Final source changes consisted of ten modified tracked files and ten new source or test files.
+- Preserved existing dependencies, datasets, routes, storage keys and backup formats.
+
+### University Course Alignment
+
+- Applied JavaScript functions, conditions, arrays, objects, Sets and array processing.
+- Applied TypeScript interfaces, unions, strict typing and narrowing.
+- Used the taught BigInt facility for exact integer arithmetic.
+- Applied pure functions, deterministic calculations and immutable input handling.
+- Used Angular standalone components, template control flow, signals, computed state, services and dependency injection.
+- Applied meaningful automated tests and incremental verification consistent with the course project requirements.
+- Distinguished course-taught programming concepts from project-specific training recommendation rules.
+
+### Known Limitations
+
+- EMOM and timed AMRAP recommendations remain insufficient-information cases when execution timing cannot be established.
+- Recommendations depend on two comparable completed sessions with valid exercise-specific ratings.
+- Difficulty thresholds and target adjustment steps are application-defined conventions, not scientifically validated training prescriptions.
+- Recommendations are advisory and do not automatically modify workout plans.
+- Unusually wide circuit configurations involve repeated calculations that could be optimized later.
+- Part of the explanation formatter depends on the existing algorithm explanation format and is protected by regression tests.
+- Browser verification was performed using Chrome and synthetic viewports; formal accessibility certification and physical-device testing were not performed.
+
+### AI Assistance
+
+- Used ChatGPT to plan the recommendation logic, review development reports, identify reliability concerns and define manual verification scenarios.
+- Used Codex to implement the algorithm, reactive service, interface and regression tests.
+- Used Codex to conduct bounded stress testing and discover chronology and numerical precision defects.
+- Reviewed the reported defects and explicitly approved targeted corrections.
+- Personally verified the four recommendation outcomes and historical data preservation through the application interface.
+- Used Codex for targeted explanation and colour refinements.
+- Independently reran automated tests, TypeScript checks and the production build.
+- Kept temporary review reports outside tracked project files.
+
+### Next Steps
+
+- Commit and publish the verified recommendation implementation.
+- Verify the production deployment.
+- Review the remaining university project requirements against the completed application.
+- Complete README documentation and AI assistance disclosure.
+- Review remaining recommendation limitations and any necessary improvements.
+- Prepare the final project demonstration, technical explanation and submission materials.
