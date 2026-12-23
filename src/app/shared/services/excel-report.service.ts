@@ -407,8 +407,8 @@ export class ExcelReportService {
       }
 
       if (value === 'Partial') {
-        backgroundColor = '#fef3c7';
-        textColor = '#92400e';
+        backgroundColor = '#fff7ed';
+        textColor = '#c2410c';
       }
 
       if (value === 'Not completed') {

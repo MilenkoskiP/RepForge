@@ -7,7 +7,11 @@ import { isolateStorage, sessionFixture } from './service-test-helpers';
 
 interface ReportSheet {
   readonly sheet: string;
-  readonly data: readonly (readonly { readonly value: string | number }[])[];
+  readonly data: readonly (readonly {
+    readonly value: string | number;
+    readonly textColor?: string;
+    readonly backgroundColor?: string;
+  }[])[];
 }
 
 const excel = vi.hoisted(() => ({
@@ -87,5 +91,28 @@ describe('Training report feedback', () => {
     expect(empty?.[column('Overall difficulty (legacy)')]).toBe('moderate');
     expect(sheets[0].data.find(row => row[0].value === 'Total repetitions')?.[1].value).toBe(28);
     expect(history.every(row => row.length === headers.length)).toBe(true);
+  });
+
+  it('uses orange for Partial spreadsheet statuses while preserving green Completed statuses and report structure', async () => {
+    localStorage.setItem('repforge.sessions.v1', JSON.stringify([
+      sessionFixture({ id: 'completed-colour', status: 'completed' }),
+      sessionFixture({ id: 'partial-colour', status: 'partial' })
+    ]));
+    await TestBed.inject(ExcelReportService).downloadExcel();
+    const sheets = excel.write.mock.calls[0][0];
+    expect(sheets).toHaveLength(4);
+    const cells = sheets[2].data.flat();
+    const completed = cells.filter(cell => cell.value === 'Completed');
+    const partial = cells.filter(cell => cell.value === 'Partial');
+    expect(completed.length).toBeGreaterThan(0);
+    expect(partial.length).toBeGreaterThan(0);
+    for (const cell of completed) {
+      expect(cell.textColor).toBe('#166534');
+      expect(cell.backgroundColor).toBe('#dcfce7');
+    }
+    for (const cell of partial) {
+      expect(cell.textColor).toBe('#c2410c');
+      expect(cell.backgroundColor).toBe('#fff7ed');
+    }
   });
 });
