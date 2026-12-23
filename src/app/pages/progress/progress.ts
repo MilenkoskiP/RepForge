@@ -12,6 +12,8 @@ import { ProgressionService } from '../../shared/services/progression.service';
 import { PerformanceService } from '../../shared/services/performance.service';
 import { PerformanceHistory } from './performance-history';
 import { PerformanceChart } from './performance-chart';
+import { RecommendationService } from '../../shared/services/recommendation.service';
+import { ProgressionRecommendations } from './progression-recommendations';
 
 import type {
   ProgressionTrack,
@@ -22,7 +24,7 @@ type ProgressView = 'performance' | 'skills';
 
 @Component({
   selector: 'app-progress',
-  imports: [PerformanceHistory, PerformanceChart],
+  imports: [PerformanceHistory, PerformanceChart, ProgressionRecommendations],
   templateUrl: './progress.html',
   styleUrl: './progress.css'
 })
@@ -34,6 +36,8 @@ export class Progress {
 
   private readonly performanceService =
     inject(PerformanceService);
+
+  private readonly recommendationService = inject(RecommendationService);
 
   private readonly exerciseSelectionKey =
     'repforge.progress-selection.v1';
@@ -48,8 +52,12 @@ export class Progress {
     this.loadSelectedExercise()
   );
 
-  protected readonly performanceExercises = computed(() => {
-    return this.performanceService.recordedExerciseIds()
+  protected readonly selectableExercises = computed(() => {
+    const ids = [...new Set([
+      ...this.performanceService.recordedExerciseIds(),
+      ...this.recommendationService.recommendations().map(item => item.exercise.exerciseId)
+    ])];
+    return ids
       .map(id => ({
         id,
         name: this.dataService.exercises().find(
@@ -62,18 +70,19 @@ export class Progress {
   });
 
   protected readonly selectedExerciseId = computed(() => {
-    const exercises = this.performanceExercises();
+    const exercises = this.selectableExercises();
     const requested = this.requestedExerciseId();
 
     if (exercises.some(exercise => exercise.id === requested)) {
       return requested;
     }
 
-    return exercises[0]?.id ?? '';
+    const recordedIds = this.performanceService.recordedExerciseIds();
+    return exercises.find(exercise => recordedIds.includes(exercise.id))?.id ?? exercises[0]?.id ?? '';
   });
 
   protected readonly selectedExerciseName = computed(() => {
-    return this.performanceExercises().find(
+    return this.selectableExercises().find(
       exercise => exercise.id === this.selectedExerciseId()
     )?.name ?? '';
   });
@@ -91,7 +100,7 @@ export class Progress {
   });
 
   protected readonly recordedExerciseCount = computed(
-    () => this.performanceExercises().length
+    () => this.performanceService.recordedExerciseIds().length
   );
 
   protected readonly selectedExerciseSessionCount = computed(

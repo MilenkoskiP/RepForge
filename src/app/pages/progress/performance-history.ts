@@ -226,7 +226,7 @@ interface PerformanceSessionGroup {
     }
 
     .entry-value {
-      color: var(--primary);
+      color: var(--text);
       font-size: 0.9rem;
     }
 

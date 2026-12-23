@@ -100,6 +100,11 @@
   border-color: var(--primary);
 }
 
+.exercise-selector select:focus-visible {
+  outline: 3px solid var(--primary);
+  outline-offset: 3px;
+}
+
 .performance-stats {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -124,7 +129,7 @@
 }
 
 .performance-stat strong {
-  color: var(--primary);
+  color: var(--text);
   font-size: 2rem;
   line-height: 1.2;
 }

@@ -326,7 +326,7 @@ interface SessionPoint {
     }
 
     .chart-stat strong {
-      color: var(--primary);
+      color: var(--text);
       font-size: 1.7rem;
       overflow-wrap: anywhere;
     }
@@ -400,7 +400,7 @@ interface SessionPoint {
     }
 
     .point-label {
-      fill: var(--primary);
+      fill: var(--text);
       font-size: 12px;
       font-weight: 600;
     }
@@ -462,7 +462,7 @@ interface SessionPoint {
     }
 
     td:last-child {
-      color: var(--primary);
+      color: var(--text);
       font-weight: 600;
       white-space: nowrap;
     }

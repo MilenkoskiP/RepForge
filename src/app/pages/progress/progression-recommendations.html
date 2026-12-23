@@ -1,0 +1,96 @@
+<section class="recommendations-section" aria-labelledby="recommendations-title"
+         [attr.aria-busy]="recommendationService.loading()">
+  <h3 id="recommendations-title">Progression Recommendations</h3>
+  <p>
+    Advisory suggestions based on comparable sessions and exercise difficulty.
+    Review each suggestion before editing a workout. These application-defined rules
+    do not change your workout plans or manually completed skill levels.
+  </p>
+
+  @if (recommendationService.sourceError(); as error) {
+    <p class="recommendation-error" role="alert">Recommendations unavailable: {{ error }}</p>
+  } @else if (recommendationService.loading()) {
+    <p role="status">Loading progression recommendations...</p>
+  } @else if (!exerciseId()) {
+    <p class="recommendation-empty">No exercises available. Create a workout or record a session to review recommendations.</p>
+  } @else if (cards().length === 0) {
+    <p class="recommendation-empty">No current workout includes this exercise. Its recorded performance remains available above.</p>
+  } @else {
+    <div class="recommendation-list">
+      @for (card of cards(); track card.key) {
+        <article class="recommendation-card" [attr.data-outcome]="card.outcome">
+          <header>
+            <div>
+              <h4>{{ card.workoutName }}</h4>
+              <p class="recommendation-context">{{ card.exerciseName }} · {{ methodLabel(card) }}</p>
+              <p class="recommendation-group">
+                @if (card.blockNumber !== undefined) { Block {{ card.blockNumber }} · }
+                {{ card.role === 'recovery' ? 'Active recovery' : 'Work' }}
+              </p>
+            </div>
+            <span class="recommendation-outcome" [class.increase]="card.outcome === 'increase'"
+                  [class.reduce]="card.outcome === 'reduce'">{{ outcomeLabel(card) }}</span>
+          </header>
+
+          <dl class="recommendation-targets">
+            <div><dt>Current planned target</dt><dd>{{ card.currentTarget.description }}</dd></div>
+            @if (card.suggestedTarget) {
+              <div><dt>Suggested target</dt><dd class="suggested-target">{{ suggestedTarget(card) }}</dd></div>
+            }
+          </dl>
+
+          <div class="recommendation-sessions">
+            @for (session of card.sessions; track session.label) {
+              <div class="recommendation-session">
+                <h5>{{ session.label }} session</h5>
+                @if (session.evidence; as evidence) {
+                  @if (session.date) {
+                    <time [attr.datetime]="session.date">{{ session.date | date:'d MMM yyyy, HH:mm:ss' }}</time>
+                  } @else {
+                    <p>Session date unavailable</p>
+                  }
+                  <p class="recommendation-session-status" [class.completed]="evidence.status === 'completed'"
+                     [class.partial]="evidence.status === 'partial'">{{ evidence.status === 'completed' ? 'Completed' : 'Partial' }}</p>
+                  @if (session.incompatible) {
+                    <p class="session-comparison-note">Not comparable with the current workout.</p>
+                    <p>These historical records remain available in History. Performance and difficulty are not compared here.</p>
+                  } @else if (session.ambiguous) {
+                    <p class="session-comparison-note">These results cannot be matched reliably to this exercise group.</p>
+                    <p>The original records remain available in History.</p>
+                  } @else {
+                  <dl><dt>Exercise difficulty</dt><dd class="exercise-difficulty"
+                    [class.unreliable-data]="evidence.recordedRatings.length > 0 && evidence.difficultyRating === undefined">{{ difficultyText(evidence) }}</dd></dl>
+                  @if (evidence.results.length > 0) {
+                    <ul class="recorded-attempts">
+                      @for (result of evidence.results; track $index) {
+                        <li>Attempt {{ result.attempt }}: {{ performanceText(result) }}</li>
+                      }
+                    </ul>
+                  } @else {
+                    <p>No recorded performance for this exercise group.</p>
+                  }
+                  @if (evidence.completedRounds !== undefined) {
+                    <p>Recorded completed rounds: {{ evidence.completedRounds }}</p>
+                  }
+                  }
+                } @else {
+                  <p>No session available.</p>
+                }
+              </div>
+            }
+          </div>
+          <div class="recommendation-explanation">
+            <h5>Why this recommendation?</h5>
+            @if (card.explanationLines.length === 1) {
+              <p>{{ card.explanationLines[0] }}</p>
+            } @else {
+              <ul>
+                @for (line of card.explanationLines; track line) { <li>{{ line }}</li> }
+              </ul>
+            }
+          </div>
+        </article>
+      }
+    </div>
+  }
+</section>

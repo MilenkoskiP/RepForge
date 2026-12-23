@@ -43,20 +43,7 @@
       </p>
     }
 
-    @if (recordedExerciseCount() === 0) {
-      <div class="performance-empty">
-        @if (storageError()) {
-          <h3>No accessible exercise results.</h3>
-        } @else {
-          <h3>No exercise performance recorded yet.</h3>
-
-          <p>
-            Record and save a workout to start tracking
-            your exercise performance.
-          </p>
-        }
-      </div>
-    } @else {
+    @if (selectableExercises().length > 0) {
       <div class="exercise-selector">
         <label for="performance-exercise">
           Select Exercise
@@ -68,7 +55,7 @@
           (change)="requestedExerciseId.set(exerciseSelect.value)"
         >
           @for (
-            exercise of performanceExercises();
+            exercise of selectableExercises();
             track exercise.id
           ) {
             <option
@@ -82,7 +69,18 @@
       </div>
 
       <h3>{{ selectedExerciseName() }}</h3>
+    }
 
+    @if (selectedExerciseSessionCount() === 0) {
+      <div class="performance-empty">
+        @if (storageError()) {
+          <h3>No accessible exercise results.</h3>
+        } @else {
+          <h3>No exercise performance recorded yet.</h3>
+          <p>Record and save a workout to start tracking this exercise's performance.</p>
+        }
+      </div>
+    } @else {
       <div class="performance-stats">
         <article class="performance-stat">
           <span>Recorded Exercises</span>
@@ -212,6 +210,7 @@
       ></app-performance-history>
     }
   </section>
+  <app-progression-recommendations [exerciseId]="selectedExerciseId()"></app-progression-recommendations>
 } @else {
   <section class="skills-section">
     <h3>Calisthenics Progression</h3>
