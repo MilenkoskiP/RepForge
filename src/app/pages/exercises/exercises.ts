@@ -10,10 +10,11 @@ import { filter, map } from 'rxjs';
 
 import { DataService } from '../../shared/services/data.service';
 import type { Exercise } from '../../shared/models/exercise';
+import { PerformanceHistory } from '../progress/performance-history';
 
 @Component({
   selector: 'app-exercises',
-  imports: [],
+  imports: [PerformanceHistory],
   templateUrl: './exercises.html',
   styleUrl: './exercises.css'
 })

@@ -24,14 +24,20 @@ interface PerformanceSessionGroup {
   imports: [DatePipe],
   template: `
     <div class="exercise-history">
-      <h3>Performance History</h3>
+      @if (headingLevel() === 4) {
+        <h4>Performance History</h4>
+      } @else {
+        <h3>Performance History</h3>
+      }
 
       <p>
         Review recorded exercise performances
         from previous workout sessions.
       </p>
 
-      @if (sessionGroups().length === 0) {
+      @if (storageError(); as error) {
+        <p class="history-error" role="alert">Exercise history is unavailable: {{ error }}</p>
+      } @else if (sessionGroups().length === 0) {
         <div class="history-empty">
           <p>No recorded performances available.</p>
         </div>
@@ -102,7 +108,7 @@ interface PerformanceSessionGroup {
       gap: 14px;
     }
 
-    .exercise-history > h3 {
+    .exercise-history > :is(h3, h4) {
       margin: 0;
       color: var(--text);
       font-size: 1.3rem;
@@ -243,6 +249,10 @@ interface PerformanceSessionGroup {
       color: var(--muted);
     }
 
+    .history-error {
+      color: var(--danger);
+    }
+
     @media (max-width: 600px) {
       .history-summary {
         display: grid;
@@ -274,6 +284,9 @@ export class PerformanceHistory {
     inject(PerformanceService);
 
   readonly exerciseId = input.required<string>();
+  readonly headingLevel = input<3 | 4>(3);
+
+  protected readonly storageError = this.performanceService.storageError;
 
   protected readonly sessionGroups = computed(() => {
     const groups = new Map<string, PerformanceSessionGroup>();

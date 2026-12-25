@@ -1,15 +1,21 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { provideRouter, Router } from '@angular/router';
+import { NavigationEnd, provideRouter, Router } from '@angular/router';
+import { filter, firstValueFrom } from 'rxjs';
 import { RouterTestingHarness } from '@angular/router/testing';
+import { Location } from '@angular/common';
+import { provideLocationMocks } from '@angular/common/testing';
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { routes } from '../../app.routes';
 import { DataService } from '../../shared/services/data.service';
 import type { Exercise } from '../../shared/models/exercise';
-import { isolateStorage } from '../../shared/services/service-test-helpers';
+import type { WorkoutSession } from '../../shared/models/session';
+import { SessionService } from '../../shared/services/session.service';
+import { isolateStorage, repsBlock, sessionFixture, workoutFixture } from '../../shared/services/service-test-helpers';
 import { Exercises } from './exercises';
 
 describe('Exercises', () => {
+  isolateStorage();
   let component: Exercises;
   let fixture: ComponentFixture<Exercises>;
 
@@ -26,6 +32,147 @@ describe('Exercises', () => {
 
   it('should create', () => {
     expect(component).toBeTruthy();
+  });
+});
+
+describe('Exercise detail performance history', () => {
+  isolateStorage();
+  let http: HttpTestingController;
+  let harness: RouterTestingHarness;
+
+  const exercises: Exercise[] = ['push-up', 'squat'].map(id => ({
+    id, name: id === 'push-up' ? 'Push-up' : 'Squat', description: `Synthetic ${id} instructions.`,
+    muscleGroups: [id === 'push-up' ? 'Chest' : 'Legs'], equipment: [],
+    trainingTypes: ['strength'], supportedTargets: ['reps']
+  }));
+
+  function recordedSession(exerciseId: string, reps: number): WorkoutSession {
+    const block = { ...repsBlock, sets: 1, exercise: { ...repsBlock.exercise, exerciseId } };
+    return sessionFixture({
+      id: `${exerciseId}-session`,
+      plannedWorkout: { ...workoutFixture([block]), name: `${exerciseId} practice` },
+      status: exerciseId === 'squat' ? 'partial' : 'completed',
+      results: [{ blockId: block.id, exercises: [{ plannedExerciseId: block.exercise.id, attempt: 1, reps }] }]
+    });
+  }
+
+  beforeEach(() => {
+    TestBed.configureTestingModule({
+      providers: [provideRouter(routes), provideLocationMocks(), provideHttpClient(), provideHttpClientTesting()]
+    });
+    http = TestBed.inject(HttpTestingController);
+    TestBed.inject(DataService).loadData();
+  });
+
+  afterEach(() => http.verify());
+
+  async function render(url = '/exercises/push-up', stored = JSON.stringify([
+    recordedSession('push-up', 12), recordedSession('squat', 34)
+  ])): Promise<void> {
+    // Seed synthetic storage before any page can construct SessionService.
+    localStorage.setItem('repforge.sessions.v1', stored);
+    harness = await RouterTestingHarness.create(url);
+    http.expectOne('data/exercises.json').flush(exercises);
+    http.expectOne('data/workouts.json').flush([]);
+    http.expectOne('data/routines.json').flush([]);
+    http.expectOne('data/progressions.json').flush([]);
+    await update();
+  }
+
+  async function update(): Promise<void> {
+    await harness.fixture.whenStable();
+    harness.detectChanges();
+  }
+
+  function page(): HTMLElement { return harness.routeNativeElement!; }
+  function history(): HTMLElement { return page().querySelector('app-performance-history')!; }
+
+  it('reuses history for only the directly selected exercise and leaves stored results unchanged', async () => {
+    await render();
+    const stored = localStorage.getItem('repforge.sessions.v1');
+    expect(page().querySelectorAll('app-performance-history')).toHaveLength(1);
+    expect(history().querySelector('h4')?.textContent).toBe('Performance History');
+    expect(history().textContent).toContain('push-up practice');
+    expect(history().querySelector('.entry-value')?.textContent).toContain('12 reps');
+    expect(history().textContent).not.toContain('squat practice');
+    expect(history().textContent).not.toContain('34 reps');
+    expect(history().querySelector('.history-status.completed')).not.toBeNull();
+
+    await harness.navigateByUrl('/exercises/squat', Exercises);
+    expect(page().querySelectorAll('app-performance-history')).toHaveLength(1);
+    expect(history().textContent).toContain('squat practice');
+    expect(history().textContent).not.toContain('push-up practice');
+    expect(history().querySelector('.entry-value')?.textContent).toContain('34 reps');
+    expect(history().querySelector('.history-status.partial')).not.toBeNull();
+    expect(localStorage.getItem('repforge.sessions.v1')).toBe(stored);
+  });
+
+  it('preserves search and routed details through Back and Forward navigation', async () => {
+    await render('/exercises');
+    const search = page().querySelector<HTMLInputElement>('#exercise-search')!;
+    search.value = 'push';
+    search.dispatchEvent(new Event('input'));
+    harness.detectChanges();
+    page().querySelector<HTMLButtonElement>('.details-button')!.click();
+    await update();
+    expect(history().textContent).toContain('12 reps');
+
+    const location = TestBed.inject(Location);
+    const router = TestBed.inject(Router);
+    // The harness navigates directly; initialize the browser-history listener too.
+    router.initialNavigation();
+    const backNavigation = firstValueFrom(router.events.pipe(filter(event => event instanceof NavigationEnd)));
+    location.back();
+    await backNavigation;
+    await update();
+    expect(router.url).toBe('/exercises');
+    expect(page().querySelector('app-performance-history')).toBeNull();
+    expect(search.value).toBe('push');
+    expect(page().querySelectorAll('.exercise-card')).toHaveLength(1);
+
+    const forwardNavigation = firstValueFrom(router.events.pipe(filter(event => event instanceof NavigationEnd)));
+    location.forward();
+    await forwardNavigation;
+    await update();
+    expect(router.url).toBe('/exercises/push-up');
+    expect(history().textContent).toContain('12 reps');
+    expect(search.value).toBe('push');
+  });
+
+  it('shows an empty state for an exercise without saved results', async () => {
+    await render('/exercises/push-up', JSON.stringify([recordedSession('squat', 34)]));
+    expect(history().textContent).toContain('No recorded performances available');
+    expect(history().querySelectorAll('.history-card')).toHaveLength(0);
+    expect(history().textContent).not.toContain('34 reps');
+  });
+
+  it('reports unreadable session data without presenting it as empty history', async () => {
+    await render('/exercises/push-up', '{');
+    expect(page().querySelector('.exercise-details')?.textContent).toContain('Synthetic push-up instructions');
+    expect(history().querySelector('[role="alert"]')?.textContent).toContain('Saved workout sessions could not be loaded');
+    expect(history().textContent).not.toContain('No recorded performances available');
+    expect(localStorage.getItem('repforge.sessions.v1')).toBe('{');
+  });
+
+  it('updates the selected history after saving and deleting through SessionService', async () => {
+    await render('/exercises/push-up', '[]');
+    const sessions = TestBed.inject(SessionService);
+    const example = recordedSession('push-up', 12);
+    expect(sessions.startSession(example.plannedWorkout)).toBe(true);
+    expect(sessions.recordBlockResult(example.results[0], true)).toBe(true);
+    const saved = sessions.finishSession();
+    expect(saved).not.toBeNull();
+    await update();
+    expect(history().textContent).toContain('12 reps');
+    expect(sessions.deleteSession(saved!.id)).toBe(true);
+    await update();
+    expect(history().textContent).toContain('No recorded performances available');
+  });
+
+  it('does not render another exercise\'s history for an invalid route ID', async () => {
+    await render('/exercises/unavailable');
+    expect(page().textContent).toContain('Exercise not found');
+    expect(page().querySelector('app-performance-history')).toBeNull();
   });
 });
 
