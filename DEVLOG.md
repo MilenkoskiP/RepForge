@@ -1386,3 +1386,149 @@ Both defects were reproduced through regression tests and corrected using target
 - Complete README documentation and AI assistance disclosure.
 - Review remaining recommendation limitations and any necessary improvements.
 - Prepare the final project demonstration, technical explanation and submission materials.
+
+## December 24, 2026 — Requirements Audit, Dashboard Completion and Exercise History
+
+### Development Objective
+
+- Reviewed the completed application against the university project requirements and both available RepForge proposal documents.
+- Completed the approved Dashboard and individual exercise history requirements using existing services and components.
+- Preserved the existing recommendation algorithm, workout recording, personal records, dependencies, storage keys and backup formats.
+- Prepared a separate implementation plan for the professor's latest feedback without starting those changes.
+
+### Requirements and Functionality Audit
+
+- Reviewed AGENTS.md, README.md, DEVLOG.md and the ignored December 23 session review.
+- Compared the original course guidelines, available lecture notes and both proposal documents with source code, tests and deployment configuration.
+- Reviewed Dashboard, Exercises, Workouts, Planner, History, Progress and Settings, including accessibility, responsive layouts, themes, routing, state management, validation and import/export.
+- Created a requirements compliance matrix with source-code evidence and classifications for implemented, partial, missing, not applicable and unverifiable requirements.
+- Found no meaningful difference between the two proposal documents.
+- Recorded unavailable original approval and checkpoint documents as unable to verify; distinguished student-reported feedback from independently available course documents.
+- Confirmed that planned durations and whole-session timestamps cannot establish actual EMOM minute adherence or timed AMRAP execution.
+- Separated necessary requirements, proposal commitments, reproduced defects and optional improvements, with a small proposed development sequence before December 27.
+- Kept the audit and subsequent implementation details in the same ignored December 24 review report.
+
+### Dashboard Improvements
+
+- Preserved the existing exercise, workout and routine catalogue statistics.
+- Added Today's Workout using the browser's local weekday and the same saved-routine/default-routine selection as Planner.
+- Reused RoutineService, DataService and CustomWorkoutService to display every workout assigned to that day in its existing order.
+- Distinguished explicit rest days from missing routines, missing day entries and unavailable workout references.
+- Added loading and source-error states without presenting failed data loads as rest days or empty history.
+- Added navigation to the existing Planner and Workouts interfaces.
+- Added Recent Training Activity using saved sessions from SessionService.
+- Displayed the three most recently finished sessions, newest first, with workout name, local finish date/time and Completed or Partial status.
+- Reused green Completed and orange Partial colours with visible text labels in both themes.
+- Added an honest empty state and a link to Workout History.
+- Derived the new information with computed signals rather than introducing additional stored Dashboard state.
+
+### Exercise-Specific Performance History
+
+- Added previous exercise results to the existing individual exercise detail interface.
+- Reused PerformanceHistory and its existing PerformanceService calculations instead of creating another tracking system.
+- Passed only the selected exercise's ID to the shared history component.
+- Preserved direct exercise URLs, search and combined filters, Back/Forward navigation and invalid-exercise handling.
+- Preserved individual recorded attempts, including valid zero measurements, and the existing empty-history message.
+- Added explicit handling for unreadable performance history instead of showing a false empty state.
+- Added a typed heading-level input so embedded history uses an appropriate heading while the existing Progress heading remains unchanged.
+- Preserved responsive layouts, keyboard interaction, semantic HTML and light/dark theme variables.
+
+### Personal Manual Verification
+
+- Personally verified the Dashboard catalogue statistics and correct rest day detection.
+- Verified Planner integration and display of scheduled workouts on the Dashboard.
+- Verified recent training activity and the green Completed and orange Partial status colours.
+- Opened push-up details and verified exercise-specific history and individual recorded attempts.
+- Opened pull-up details and verified the empty-history state when no results were available.
+
+### Automated Testing and Browser Verification
+
+- Preserved all 320 previous tests and added 29 meaningful cases, reaching 349 passing tests across 21 test files.
+- Covered local weekdays, saved/default routines, multiple assignments, rest and missing-data states, source errors, recent-session ordering, navigation and stored-data preservation.
+- Covered exercise-specific results, empty/error states, real session save/delete updates, invalid IDs and Back/Forward navigation with preserved search.
+- Codex performed isolated production-build Chrome verification with synthetic data and a temporary browser profile, without opening personal training records.
+- The final successful browser run passed 71 assertions covering desktop/mobile widths, both themes, status colours, keyboard interaction, route navigation and loading/error recovery.
+- Checked that ordinary viewing and navigation preserved seeded training data; no uncaught browser exceptions were reported in the successful run.
+- Removed temporary browser profiles and verification artifacts after inspection.
+
+### Independent Production Validation
+
+- Personally reran the complete automated test suite: 349/349 tests passed across 21/21 test files.
+- Both application and test TypeScript checks passed.
+- Production build passed.
+- Git whitespace check passed.
+- These independently executed results confirmed the completed implementation; they are separate from Codex's earlier verification.
+
+### Difficulties and Corrections
+
+- The first focused Dashboard test command failed before test execution because the sandbox restricted directory access needed by Angular's bundler. The same command passed with normal directory access.
+- The new Back/Forward regression test initially failed because its router harness had not initialized the browser-history listener. Initializing navigation in the test and waiting for NavigationEnd corrected the harness without changing production routing.
+- Early browser verification attempts required corrections to the temporary script: expand collapsed history before checking visible results, send complete native Enter events and use a real catalogue exercise ID.
+- Recorded those unsuccessful attempts and corrections honestly; only the final complete browser run was counted as successful verification.
+- Kept application changes limited to the approved Dashboard and exercise-history scope rather than expanding into unrelated audit findings.
+
+### University Course Alignment
+
+- Applied taught JavaScript conditions, functions, arrays, objects, filtering and sorting with copied data.
+- Used strict TypeScript interfaces, unions and typed component inputs.
+- Used standalone Angular components, inject(), signals, computed values, template control flow, services and Angular Router.
+- Reused existing component and service responsibilities instead of adding duplicate calculations or persistent state.
+- Followed the available course examples for loading/error/empty states, accessible interfaces and component composition.
+- Distinguished available Lecture01–Lecture10 material from unavailable later lecture notes; did not invent requirements or claim unavailable material had been reviewed.
+
+### Professor Feedback and Planned Progression Improvements
+
+The latest written feedback, supplied by me in the development conversation, was:
+
+> "The progression suggestions are in, tested, and explain their reasons clearly. EMOM and most AMRAP workouts never get a suggestion yet. The workout builder is still very large, so split it."
+
+- Reprioritized the remaining development around timed-method recommendations first and workout builder refactoring second.
+- Prepared a concrete plan with proposed file changes, decision rules, compatibility constraints, acceptance criteria and tests in the existing ignored report.
+- Proposed optional, explicitly user-reported block timing evidence for newly recorded sessions: EMOM schedule adherence and timed AMRAP elapsed seconds with output-completeness confirmation.
+- Kept planned durations, existing manually entered results and session timestamps distinct from app-measured execution timing. No workout timer or measured-timing system has been implemented.
+- Proposed requiring two comparable completed sessions with valid exercise ratings and adequate timing evidence; historical records without that evidence would remain insufficient-information cases without backfilling.
+- Proposed reusing fixed-target decisions for eligible EMOM groups while retaining minute-pattern bounds and the 60-second limit for known timed work.
+- Proposed comparing timed AMRAP rounds through ordered full-round, completed-task and final partial-task progress, without adding unlike measurement units or inventing missing results.
+- Proposed small per-task target adjustments for rounds AMRAP and a separate plus/minus-five-second time-limit suggestion for maximum-output AMRAP.
+- Kept these deterministic rules explicitly proposed rather than implemented or scientifically validated; the existing untimed maximum-repetitions-per-set rule would remain unchanged.
+- Planned meaningful evidence, validation, recording, import/export, recommendation and regression tests before accepting either timed-method extension.
+
+### Planned Workout Builder Refactoring
+
+- Planned to retain WorkoutBuilder as the parent responsible for metadata, editing identity, block order, draft state and persistence through CustomWorkoutService.
+- Proposed focused standalone children for exercise selection, shared task controls, simple blocks, EMOM, AMRAP, intervals, circuits and block previews.
+- Planned typed readonly input() values and output() events, parent-owned draft signals, computed derived values and small pure shared helpers.
+- Planned to preserve unfinished drafts when switching method editors and retain existing validation, editing, save/cancel behavior and recovery after failed saves.
+- Planned incremental extraction with meaningful regression tests covering all existing methods, workout creation/editing and recording compatibility.
+- Did not begin the refactor, add a replacement state system, migrate forms or introduce dependencies.
+
+### Completed Local Commits
+
+- `36ef8e6` — Complete dashboard with daily workouts and recent training activity.
+- `4e1b7fa` — Display exercise-specific performance history in exercise details.
+- Both commits are present in local history. No deployment or remote publication of these commits is claimed by this entry.
+
+### Known Limitations
+
+- EMOM and both timed AMRAP modes still lack the new timing evidence and recommendation rules; the planned changes require approval before implementation.
+- The workout builder remains large until the proposed component extraction is approved and completed.
+- The Dashboard reads the local date when opened; a continuously open page does not automatically advance across midnight.
+- Other proposal-scope, submission-documentation and reliability findings remain recorded in the audit; completing these two features does not imply the entire backlog is resolved.
+- Codex browser verification covered Chrome with synthetic viewports, not physical devices, other browser engines or a screen reader.
+
+### AI Assistance
+
+- Used Codex to conduct the requirements audit, compare available course/proposal material and record evidence and unavailable documents.
+- Reviewed and approved the audit before authorizing the limited Dashboard and exercise-history implementation.
+- Used Codex to implement those changes, add regression tests and perform isolated browser verification.
+- Personally checked the completed features and independently executed the full tests, both TypeScript checks, production build and Git whitespace check.
+- Used Codex to analyze the latest professor feedback and prepare the two remaining implementation plans without starting them.
+- Used Codex to finalize this development entry and append my personal verification results to the existing ignored report.
+
+### Next Steps
+
+- Review and approve the proposed timing-evidence model and deterministic EMOM/AMRAP rules before changing recommendation code.
+- Implement and verify timed-method support first, then extract the workout builder incrementally while preserving its behavior.
+- Run focused tests during implementation and complete regression, TypeScript, production-build and isolated browser checks at each priority's acceptance gate.
+- Resolve remaining submission documentation and agreed scope items before the December 27 deadline.
+- Prepare the final demonstration and explain the recorded evidence, recommendation limits and component responsibilities.
