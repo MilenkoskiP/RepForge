@@ -29,3 +29,73 @@
     <p>Weekly training routines</p>
   </article>
 </div>
+
+<div class="training-grid">
+  <section class="training-section" aria-labelledby="today-workout-title"
+           [attr.aria-busy]="dataService.loading()">
+    <div class="section-heading">
+      <h3 id="today-workout-title">Today's Workout</h3>
+      <a routerLink="/planner">Weekly Planner</a>
+    </div>
+
+    <p><time [attr.datetime]="today | date:'yyyy-MM-dd'">{{ today | date:'EEEE, d MMMM yyyy' }}</time></p>
+
+    @if (dataService.loading()) {
+      <p role="status">Loading today's workouts...</p>
+    } @else if (routineError(); as error) {
+      <p class="source-error" role="alert">Today's workouts are unavailable: {{ error }}</p>
+    } @else if (!routine()) {
+      <p>No weekly routine is available. Use the Planner to create your schedule.</p>
+    } @else if (!todayPlan()) {
+      <p>No schedule is available for today. Review your weekly routine in the Planner.</p>
+    } @else if (todayWorkouts().length === 0) {
+      <p>Rest day. No workouts are scheduled for today.</p>
+    } @else {
+      <ul class="training-list scheduled-workouts">
+        @for (assignment of todayWorkouts(); track assignment.id) {
+          <li>
+            @if (assignment.workout; as workout) {
+              <h4>{{ workout.name }}</h4>
+              @if (workout.description) {
+                <p>{{ workout.description }}</p>
+              }
+            } @else {
+              <h4 class="unavailable-workout">Workout unavailable</h4>
+              <p>A scheduled workout is no longer available. Review this assignment in the Planner.</p>
+            }
+          </li>
+        }
+      </ul>
+    }
+
+    <a routerLink="/workouts">Browse Workouts</a>
+  </section>
+
+  <section class="training-section" aria-labelledby="recent-activity-title">
+    <div class="section-heading">
+      <h3 id="recent-activity-title">Recent Training Activity</h3>
+      <a routerLink="/history">Workout History</a>
+    </div>
+
+    @if (sessionService.storageError(); as error) {
+      <p class="source-error" role="alert">Recent activity is unavailable: {{ error }}</p>
+    } @else {
+      <ul class="training-list recent-sessions">
+        @for (session of recentSessions(); track session.id) {
+          <li>
+            <div class="session-information">
+              <strong>{{ session.plannedWorkout.name }}</strong>
+              <time [attr.datetime]="session.finishedAt">{{ session.finishedAt | date:'d MMM yyyy, HH:mm' }}</time>
+            </div>
+            <span class="session-status" [class.completed]="session.status === 'completed'"
+                  [class.partial]="session.status === 'partial'">
+              {{ session.status === 'completed' ? 'Completed' : 'Partial' }}
+            </span>
+          </li>
+        } @empty {
+          <li class="empty-activity">No workout sessions recorded yet. Saved workouts will appear here.</li>
+        }
+      </ul>
+    }
+  </section>
+</div>
