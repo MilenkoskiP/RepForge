@@ -1,4 +1,5 @@
 import { Injectable, inject } from '@angular/core';
+import { recordedRoundProgressText, timingEvidenceText } from './timed-workout-evidence';
 
 import { DataService } from './data.service';
 import { PerformanceService } from './performance.service';
@@ -187,11 +188,27 @@ export class ExcelReportService {
           entry.block.id,
           result.difficultyRating ?? null,
           session.difficultyRating ?? null,
-          session.difficulty ?? null
+          session.difficulty ?? null,
+          firstBlockEntry && blockResult?.timing ? timingEvidenceText(blockResult.timing) : null,
+          firstBlockEntry && blockResult ? recordedRoundProgressText(entry.block, blockResult) ?? null : null
         ]);
       }
 
-      if (sessionEntries.length === 0) {
+      // Preserve reports for an honestly empty rounds block without inventing an attempt.
+      for (const blockResult of session.results.filter(result => result.timing && !seenBlocks.has(result.blockId))) {
+        const block = session.plannedWorkout.blocks.find(item => item.id === blockResult.blockId);
+        if (!block || !blockResult.timing) { continue; }
+        historyRows.push([
+          new Date(session.finishedAt), session.plannedWorkout.name, this.capitalize(session.status),
+          'No recorded exercise attempts', this.getTrainingMethod(block), null, null, null, null,
+          blockResult.completedRounds ?? null, blockResult.durationSeconds ?? null, null, null, null,
+          blockResult.notes ?? null, session.notes ?? null, session.id, null, block.id, null,
+          session.difficultyRating ?? null, session.difficulty ?? null,
+          timingEvidenceText(blockResult.timing), recordedRoundProgressText(block, blockResult) ?? null
+        ]);
+      }
+
+      if (sessionEntries.length === 0 && !session.results.some(result => result.timing)) {
         historyRows.push([
           new Date(session.finishedAt),
           session.plannedWorkout.name,
@@ -214,7 +231,9 @@ export class ExcelReportService {
           null,
           null,
           session.difficultyRating ?? null,
-          session.difficulty ?? null
+          session.difficulty ?? null,
+          null,
+          null
         ]);
       }
     }
@@ -291,7 +310,9 @@ export class ExcelReportService {
           'Block ID',
           'Exercise difficulty (1-10; repeated group rating)',
           'Overall workout difficulty (1-10)',
-          'Overall difficulty (legacy)'
+          'Overall difficulty (legacy)',
+          'User-reported timing (not app-measured)',
+          'Recorded ordered round progress'
         ],
         historyRows
       ),

@@ -2,6 +2,7 @@ import { Component, computed, inject, signal } from '@angular/core';
 import { DatePipe } from '@angular/common';
 import { DataService } from '../../shared/services/data.service';
 import { SessionService } from '../../shared/services/session.service';
+import { recordedRoundProgressText, timingEvidenceText } from '../../shared/services/timed-workout-evidence';
 import type {
   WorkoutSession,
   ExerciseResult,
@@ -21,6 +22,8 @@ type HistoryFilter = 'all' | 'completed' | 'partial';
   templateUrl: './history.html',
 })
 export class History {
+  protected readonly timingEvidenceText = timingEvidenceText;
+  protected readonly recordedRoundProgressText = recordedRoundProgressText;
   private readonly sessionService = inject(SessionService);
   private readonly dataService = inject(DataService);
 

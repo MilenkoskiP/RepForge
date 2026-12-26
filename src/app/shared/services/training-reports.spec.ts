@@ -3,7 +3,8 @@ import { signal } from '@angular/core';
 import { DataService } from './data.service';
 import { TrainingReportService } from './training-report.service';
 import { ExcelReportService } from './excel-report.service';
-import { isolateStorage, sessionFixture } from './service-test-helpers';
+import { isolateStorage, sessionFixture, workoutFixture } from './service-test-helpers';
+import type { WorkoutBlock } from '../models/workout';
 
 interface ReportSheet {
   readonly sheet: string;
@@ -114,5 +115,57 @@ describe('Training report feedback', () => {
       expect(cell.textColor).toBe('#c2410c');
       expect(cell.backgroundColor).toBe('#fff7ed');
     }
+  });
+
+  function seedTimedReports(): void {
+    const block: WorkoutBlock = { id: 'rounds', kind: 'amrap', mode: 'rounds', seconds: 60, tasks: [
+      { exercise: { id: 'p', exerciseId: 'test-push' }, amount: { kind: 'reps', reps: 5 } }
+    ] };
+    localStorage.setItem('repforge.sessions.v1', JSON.stringify([
+      sessionFixture({ id: 'timed-partial-task', plannedWorkout: workoutFixture([block]), results: [{ blockId: block.id, completedRounds: 0,
+        timing: { kind: 'amrap', source: 'user-reported', elapsedSeconds: 50, outputComplete: false },
+        exercises: [{ plannedExerciseId: 'p', attempt: 1, reps: 3 }]
+      }] }),
+      sessionFixture({ id: 'timed-no-attempts', plannedWorkout: workoutFixture([block]), results: [{ blockId: block.id, completedRounds: 0,
+        timing: { kind: 'amrap', source: 'user-reported', elapsedSeconds: 60, outputComplete: true }, exercises: []
+      }] }), sessionFixture({ id: 'legacy' })
+    ]));
+  }
+
+  it('exports explicit reported timing and accurate final partial progress to TXT', async () => {
+    seedTimedReports();
+    let reportBlob: Blob | undefined;
+    vi.stubGlobal('URL', { createObjectURL: (blob: Blob) => { reportBlob = blob; return 'blob:test'; }, revokeObjectURL: vi.fn() });
+    vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {});
+    TestBed.inject(TrainingReportService).downloadTextReport();
+    if (!reportBlob) { throw new Error('No TXT file produced'); }
+    const blob = reportBlob;
+    const text = await new Promise<string>((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => resolve(String(reader.result)); reader.onerror = () => reject(reader.error); reader.readAsText(blob);
+    });
+    expect(text).toContain('User-reported timing: 50 seconds; all output before the cutoff recorded — No');
+    expect(text).toContain('Full rounds: 0; completed tasks in next round: 0; partial final task 1: 3 reps');
+    expect(text).toContain('User-reported timing: 60 seconds');
+    expect(text.match(/User-reported timing:/g)).toHaveLength(2);
+  });
+
+  it('keeps reported timing in XLSX including empty block output and leaves legacy columns blank', async () => {
+    seedTimedReports();
+    await TestBed.inject(ExcelReportService).downloadExcel();
+    const rows = excel.write.mock.calls[0][0][2].data.map(row => row.map(cell => cell.value));
+    const headers = rows[0];
+    const column = (name: string): number => headers.indexOf(name);
+    const timingColumn = column('User-reported timing (not app-measured)');
+    const progressColumn = column('Recorded ordered round progress');
+    const partial = rows.find(row => row[column('Session ID')] === 'timed-partial-task')!;
+    expect(partial[timingColumn]).toContain('50 seconds');
+    expect(partial[progressColumn]).toContain('partial final task 1: 3 reps');
+    const empty = rows.find(row => row[column('Session ID')] === 'timed-no-attempts')!;
+    expect(empty[timingColumn]).toContain('User-reported timing: 60 seconds');
+    expect(empty[column('Repetitions')]).toBe('');
+    expect(empty[column('Attempt')]).toBe('');
+    expect(rows.filter(row => row[column('Session ID')] === 'legacy').every(row => row[timingColumn] === '')).toBe(true);
+    expect(rows.every(row => row.length === headers.length)).toBe(true);
   });
 });

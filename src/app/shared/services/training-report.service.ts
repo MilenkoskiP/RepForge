@@ -7,6 +7,7 @@ import { SessionService } from './session.service';
 import { ProgressionService } from './progression.service';
 
 import type { WorkoutBlock } from '../models/workout';
+import { recordedRoundProgressText, timingEvidenceText } from './timed-workout-evidence';
 
 @Injectable({
   providedIn: 'root'
@@ -226,6 +227,9 @@ export class TrainingReportService {
             `Completed rounds: ${blockResult.completedRounds}`
           );
         }
+        if (blockResult.timing) { lines.push(timingEvidenceText(blockResult.timing)); }
+        const progress = recordedRoundProgressText(block, blockResult);
+        if (progress) { lines.push(progress); }
 
         if (blockResult.durationSeconds !== undefined) {
           lines.push(
