@@ -36,7 +36,7 @@ export class BackupService {
   } as const;
 
   createBackup(): RepForgeBackup {
-    return {
+    const backup: RepForgeBackup = {
       format: 'repforge-backup',
       version: 1,
       exportedAt: new Date().toISOString(),
@@ -51,6 +51,9 @@ export class BackupService {
         )
       }
     };
+
+    validateBackup(backup);
+    return backup;
   }
 
   downloadBackup(): void {

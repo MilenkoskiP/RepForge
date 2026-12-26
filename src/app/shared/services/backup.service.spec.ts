@@ -122,4 +122,52 @@ describe('BackupService', () => {
     expect(() => backupService.createBackup()).toThrow('Unable to export saved data');
     expect(localStorage.getItem(keys[0])).toBe('{');
   });
+
+  it('exports an empty version 1 backup that passes import validation without changing storage', async () => {
+    const backupService = service();
+    localStorage.setItem('unrelated', 'leave alone');
+    const write = vi.spyOn(localStorage, 'setItem');
+    const remove = vi.spyOn(localStorage, 'removeItem');
+    const clear = vi.spyOn(localStorage, 'clear');
+    const backup = backupService.createBackup();
+    expect(backup.format).toBe('repforge-backup');
+    expect(backup.version).toBe(1);
+    expect(backup.data).toEqual({
+      workouts: null, routine: null, sessions: null, progression: null,
+      preferences: null, exerciseSelection: null
+    });
+    expect(await backupService.readBackup(fileWithText(JSON.stringify(backup)))).toEqual(backup);
+    expect(localStorage.getItem('unrelated')).toBe('leave alone');
+    expect(localStorage.length).toBe(1);
+    expect(write).not.toHaveBeenCalled();
+    expect(remove).not.toHaveBeenCalled();
+    expect(clear).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    { key: keys[0], value: '{}', error: 'Invalid custom workout data' },
+    { key: keys[1], value: '{}', error: 'Invalid weekly routine data' },
+    { key: keys[2], value: JSON.stringify([sessionFixture({ difficultyRating: 11 })]), error: 'Invalid workout history data' },
+    { key: keys[3], value: '["duplicate","duplicate"]', error: 'Invalid skill progression data' },
+    { key: keys[4], value: '{"theme":"purple","activeRoutineId":null}', error: 'Invalid user preferences' },
+    { key: keys[5], value: '', error: 'Invalid exercise selection' }
+  ])('refuses a download for invalid $key without changing any stored data or creating a download', ({ key, value, error }) => {
+    const backupService = service();
+    backupService.restoreBackup(backupFixture());
+    localStorage.setItem('unrelated', 'leave alone');
+    localStorage.setItem(key, value);
+    const snapshot = (): readonly (readonly [string, string | null])[] =>
+      [...keys, 'unrelated'].map(storageKey => [storageKey, localStorage.getItem(storageKey)] as const);
+    const before = snapshot();
+    const write = vi.spyOn(localStorage, 'setItem');
+    const remove = vi.spyOn(localStorage, 'removeItem');
+    const clear = vi.spyOn(localStorage, 'clear');
+    const createElement = vi.spyOn(document, 'createElement');
+    expect(() => backupService.downloadBackup()).toThrow(error);
+    expect(snapshot()).toEqual(before);
+    expect(write).not.toHaveBeenCalled();
+    expect(remove).not.toHaveBeenCalled();
+    expect(clear).not.toHaveBeenCalled();
+    expect(createElement).not.toHaveBeenCalled();
+  });
 });
