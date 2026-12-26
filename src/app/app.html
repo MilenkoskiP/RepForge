@@ -28,7 +28,28 @@
   <a routerLink="/settings" routerLinkActive="active" ariaCurrentWhenActive="page">Settings</a>
 </nav>
 
-<main id="main-content" tabindex="-1" [attr.aria-busy]="dataService.loading()">
+<main id="main-content" tabindex="-1"
+      [attr.aria-busy]="dataService.loading() || navigationLoading()">
+  @if (navigationLoading()) {
+    <p class="navigation-status" role="status">Loading page...</p>
+  }
+
+  @if (navigationFailed()) {
+    <section class="navigation-error" aria-labelledby="navigation-error-title">
+      <h2 id="navigation-error-title">Page unavailable</h2>
+      <p role="alert">
+        The requested page could not be loaded. Check your connection or choose
+        another page from the navigation.
+      </p>
+      @if (hasCurrentPage()) {
+        <p>Your current page and unsaved work are still available.</p>
+      }
+      <button type="button" (click)="recoverNavigation()">
+        {{ hasCurrentPage() ? 'Continue on current page' : 'Open Dashboard' }}
+      </button>
+    </section>
+  }
+
   @if (dataService.loading()) {
     <p role="status">Loading workout data...</p>
   } @else if (dataService.error()) {

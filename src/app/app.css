@@ -55,6 +55,29 @@ main {
   padding: 32px;
 }
 
+.navigation-status {
+  color: var(--info);
+}
+
+.navigation-error {
+  background-color: var(--danger-background);
+  border-color: var(--danger-border);
+  overflow-wrap: anywhere;
+}
+
+.navigation-error h2 {
+  margin-top: 0;
+}
+
+.navigation-error [role='alert'] {
+  color: var(--danger);
+}
+
+.navigation-error button {
+  max-width: 100%;
+  white-space: normal;
+}
+
 @media (max-width: 600px) {
   header {
     padding: 20px;

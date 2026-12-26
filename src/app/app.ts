@@ -1,18 +1,26 @@
 
 import {
   Component,
+  computed,
   effect,
   inject,
   OnInit,
   signal
 } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 
 import { DOCUMENT } from '@angular/common';
 
 import {
   RouterOutlet,
   RouterLink,
-  RouterLinkActive
+  RouterLinkActive,
+  Router,
+  NavigationStart,
+  NavigationEnd,
+  NavigationCancel,
+  NavigationSkipped,
+  NavigationError
 } from '@angular/router';
 
 import { DataService } from './shared/services/data.service';
@@ -33,8 +41,32 @@ export class App implements OnInit {
     inject(PreferencesService);
 
   private readonly document = inject(DOCUMENT);
+  private readonly router = inject(Router);
+
+  protected readonly navigationLoading = signal(false);
+  protected readonly navigationFailed = signal(false);
+  protected readonly hasCurrentPage = computed(
+    () => this.router.lastSuccessfulNavigation() !== null
+  );
 
   constructor() {
+    this.router.events.pipe(takeUntilDestroyed()).subscribe(event => {
+      if (event instanceof NavigationStart) {
+        this.navigationLoading.set(true);
+        this.navigationFailed.set(false);
+      } else if (event instanceof NavigationError) {
+        this.navigationLoading.set(false);
+        this.navigationFailed.set(true);
+      } else if (
+        event instanceof NavigationEnd ||
+        event instanceof NavigationCancel ||
+        event instanceof NavigationSkipped
+      ) {
+        this.navigationLoading.set(false);
+        this.navigationFailed.set(false);
+      }
+    });
+
     effect(() => {
       const theme = this.preferencesService.theme();
 
@@ -50,14 +82,21 @@ export class App implements OnInit {
   }
 
   protected skipToMainContent(event: Event): void {
-  event.preventDefault();
+    event.preventDefault();
 
-  const mainContent =
-    this.document.getElementById('main-content');
-
-  if (mainContent) {
-    mainContent.focus();
-    mainContent.scrollIntoView({ block: 'start' });
+    const mainContent = this.document.getElementById('main-content');
+    if (mainContent) {
+      mainContent.focus();
+      mainContent.scrollIntoView({ block: 'start' });
+    }
   }
-}
+
+  protected recoverNavigation(): void {
+    this.navigationFailed.set(false);
+    if (this.hasCurrentPage()) {
+      this.document.getElementById('main-content')?.focus();
+    } else {
+      void this.router.navigateByUrl('/');
+    }
+  }
 }
