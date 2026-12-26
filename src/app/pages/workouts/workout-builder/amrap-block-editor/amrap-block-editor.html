@@ -1,0 +1,195 @@
+@let amrapMode = draft().amrapMode;
+@let amrapSeconds = draft().amrapSeconds;
+@let amrapSets = draft().amrapSets;
+@let amrapRestSeconds = draft().amrapRestSeconds;
+@let amrapTasks = draft().amrapTasks;
+<p class="method-description">
+  As Many Rounds or Repetitions As Possible. Choose how you want to challenge yourself.
+</p>
+
+<div class="field">
+  <label for="amrap-mode">AMRAP mode</label>
+
+  <select id="amrap-mode" [ngModel]="amrapMode" (ngModelChange)="changeAmrapMode($event)">
+    <option value="rounds">Maximum Rounds</option>
+
+    <option value="max-output">Maximum Repetitions in Time</option>
+
+    <option value="max-reps-sets">Maximum Repetitions per Set</option>
+  </select>
+</div>
+
+@if (amrapMode === 'rounds') {
+  <p class="method-description">
+    Complete as many rounds of the selected exercises as possible within the time limit.
+  </p>
+} @else if (amrapMode === 'max-output') {
+  <p class="method-description">
+    Complete as many controlled repetitions of one exercise as possible within the time limit.
+  </p>
+} @else {
+  <p class="method-description">
+    Complete as many controlled repetitions as possible in each set, with rest between sets.
+  </p>
+}
+
+@if (amrapMode !== 'max-reps-sets') {
+  <div class="number-fields">
+    <div class="field">
+      <label for="amrap-seconds"> Total AMRAP duration (seconds) </label>
+
+      <input
+        id="amrap-seconds"
+        type="number"
+        required
+        min="1"
+        step="1"
+        [ngModel]="amrapSeconds"
+        (ngModelChange)="updateDraft({ amrapSeconds: $event })"
+      />
+
+      @if (amrapSeconds !== null && amrapSeconds > 0) {
+        <p class="method-description">Duration: {{ formatDuration(amrapSeconds) }}</p>
+      }
+    </div>
+  </div>
+}
+@if (amrapMode === 'rounds') {
+  <app-exercise-task-editor
+    [exercises]="allowedExercises()"
+    [draft]="selection()"
+    [resetKey]="resetKey()"
+    (draftChange)="selectionChange.emit($event)"
+    (edited)="errorChange.emit('')"
+  />
+} @else {
+  <app-exercise-picker
+    [exercises]="allowedExercises()"
+    [selectedExerciseId]="selection().exerciseId"
+    [resetKey]="resetKey()"
+    (selected)="
+      selectionChange.emit({
+        exerciseId: $event?.id ?? '',
+        taskTargetType: selection().taskTargetType,
+        taskAmount: selection().taskAmount,
+      });
+      errorChange.emit('')
+    "
+  />
+}
+@if (amrapMode === 'rounds') {
+  <div class="emom-actions">
+    <button class="secondary-button" type="button" (click)="addAmrapTask()">
+      + Add Exercise to Round
+    </button>
+  </div>
+
+  <div class="emom-pattern">
+    <h4>AMRAP Round</h4>
+
+    <p>Exercises per round: {{ amrapTasks.length }}</p>
+
+    @for (task of amrapTasks; track task.exercise.id; let taskIndex = $index) {
+      <article class="emom-minute">
+        <div class="emom-minute-header">
+          <div>
+            <strong>
+              {{ taskIndex + 1 }}.
+              {{ getExerciseName(task.exercise.exerciseId) }}
+            </strong>
+
+            <p>{{ getTaskTarget(task) }}</p>
+          </div>
+
+          <button type="button" class="remove-button" (click)="removeAmrapTask(task.exercise.id)">
+            Remove
+          </button>
+        </div>
+      </article>
+    } @empty {
+      <div class="empty-workout">
+        <p>No exercises added yet.</p>
+        <p>Select exercises to build your AMRAP round.</p>
+      </div>
+    }
+
+    @if (amrapTasks.length > 0 && amrapSeconds !== null && amrapSeconds > 0) {
+      <p class="emom-summary">
+        Complete as many rounds as possible in
+        {{ formatDuration(amrapSeconds) }}.
+      </p>
+    }
+  </div>
+}
+
+@if (amrapMode === 'max-output') {
+  @if (selectedExercise(); as exercise) {
+    <div class="emom-pattern">
+      <h4>Maximum Repetitions</h4>
+
+      <article class="emom-minute">
+        <strong>{{ exercise.name }}</strong>
+
+        @if (amrapSeconds !== null && amrapSeconds > 0) {
+          <p>
+            Perform as many controlled repetitions as possible in
+            {{ formatDuration(amrapSeconds) }}.
+          </p>
+        }
+      </article>
+    </div>
+  }
+}
+
+@if (amrapMode === 'max-reps-sets') {
+  <div class="number-fields">
+    <div class="field">
+      <label for="amrap-sets">Sets</label>
+
+      <input
+        id="amrap-sets"
+        type="number"
+        required
+        min="1"
+        step="1"
+        [ngModel]="amrapSets"
+        (ngModelChange)="updateDraft({ amrapSets: $event })"
+      />
+    </div>
+
+    <div class="field">
+      <label for="amrap-rest">Rest seconds</label>
+
+      <input
+        id="amrap-rest"
+        type="number"
+        required
+        min="0"
+        step="1"
+        [ngModel]="amrapRestSeconds"
+        (ngModelChange)="updateDraft({ amrapRestSeconds: $event })"
+      />
+    </div>
+  </div>
+
+  @if (selectedExercise(); as exercise) {
+    <div class="emom-pattern">
+      <h4>Maximum Repetitions per Set</h4>
+
+      <article class="emom-minute">
+        <strong>{{ exercise.name }}</strong>
+
+        <p>Perform as many controlled repetitions as possible in each set.</p>
+
+        <p>Sets: {{ amrapSets }}</p>
+
+        <p>Rest: {{ amrapRestSeconds }} seconds</p>
+      </article>
+    </div>
+  }
+}
+
+<button class="add-button" type="button" (click)="addAmrapBlock()">+ Add AMRAP Block</button>
+@if (error()) {
+  <p id="builder-block-error" class="error-message" role="alert">{{ error() }}</p>
+}

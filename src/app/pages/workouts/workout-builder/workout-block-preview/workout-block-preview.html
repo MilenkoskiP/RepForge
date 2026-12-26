@@ -1,0 +1,185 @@
+@let block = this.block();
+<article class="preview-block">
+  <div class="block-information">
+    @if (block.kind === 'reps') {
+      <h4>
+        {{ index() + 1 }}.
+        {{ getExerciseName(block.exercise.exerciseId) }}
+      </h4>
+
+      <p>{{ block.sets }} sets × {{ block.reps }} repetitions</p>
+
+      <p>Rest: {{ block.restSeconds ?? 0 }} seconds</p>
+    } @else if (block.kind === 'hold') {
+      <h4>
+        {{ index() + 1 }}.
+        {{ getExerciseName(block.exercise.exerciseId) }}
+      </h4>
+
+      <p>{{ block.sets }} sets × {{ block.seconds }} seconds</p>
+
+      <p>Rest: {{ block.restSeconds ?? 0 }} seconds</p>
+    } @else if (block.kind === 'emom') {
+      <h4>{{ index() + 1 }}. EMOM</h4>
+
+      <p>Duration: {{ block.minutes }} minutes</p>
+
+      <p>Pattern: {{ block.minutePattern.length }} minute(s)</p>
+
+      <div class="preview-emom-pattern">
+        @for (minute of block.minutePattern; track $index; let minuteIndex = $index) {
+          <div class="preview-emom-minute">
+            <strong> Minute {{ minuteIndex + 1 }} </strong>
+
+            @for (task of minute.tasks; track task.exercise.id) {
+              <p>
+                {{ getExerciseName(task.exercise.exerciseId) }}
+                — {{ getTaskTarget(task) }}
+              </p>
+            }
+          </div>
+        }
+      </div>
+
+      <p>Repeat the pattern until the EMOM ends.</p>
+    } @else if (block.kind === 'amrap') {
+      @if (block.mode === 'rounds') {
+        <h4>{{ index() + 1 }}. AMRAP — Maximum Rounds</h4>
+
+        <p>Duration: {{ formatDuration(block.seconds) }}</p>
+
+        <p>Exercises per round: {{ block.tasks.length }}</p>
+
+        <div class="preview-emom-pattern">
+          @for (task of block.tasks; track task.exercise.id; let taskIndex = $index) {
+            <div class="preview-emom-minute">
+              <strong>
+                {{ taskIndex + 1 }}.
+                {{ getExerciseName(task.exercise.exerciseId) }}
+              </strong>
+
+              <p>{{ getTaskTarget(task) }}</p>
+            </div>
+          }
+        </div>
+
+        <p>Complete as many rounds as possible.</p>
+      } @else if (block.mode === 'max-output') {
+        <h4>{{ index() + 1 }}. AMRAP — Maximum Repetitions</h4>
+
+        <p>
+          Exercise:
+          {{ getExerciseName(block.exercise.exerciseId) }}
+        </p>
+
+        <p>Duration: {{ formatDuration(block.seconds) }}</p>
+
+        <p>Perform as many controlled repetitions as possible within the time limit.</p>
+      } @else if (block.mode === 'max-reps-sets') {
+        <h4>{{ index() + 1 }}. AMRAP — Maximum Repetitions per Set</h4>
+
+        <p>
+          Exercise:
+          {{ getExerciseName(block.exercise.exerciseId) }}
+        </p>
+
+        <p>Sets: {{ block.sets }}</p>
+
+        <p>Rest: {{ block.restSeconds ?? 0 }} seconds</p>
+
+        <p>Perform as many controlled repetitions as possible in each set.</p>
+      }
+    } @else if (block.kind === 'interval') {
+      <h4>{{ index() + 1 }}. Interval Training</h4>
+
+      <p>Rounds: {{ block.rounds }}</p>
+
+      <p>Stations per round: {{ block.stations.length }}</p>
+
+      <div class="preview-emom-pattern">
+        @for (
+          station of block.stations;
+          track station.work.exercise.id;
+          let stationIndex = $index
+        ) {
+          <div class="preview-emom-minute">
+            <strong> Station {{ stationIndex + 1 }} </strong>
+
+            <p>
+              Work:
+              {{ getExerciseName(station.work.exercise.exerciseId) }}
+              — {{ getTaskTarget(station.work, station.scoreMetric) }}
+            </p>
+
+            @if (station.recovery.kind === 'rest') {
+              <p>
+                Recovery:
+                {{ station.recovery.seconds }} seconds rest
+              </p>
+            } @else {
+              <p>
+                Active recovery:
+                {{ getExerciseName(station.recovery.task.exercise.exerciseId) }}
+                — {{ getTaskTarget(station.recovery.task) }}
+              </p>
+            }
+          </div>
+        }
+      </div>
+
+      <p>Repeat all stations for {{ block.rounds }} rounds.</p>
+    } @else if (block.kind === 'circuit') {
+      <h4>{{ index() + 1 }}. Circuit Training</h4>
+
+      <p>Rounds: {{ block.rounds }}</p>
+
+      <p>Exercises per round: {{ block.tasks.length }}</p>
+
+      <p>
+        Rest between exercises:
+        {{ block.restBetweenExercisesSeconds ?? 0 }} seconds
+      </p>
+
+      <p>
+        Rest between rounds:
+        {{ block.restBetweenRoundsSeconds ?? 0 }} seconds
+      </p>
+
+      <div class="preview-emom-pattern">
+        @for (task of block.tasks; track task.exercise.id; let taskIndex = $index) {
+          <div class="preview-emom-minute">
+            <strong>
+              {{ taskIndex + 1 }}.
+              {{ getExerciseName(task.exercise.exerciseId) }}
+            </strong>
+
+            <p>{{ getTaskTarget(task) }}</p>
+          </div>
+        }
+      </div>
+
+      <p>Complete {{ block.rounds }} rounds.</p>
+    } @else if (block.kind === 'duration') {
+      <h4>{{ index() + 1 }}. Duration Training</h4>
+
+      <p>
+        Exercise:
+        {{ getExerciseName(block.exercise.exerciseId) }}
+      </p>
+
+      @if (block.execution === 'hold') {
+        <p>Execution: Isometric Hold</p>
+      } @else if (block.execution === 'reps') {
+        <p>Execution: Continuous Repetitions</p>
+      }
+
+      @if (block.target.kind === 'time') {
+        <p>Duration: {{ formatDuration(block.target.seconds) }}</p>
+      } @else {
+        <p>Distance: {{ block.target.meters }} meters</p>
+      }
+    }
+  </div>
+
+  <button class="remove-button" type="button" (click)="removed.emit(block.id)">Remove</button>
+</article>

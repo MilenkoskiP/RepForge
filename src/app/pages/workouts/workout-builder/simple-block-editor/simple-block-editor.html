@@ -1,0 +1,139 @@
+@let sets = draft().sets;
+@let amount = draft().amount;
+@let restSeconds = draft().restSeconds;
+@let durationSeconds = draft().durationSeconds;
+@let durationExecution = draft().durationExecution;
+@if (method() === 'duration') {
+  <p class="method-description">
+    Perform an exercise for a specified duration using continuous repetitions or a static hold.
+  </p>
+}
+
+<app-exercise-picker
+  [exercises]="allowedExercises()"
+  [selectedExerciseId]="selection().exerciseId"
+  [resetKey]="resetKey()"
+  (selected)="
+    selectionChange.emit({
+      exerciseId: $event?.id ?? '',
+      taskTargetType: selection().taskTargetType,
+      taskAmount: selection().taskAmount,
+    });
+    errorChange.emit('')
+  "
+/>
+@if (method() === 'hold' || (method() === 'duration' && durationExecution === 'hold')) {
+  @if (selectedExercise()?.holdPosition; as position) {
+    <p class="method-description">Hold position: {{ position }}</p>
+  }
+}
+
+@if (method() === 'reps' || method() === 'hold') {
+  <div class="number-fields">
+    <div class="field">
+      <label for="builder-sets">Sets</label>
+
+      <input
+        id="builder-sets"
+        type="number"
+        required
+        min="1"
+        step="1"
+        [ngModel]="sets"
+        (ngModelChange)="updateDraft({ sets: $event })"
+      />
+    </div>
+
+    <div class="field">
+      <label for="builder-amount">
+        {{ method() === 'reps' ? 'Repetitions' : 'Hold seconds' }}
+      </label>
+
+      <input
+        id="builder-amount"
+        type="number"
+        required
+        min="1"
+        step="1"
+        [ngModel]="amount"
+        (ngModelChange)="updateDraft({ amount: $event })"
+      />
+    </div>
+
+    <div class="field">
+      <label for="builder-rest">Rest seconds</label>
+
+      <input
+        id="builder-rest"
+        type="number"
+        required
+        min="0"
+        step="1"
+        [ngModel]="restSeconds"
+        (ngModelChange)="updateDraft({ restSeconds: $event })"
+      />
+    </div>
+  </div>
+}
+
+@if (method() === 'duration') {
+  <div class="number-fields">
+    <div class="field">
+      <label for="duration-execution"> Execution type </label>
+
+      <select
+        id="duration-execution"
+        [ngModel]="durationExecution"
+        [disabled]="!selection().exerciseId"
+        (ngModelChange)="changeDurationExecution($event)"
+      >
+        <option value="reps" [disabled]="!supportsSelectedTarget('reps')">
+          Continuous Repetitions
+        </option>
+
+        <option value="hold" [disabled]="!supportsSelectedTarget('hold')">Isometric Hold</option>
+      </select>
+    </div>
+
+    <div class="field">
+      <label for="duration-seconds"> Duration (seconds) </label>
+
+      <input
+        id="duration-seconds"
+        type="number"
+        required
+        min="1"
+        step="1"
+        [ngModel]="durationSeconds"
+        (ngModelChange)="updateDraft({ durationSeconds: $event })"
+      />
+    </div>
+  </div>
+
+  @if (selectedExercise(); as exercise) {
+    <div class="emom-pattern">
+      <h4>Duration Exercise</h4>
+
+      <article class="emom-minute">
+        <strong>{{ exercise.name }}</strong>
+
+        @if (durationExecution === 'reps') {
+          <p>Perform controlled repetitions throughout the selected duration.</p>
+        } @else {
+          <p>Maintain the isometric position for the selected duration.</p>
+        }
+
+        @if (durationSeconds !== null && durationSeconds > 0) {
+          <p>Duration: {{ formatDuration(durationSeconds) }}</p>
+        }
+      </article>
+    </div>
+  }
+}
+
+<button class="add-button" type="button" (click)="addBlock()">
+  {{ method() === 'duration' ? '+ Add Duration Block' : '+ Add Exercise Block' }}
+</button>
+@if (error()) {
+  <p id="builder-block-error" class="error-message" role="alert">{{ error() }}</p>
+}

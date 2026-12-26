@@ -1,0 +1,175 @@
+@let intervalRounds = draft().intervalRounds;
+@let recoveryType = draft().recoveryType;
+@let intervalRestSeconds = draft().intervalRestSeconds;
+@let intervalWork = draft().intervalWork;
+@let intervalStations = draft().intervalStations;
+<p class="method-description">
+  Alternate work exercises with passive or active recovery. Repeat the stations for the selected
+  number of rounds.
+</p>
+
+<div class="number-fields">
+  <div class="field">
+    <label for="interval-rounds"> Number of rounds </label>
+
+    <input
+      id="interval-rounds"
+      type="number"
+      required
+      min="1"
+      step="1"
+      [ngModel]="intervalRounds"
+      (ngModelChange)="updateDraft({ intervalRounds: $event })"
+    />
+  </div>
+</div>
+
+@if (intervalWork; as draft) {
+  <div class="emom-pattern">
+    <h4>Current Station</h4>
+
+    <article class="emom-minute">
+      <div class="emom-minute-header">
+        <div>
+          <strong>
+            {{ getExerciseName(draft.work.exercise.exerciseId) }}
+          </strong>
+
+          <p>
+            Work:
+            {{ getTaskTarget(draft.work, draft.scoreMetric) }}
+          </p>
+        </div>
+
+        <button type="button" class="remove-button" (click)="cancelIntervalWork()">Cancel</button>
+      </div>
+    </article>
+  </div>
+
+  <div class="field">
+    <label for="interval-recovery-type"> Recovery type </label>
+
+    <select
+      id="interval-recovery-type"
+      [ngModel]="recoveryType"
+      (ngModelChange)="changeRecoveryType($event)"
+    >
+      <option value="rest">Passive Recovery</option>
+      <option value="active">Active Recovery</option>
+    </select>
+  </div>
+
+  @if (recoveryType === 'rest') {
+    <div class="number-fields">
+      <div class="field">
+        <label for="interval-rest-seconds"> Recovery duration (seconds) </label>
+
+        <input
+          id="interval-rest-seconds"
+          type="number"
+          required
+          min="0"
+          step="1"
+          [ngModel]="intervalRestSeconds"
+          (ngModelChange)="updateDraft({ intervalRestSeconds: $event })"
+        />
+      </div>
+    </div>
+  } @else {
+    <p class="method-description">
+      Select an exercise for active recovery. Choose a manageable effort.
+    </p>
+  }
+} @else {
+  <p class="method-description">Step 1: Configure the work exercise.</p>
+}
+@if (!intervalWork || recoveryType === 'active') {
+  <app-exercise-task-editor
+    [exercises]="allowedExercises()"
+    [draft]="selection()"
+    [resetKey]="resetKey()"
+    [allowTimedReps]="!intervalWork"
+    [label]="intervalWork ? 'Active recovery exercise' : 'Work exercise'"
+    (draftChange)="selectionChange.emit($event)"
+    (edited)="errorChange.emit('')"
+  />
+}
+<div class="emom-actions">
+  @if (!intervalWork) {
+    <button class="secondary-button" type="button" (click)="setIntervalWork()">
+      Set Work Exercise
+    </button>
+  } @else {
+    <button class="secondary-button" type="button" (click)="addIntervalStation()">
+      + Add Interval Station
+    </button>
+  }
+</div>
+
+<div class="emom-pattern">
+  <h4>Interval Stations</h4>
+
+  <p>Stations per round: {{ intervalStations.length }}</p>
+
+  @for (station of intervalStations; track station.work.exercise.id; let stationIndex = $index) {
+    <article class="emom-minute">
+      <div class="emom-minute-header">
+        <strong>Station {{ stationIndex + 1 }}</strong>
+
+        <button
+          type="button"
+          class="remove-button"
+          (click)="removeIntervalStation(station.work.exercise.id)"
+        >
+          Remove
+        </button>
+      </div>
+
+      <div class="emom-task">
+        <div>
+          <strong>
+            Work:
+            {{ getExerciseName(station.work.exercise.exerciseId) }}
+          </strong>
+
+          <p>
+            {{ getTaskTarget(station.work, station.scoreMetric) }}
+          </p>
+        </div>
+      </div>
+
+      <div class="emom-task">
+        <div>
+          @if (station.recovery.kind === 'rest') {
+            <strong>Passive Recovery</strong>
+
+            <p>{{ station.recovery.seconds }} seconds rest</p>
+          } @else {
+            <strong>Active Recovery</strong>
+
+            <p>
+              {{ getExerciseName(station.recovery.task.exercise.exerciseId) }}
+              — {{ getTaskTarget(station.recovery.task) }}
+            </p>
+          }
+        </div>
+      </div>
+    </article>
+  } @empty {
+    <div class="empty-workout">
+      <p>No interval stations added yet.</p>
+      <p>Configure a work exercise and its recovery.</p>
+    </div>
+  }
+
+  @if (intervalStations.length > 0 && intervalRounds !== null && intervalRounds > 0) {
+    <p class="emom-summary">
+      Repeat all stations for
+      {{ intervalRounds }} rounds.
+    </p>
+  }
+</div>
+<button class="add-button" type="button" (click)="addIntervalBlock()">+ Add Interval Block</button>
+@if (error()) {
+  <p id="builder-block-error" class="error-message" role="alert">{{ error() }}</p>
+}

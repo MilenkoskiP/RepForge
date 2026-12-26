@@ -1,0 +1,74 @@
+<div class="field">
+  <label for="{{ controlId() }}">
+    {{ label() }}
+  </label>
+
+  <p class="method-description">Showing exercises compatible with the selected training method.</p>
+
+  <div class="exercise-combobox" (focusout)="onExerciseFocusOut($event)">
+    <div class="exercise-input-wrapper">
+      <input
+        #exerciseInput
+        id="{{ controlId() }}"
+        type="text"
+        role="combobox"
+        autocomplete="off"
+        aria-autocomplete="list"
+        [attr.aria-expanded]="exerciseMenuOpen()"
+        [attr.aria-controls]="exerciseMenuOpen() ? controlId() + '-options' : null"
+        [attr.aria-activedescendant]="
+          exerciseMenuOpen() &&
+          activeExerciseIndex() >= 0 &&
+          activeExerciseIndex() < filteredExercises().length
+            ? controlId() + '-option-' + activeExerciseIndex()
+            : null
+        "
+        placeholder="Select or search an exercise..."
+        [value]="displayValue()"
+        (input)="updateExerciseSearch(exerciseInput.value)"
+        (focus)="openExerciseMenu()"
+        (click)="openExerciseMenu()"
+        (keydown)="onExerciseKeydown($event)"
+      />
+
+      <button
+        class="dropdown-arrow"
+        type="button"
+        tabindex="-1"
+        aria-label="Toggle exercise list"
+        (mousedown)="$event.preventDefault()"
+        (click)="toggleExerciseMenu(exerciseInput)"
+      >
+        {{ exerciseMenuOpen() ? '▴' : '▾' }}
+      </button>
+    </div>
+
+    @if (exerciseMenuOpen()) {
+      <div
+        [id]="controlId() + '-options'"
+        class="exercise-dropdown"
+        role="listbox"
+        aria-label="Available exercises"
+      >
+        @for (exercise of filteredExercises(); track exercise.id; let i = $index) {
+          <button
+            type="button"
+            role="option"
+            tabindex="-1"
+            class="exercise-option"
+            [id]="controlId() + '-option-' + i"
+            [class.selected]="selectedExerciseId() === exercise.id"
+            [class.active]="activeExerciseIndex() === i"
+            [attr.aria-selected]="selectedExerciseId() === exercise.id"
+            (mousedown)="$event.preventDefault()"
+            (click)="selectExercise(exercise)"
+          >
+            {{ exercise.name }}
+          </button>
+        } @empty {
+          <p class="no-exercises">No matching exercises found.</p>
+        }
+      </div>
+    }
+  </div>
+</div>

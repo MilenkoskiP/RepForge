@@ -1,0 +1,65 @@
+@let taskTargetType = draft().taskTargetType;
+@let taskAmount = draft().taskAmount;
+<app-exercise-picker
+  [exercises]="exercises()"
+  [selectedExerciseId]="draft().exerciseId"
+  [resetKey]="resetKey()"
+  [label]="label()"
+  (selected)="pick($event)"
+/>
+@if (taskTargetType === 'time') {
+  @if (selectedExercise()?.holdPosition; as position) {
+    <p class="method-description">Hold position: {{ position }}</p>
+  }
+}
+<div class="number-fields">
+  <div class="field">
+    <label for="task-target-type">Target type</label>
+
+    <select
+      id="task-target-type"
+      [ngModel]="taskTargetType"
+      [disabled]="!draft().exerciseId"
+      (ngModelChange)="changeTaskTargetType($event)"
+    >
+      <option value="reps" [disabled]="!supportsSelectedTarget('reps')">Repetitions</option>
+
+      <option value="time" [disabled]="!supportsSelectedTarget('hold')">Timed Hold</option>
+
+      @if (allowTimedReps()) {
+        <option value="timed-reps" [disabled]="!supportsTimedRepetitions()">
+          Timed Repetitions
+        </option>
+      }
+    </select>
+  </div>
+
+  <div class="field">
+    <label for="task-amount">
+      @if (taskTargetType === 'reps') {
+        Repetitions
+      } @else if (taskTargetType === 'time') {
+        Hold seconds
+      } @else {
+        Work duration (seconds)
+      }
+    </label>
+
+    <input
+      id="task-amount"
+      type="number"
+      required
+      min="1"
+      step="1"
+      [attr.max]="taskTargetType === 'time' ? maxHoldSeconds() : null"
+      [ngModel]="taskAmount"
+      (ngModelChange)="updateDraft({ taskAmount: $event })"
+    />
+  </div>
+</div>
+
+@if (allowTimedReps() && taskTargetType === 'timed-reps') {
+  <p class="method-description">
+    Perform controlled repetitions throughout the selected work duration.
+  </p>
+}

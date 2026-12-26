@@ -1,0 +1,111 @@
+@let circuitRounds = draft().circuitRounds;
+@let circuitExerciseRest = draft().circuitExerciseRest;
+@let circuitRoundRest = draft().circuitRoundRest;
+@let circuitTasks = draft().circuitTasks;
+<p class="method-description">
+  Complete all exercises in order and repeat the circuit for a fixed number of rounds.
+</p>
+
+<div class="number-fields">
+  <div class="field">
+    <label for="circuit-rounds"> Number of rounds </label>
+
+    <input
+      id="circuit-rounds"
+      type="number"
+      required
+      min="1"
+      step="1"
+      [ngModel]="circuitRounds"
+      (ngModelChange)="updateDraft({ circuitRounds: $event })"
+    />
+  </div>
+
+  <div class="field">
+    <label for="circuit-exercise-rest"> Rest between exercises (seconds) </label>
+
+    <input
+      id="circuit-exercise-rest"
+      type="number"
+      required
+      min="0"
+      step="1"
+      [ngModel]="circuitExerciseRest"
+      (ngModelChange)="updateDraft({ circuitExerciseRest: $event })"
+    />
+  </div>
+
+  <div class="field">
+    <label for="circuit-round-rest"> Rest between rounds (seconds) </label>
+
+    <input
+      id="circuit-round-rest"
+      type="number"
+      required
+      min="0"
+      step="1"
+      [ngModel]="circuitRoundRest"
+      (ngModelChange)="updateDraft({ circuitRoundRest: $event })"
+    />
+  </div>
+</div>
+<app-exercise-task-editor
+  [exercises]="allowedExercises()"
+  [draft]="selection()"
+  [resetKey]="resetKey()"
+  (draftChange)="selectionChange.emit($event)"
+  (edited)="errorChange.emit('')"
+/>
+<div class="emom-actions">
+  <button class="secondary-button" type="button" (click)="addCircuitTask()">
+    + Add Exercise to Circuit
+  </button>
+</div>
+
+<div class="emom-pattern">
+  <h4>Circuit Exercises</h4>
+
+  <p>Exercises per round: {{ circuitTasks.length }}</p>
+
+  @for (task of circuitTasks; track task.exercise.id; let taskIndex = $index) {
+    <article class="emom-minute">
+      <div class="emom-minute-header">
+        <div>
+          <strong>
+            {{ taskIndex + 1 }}.
+            {{ getExerciseName(task.exercise.exerciseId) }}
+          </strong>
+
+          <p>{{ getTaskTarget(task) }}</p>
+        </div>
+
+        <button type="button" class="remove-button" (click)="removeCircuitTask(task.exercise.id)">
+          Remove
+        </button>
+      </div>
+    </article>
+  } @empty {
+    <div class="empty-workout">
+      <p>No exercises added yet.</p>
+      <p>Select exercises to build your circuit.</p>
+    </div>
+  }
+
+  @if (circuitTasks.length > 0 && circuitRounds !== null && circuitRounds > 0) {
+    <p class="emom-summary">Complete {{ circuitRounds }} rounds.</p>
+
+    <p>
+      Rest between exercises:
+      {{ circuitExerciseRest }} seconds.
+    </p>
+
+    <p>
+      Rest between rounds:
+      {{ circuitRoundRest }} seconds.
+    </p>
+  }
+</div>
+<button class="add-button" type="button" (click)="addCircuitBlock()">+ Add Circuit Block</button>
+@if (error()) {
+  <p id="builder-block-error" class="error-message" role="alert">{{ error() }}</p>
+}

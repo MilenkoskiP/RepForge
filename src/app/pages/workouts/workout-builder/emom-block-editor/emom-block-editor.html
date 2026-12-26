@@ -1,0 +1,99 @@
+@let emomMinutes = draft().emomMinutes;
+@let emomPattern = draft().emomPattern;
+<p class="method-description">
+  Every Minute on the Minute. Complete the exercises assigned to each minute and repeat the pattern
+  until the workout ends.
+</p>
+
+<div class="number-fields">
+  <div class="field">
+    <label for="emom-minutes"> Total EMOM duration (minutes) </label>
+
+    <input
+      id="emom-minutes"
+      type="number"
+      required
+      min="1"
+      step="1"
+      [ngModel]="emomMinutes"
+      (ngModelChange)="updateDraft({ emomMinutes: $event })"
+    />
+  </div>
+</div>
+<app-exercise-task-editor
+  [exercises]="allowedExercises()"
+  [draft]="selection()"
+  [resetKey]="resetKey()"
+  [maxHoldSeconds]="60"
+  (draftChange)="selectionChange.emit($event)"
+  (edited)="errorChange.emit('')"
+/>
+<div class="emom-actions">
+  <button class="secondary-button" type="button" (click)="addEmomMinute()">+ Add New Minute</button>
+
+  <button
+    class="secondary-button"
+    type="button"
+    [disabled]="emomPattern.length === 0"
+    (click)="addEmomMinute(true)"
+  >
+    + Add to Previous Minute
+  </button>
+</div>
+
+<div class="emom-pattern">
+  <h4>EMOM Minute Pattern</h4>
+
+  <p>
+    Pattern length:
+    {{ emomPattern.length }} minute(s)
+  </p>
+
+  @for (minute of emomPattern; track $index; let minuteIndex = $index) {
+    <article class="emom-minute">
+      <div class="emom-minute-header">
+        <strong>Minute {{ minuteIndex + 1 }}</strong>
+
+        <button type="button" class="remove-button" (click)="removeEmomMinute(minuteIndex)">
+          Remove minute
+        </button>
+      </div>
+
+      @for (task of minute.tasks; track task.exercise.id; let taskIndex = $index) {
+        <div class="emom-task">
+          <div>
+            <strong>
+              {{ getExerciseName(task.exercise.exerciseId) }}
+            </strong>
+
+            <p>{{ getTaskTarget(task) }}</p>
+          </div>
+
+          <button
+            type="button"
+            class="remove-button"
+            (click)="removeEmomTask(minuteIndex, taskIndex)"
+          >
+            Remove
+          </button>
+        </div>
+      }
+    </article>
+  } @empty {
+    <div class="empty-workout">
+      <p>No minutes added yet.</p>
+      <p>Select an exercise and add your first minute.</p>
+    </div>
+  }
+
+  @if (emomPattern.length > 0 && emomMinutes !== null && emomMinutes >= emomPattern.length) {
+    <p class="emom-summary">
+      Repeat this pattern until
+      {{ emomMinutes }} minutes have passed.
+    </p>
+  }
+</div>
+<button class="add-button" type="button" (click)="addEmomBlock()">+ Add EMOM Block</button>
+@if (error()) {
+  <p id="builder-block-error" class="error-message" role="alert">{{ error() }}</p>
+}
