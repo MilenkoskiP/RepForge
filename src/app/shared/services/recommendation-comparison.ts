@@ -3,6 +3,7 @@ import type { ExerciseResult, WorkoutSession } from '../models/session';
 import type { ExerciseTask, PlannedExercise, WorkAmount, Workout, WorkoutBlock } from '../models/workout';
 import { isStoredWorkout } from './backup-validator';
 import { isDifficultyRating, summarizeBlock, type ExerciseSummary } from './workout-summary';
+import { getAmrapRoundProgress, hasValidEmomStructure, isBlockTimingEvidence, timingIssues, workAmountValue } from './timed-workout-evidence';
 
 function exerciseConfiguration(exercise: PlannedExercise): unknown {
   return [exercise.id, exercise.exerciseId, [...(exercise.additionalEquipment ?? [])].sort(),
@@ -73,7 +74,8 @@ function attemptPattern(block: WorkoutBlock): AttemptPattern {
         .flatMap(minute => minute.tasks.map(task => task.exercise.id))
     };
     case 'amrap': return block.mode === 'max-reps-sets'
-      ? repeated([block.exercise.id], block.sets) : repeated([], 0);
+      ? repeated([block.exercise.id], block.sets)
+      : block.mode === 'max-output' ? repeated([block.exercise.id], 1) : repeated([], 0);
   }
 }
 
@@ -135,10 +137,29 @@ export function analyzeGroup(session: WorkoutSession, blockId: string, target: E
   const matches = summaries.filter(item => item.exercise.id === target.exercise.id);
   const summary = matches[0];
   const results = summary?.results ?? [];
-  const expected: ExpectedAttempts = block && validConfiguration ? expectedAttempts(block, target.exercise.id) : { count: 0, numbers: [] };
+  const expected: ExpectedAttempts = block?.kind === 'amrap' && block.mode === 'rounds'
+    ? { numbers: [] } : block && validConfiguration ? expectedAttempts(block, target.exercise.id) : { count: 0, numbers: [] };
   const expectedAttemptNumbers = expected.numbers;
 
   if (expected.error) { reason('unsupported-attempt-count', expected.error); }
+  if (block) {
+    for (const issue of timingIssues(block, result?.timing)) { reason(issue.code, issue.message); }
+  }
+  if (block?.kind === 'emom' && validConfiguration) {
+    if (!hasValidEmomStructure(block)) {
+      reason('invalid-configuration', 'The EMOM pattern exceeds its scheduled minutes or its known timed work exceeds the 60-second minute limit.');
+    }
+    const pattern = attemptPattern(block);
+    const total = pattern.ids.length * pattern.repeats + pattern.tail.length;
+    if (!Number.isSafeInteger(total)) {
+      reason('unsupported-attempt-count', 'The EMOM block-wide attempt count exceeds safe integer arithmetic.');
+    } else if (result?.exercises.some(entry => entry.attempt > total ||
+      entry.plannedExerciseId !== (entry.attempt <= pattern.ids.length * pattern.repeats
+        ? pattern.ids[(entry.attempt - 1) % pattern.ids.length]
+        : pattern.tail[entry.attempt - pattern.ids.length * pattern.repeats - 1]))) {
+      reason('ambiguous-association', 'EMOM output does not match the scheduled minute pattern.');
+    }
+  }
 
   if (session.status !== 'completed') {
     reason('partial-session', 'the recent workout is partial; it cannot be skipped for older completed sessions.');
@@ -167,7 +188,11 @@ export function analyzeGroup(session: WorkoutSession, blockId: string, target: E
   }
 
   const isUntimedOpenOutput = block?.kind === 'amrap' && block.mode === 'max-reps-sets';
-  const metric = summary?.amount?.kind ?? (isUntimedOpenOutput ? 'reps' : undefined);
+  const isTimedOutput = block?.kind === 'amrap' && block.mode === 'max-output';
+  const metric = summary?.amount?.kind ?? (isUntimedOpenOutput ? 'reps' : isTimedOutput ? block.metric : undefined);
+  if (isTimedOutput && result && (result.exercises.length !== 1 || result.exercises[0]?.plannedExerciseId !== block.exercise.id)) {
+    reason('ambiguous-association', 'Timed maximum output requires exactly one correctly associated output attempt.');
+  }
   if (metric !== undefined) {
     if (expected.count !== undefined && (results.length < expected.count || results.length === 0)) {
       reason('missing-measurement', `required attempts are missing (${results.length} recorded, ${expected.count} required); missing is not zero.`);
@@ -185,6 +210,13 @@ export function analyzeGroup(session: WorkoutSession, blockId: string, target: E
     }
   }
 
+  const roundAnalysis = block?.kind === 'amrap' && block.mode === 'rounds' && validConfiguration
+    ? getAmrapRoundProgress(block, result?.exercises ?? [], result?.completedRounds) : undefined;
+  if (roundAnalysis?.issue) { reason(roundAnalysis.issue.code, roundAnalysis.issue.message); }
+  const roundTask = block?.kind === 'amrap' && block.mode === 'rounds'
+    ? block.tasks.find(task => task.exercise.id === target.exercise.id) : undefined;
+  const outputValue = isTimedOutput && results[0] ? measuredAmount(results[0], block.metric) : undefined;
+
   return {
     evidence: {
       sessionId: session.id, blockId, plannedExerciseId: target.exercise.id,
@@ -193,7 +225,14 @@ export function analyzeGroup(session: WorkoutSession, blockId: string, target: E
       allTargetsAchieved: metric !== undefined && !isUntimedOpenOutput &&
         !reasons.some(item => item.code === 'ambiguous-association' || item.code === 'missing-measurement' || item.code === 'invalid-measurement' || item.code === 'unsupported-attempt-count')
         ? summary?.achievement === 'Target achieved' : undefined,
-      completedRounds: result?.completedRounds, recordedDurationSeconds: result?.durationSeconds
+      completedRounds: result?.completedRounds, recordedDurationSeconds: result?.durationSeconds,
+      timing: block && isBlockTimingEvidence(result?.timing, block) ? result?.timing : undefined,
+      roundProgress: roundAnalysis?.progress,
+      taskTargetAchieved: roundTask ? results.some(entry => {
+        const value = measuredAmount(entry, roundTask.amount.kind);
+        return value !== undefined && value >= workAmountValue(roundTask.amount);
+      }) : undefined,
+      output: isTimedOutput && outputValue !== undefined ? { metric: block.metric, value: outputValue } : undefined
     },
     reasons
   };

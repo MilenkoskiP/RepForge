@@ -2,6 +2,7 @@ import type { RepForgeBackup } from './backup.service';
 import type { Workout, WorkoutBlock } from '../models/workout';
 import type { BlockResult, WorkoutSession } from '../models/session';
 import { isDifficultyRating } from './workout-summary';
+import { isBlockTimingEvidence } from './timed-workout-evidence';
 
 type DataObject = Record<string, unknown>;
 
@@ -432,7 +433,8 @@ function isSession(value: unknown): value is DataObject {
 
       const exercises = result['exercises'];
 
-      return Array.isArray(exercises) &&
+      return (result['timing'] === undefined || isBlockTimingEvidence(result['timing'], block as WorkoutBlock)) &&
+        Array.isArray(exercises) &&
         exercises.every(exercise =>
           isObject(exercise) &&
           typeof exercise['plannedExerciseId'] === 'string' &&
@@ -468,7 +470,8 @@ export function isRecordedBlockResult(
   const plannedIds = new Set(getPlannedExerciseIds(block));
   const exercises = value['exercises'];
 
-  return Array.isArray(exercises) && exercises.every(exercise =>
+  return (value['timing'] === undefined || isBlockTimingEvidence(value['timing'], block)) &&
+    Array.isArray(exercises) && exercises.every(exercise =>
     isObject(exercise) &&
     typeof exercise['plannedExerciseId'] === 'string' &&
     plannedIds.has(exercise['plannedExerciseId'])

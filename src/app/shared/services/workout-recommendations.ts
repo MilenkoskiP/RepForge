@@ -6,6 +6,7 @@ import type { WorkAmount, Workout, WorkoutBlock } from '../models/workout';
 import { isStoredWorkout } from './backup-validator';
 import { analyzeGroup, measuredAmount, workoutConfiguration } from './recommendation-comparison';
 import { amountText, summarizeBlock, type ExerciseSummary } from './workout-summary';
+import { compareAmrapRoundProgress, hasValidEmomStructure, workAmountValue } from './timed-workout-evidence';
 
 // Transparent application conventions, not validated training prescriptions.
 export const RECOMMENDATION_RULES = {
@@ -24,7 +25,8 @@ export const RECOMMENDATION_RULES = {
 
 function currentTarget(block: WorkoutBlock, summary: ExerciseSummary): RecommendationTarget {
   return {
-    description: summary.target, amount: summary.amount, requiredAttempts: summary.attempts,
+    description: summary.target, amount: summary.amount ?? (block.kind === 'amrap' && block.mode === 'rounds'
+      ? block.tasks.find(task => task.exercise.id === summary.exercise.id)?.amount : undefined), requiredAttempts: summary.attempts,
     sets: 'sets' in block ? block.sets : undefined,
     timeBoxSeconds: block.kind === 'amrap' && block.mode !== 'max-reps-sets' ? block.seconds : undefined,
     outputMetric: block.kind === 'amrap' && block.mode === 'max-output' ? block.metric : undefined
@@ -52,7 +54,7 @@ function amountValue(amount: WorkAmount): number {
 
 function evidenceText(evidence: RecommendationEvidence, amount?: WorkAmount): string {
   const actual = [...evidence.results].sort((a, b) => a.attempt - b.attempt).map(entry => {
-    const value = amount ? measuredAmount(entry, amount.kind) : entry.reps;
+    const value = amount ? measuredAmount(entry, amount.kind) : evidence.output?.value ?? entry.reps;
     return `attempt ${entry.attempt}: ${value === undefined ? 'unmeasured' : value}`;
   }).join(', ');
   return `${evidence.sessionId} (${evidence.finishedAt}): ${actual || 'no recorded attempts'}; exercise difficulty ${evidence.difficultyRating ?? 'unrated'}/10`;
@@ -64,7 +66,7 @@ interface Decision {
   readonly suggestedTarget?: SuggestedTarget;
 }
 
-function propose(block: WorkoutBlock, amount: WorkAmount | undefined, direction: 1 | -1, explanation: string): Decision {
+function propose(block: WorkoutBlock, amount: WorkAmount | undefined, direction: 1 | -1, explanation: string, exerciseId?: string): Decision {
   const outcome = direction === 1 ? 'increase' : 'reduce';
   if (amount) {
     const next = adjustAmount(amount, direction);
@@ -73,8 +75,24 @@ function propose(block: WorkoutBlock, amount: WorkAmount | undefined, direction:
     if ((amountValue(next) - amountValue(amount)) * direction <= 0 || !valid) {
       return { outcome: 'maintain', explanation: `${explanation} Maintain: the target cannot validly ${direction === 1 ? 'increase' : 'decrease'} further within the positive target bounds.` };
     }
+    if (block.kind === 'emom') {
+      const proposed = { ...block, minutePattern: block.minutePattern.map(minute => ({
+        ...minute, tasks: minute.tasks.map(task => task.exercise.id === exerciseId ? { ...task, amount: next } : task)
+      })) };
+      if (!hasValidEmomStructure(proposed)) {
+        return { outcome: 'maintain', explanation: `${explanation} Maintain: the proposed amount would exceed the EMOM 60-second structural limit. Keep the scheduled minute pattern unchanged.` };
+      }
+    }
     return { outcome, suggestedTarget: { kind: 'amount', amount: next },
       explanation: `${explanation} Suggested next target: ${amountText(next)} per required attempt; keep the remaining configuration unchanged.` };
+  }
+  if (block.kind === 'amrap' && block.mode === 'max-output') {
+    const seconds = Math.max(RECOMMENDATION_RULES.minimumTarget, block.seconds + direction * RECOMMENDATION_RULES.secondsStep);
+    if (!Number.isSafeInteger(seconds) || (seconds - block.seconds) * direction <= 0) {
+      return { outcome: 'maintain', explanation: `${explanation} Maintain: the time limit cannot validly change further within positive safe-integer bounds.` };
+    }
+    return { outcome, suggestedTarget: { kind: 'time-box', seconds },
+      explanation: `${explanation} Suggested next target: time limit ${seconds} seconds; keep maximum ${block.metric} output. Changing the time limit establishes a new comparison baseline.` };
   }
   if (block.kind === 'amrap' && block.mode === 'max-reps-sets') {
     const sets = Math.max(RECOMMENDATION_RULES.minimumTarget, block.sets + direction * RECOMMENDATION_RULES.setsStep);
@@ -91,7 +109,31 @@ function decide(block: WorkoutBlock, summary: ExerciseSummary, previous: Recomme
   const ratings = [previous.difficultyRating, latest.difficultyRating];
   const bothEasy = ratings.every(rating => rating !== undefined && rating <= RECOMMENDATION_RULES.easyMaximum);
   const bothHard = ratings.every(rating => rating !== undefined && rating >= RECOMMENDATION_RULES.hardMinimum);
-  const evidence = `Planned ${summary.role} target: ${summary.target}. ${evidenceText(previous, summary.amount)}. ${evidenceText(latest, summary.amount)}.`;
+  const selectedAmount = currentTarget(block, summary).amount;
+  const evidence = `Planned ${summary.role} target: ${summary.target}. ${evidenceText(previous, selectedAmount)}. ${evidenceText(latest, selectedAmount)}.`;
+
+  if (block.kind === 'amrap' && block.mode !== 'max-reps-sets') {
+    const rounds = block.mode === 'rounds';
+    const comparison = rounds && previous.roundProgress && latest.roundProgress
+      ? compareAmrapRoundProgress(previous.roundProgress, latest.roundProgress)
+      : previous.output && latest.output ? Math.sign(latest.output.value - previous.output.value) : undefined;
+    const progress = latest.roundProgress;
+    const positive = rounds ? progress !== undefined && (progress.fullRounds > 0 || progress.completedTasks > 0 ||
+      (progress.partialTask !== undefined && workAmountValue(progress.partialTask.amount) > 0)) : latest.output !== undefined && latest.output.value > 0;
+    const selectedAchieved = !rounds || (previous.taskTargetAchieved === true && latest.taskTargetAchieved === true);
+    const amount = rounds ? block.tasks.find(task => task.exercise.id === summary.exercise.id)?.amount : undefined;
+    const context = `${evidence} Both time windows and output completeness are user-reported. ${rounds
+      ? 'Ordered block progress is compared by full rounds, completed tasks and like-unit final partial output; it does not establish which exercise caused a change.'
+      : `Comparable maximum ${block.metric} output: ${previous.output?.value} to ${latest.output?.value}.`}`;
+    if (comparison !== undefined && comparison >= 0 && positive && bothEasy && selectedAchieved) {
+      return propose(block, amount, 1, `${context} Output was maintained or improved and both exercise ratings were 1–4.`, summary.exercise.id);
+    }
+    if (comparison !== undefined && comparison < 0 && bothHard) {
+      return propose(block, amount, -1, `${context} Output declined and both exercise ratings were 9–10.`, summary.exercise.id);
+    }
+    return { outcome: 'maintain', explanation: `${context} Maintain: output and exercise ratings do not jointly support an adjustment.${!selectedAchieved
+      ? ' This task was only partially achieved or unrecorded throughout at least one session; its per-round target cannot increase.' : ''}${!positive ? ' No positive latest output supports an increase.' : ''}` };
+  }
 
   if (block.kind === 'amrap' && block.mode === 'max-reps-sets') {
     const outputs = (entry: RecommendationEvidence): readonly number[] => [...entry.results]
@@ -122,10 +164,10 @@ function decide(block: WorkoutBlock, summary: ExerciseSummary, previous: Recomme
   const bothAchieved = previous.allTargetsAchieved === true && latest.allTargetsAchieved === true;
   const bothMissed = previous.allTargetsAchieved === false && latest.allTargetsAchieved === false;
   if (bothAchieved && bothEasy) {
-    return propose(block, summary.amount, 1, `${evidence} Both completed sessions achieved every required target and both ratings were 1–4.`);
+    return propose(block, summary.amount, 1, `${evidence} Both completed sessions achieved every required target and both ratings were 1–4.${block.kind === 'emom' ? ' Schedule adherence is user-reported; this proposal preserves the scheduled minute pattern and does not guarantee future execution will fit.' : ''}`, summary.exercise.id);
   }
   if (bothMissed && bothHard) {
-    return propose(block, summary.amount, -1, `${evidence} Both completed sessions had measured performance below at least one required target and both ratings were 9–10.`);
+    return propose(block, summary.amount, -1, `${evidence} Both completed sessions had measured performance below at least one required target and both ratings were 9–10.${block.kind === 'emom' ? ' Schedule adherence is user-reported; keep the scheduled minute pattern unchanged.' : ''}`, summary.exercise.id);
   }
   return { outcome: 'maintain', explanation: `${evidence} Maintain: ${bothAchieved
     ? 'both sessions achieved every required target, but the exercise ratings do not support an increase'
@@ -167,10 +209,9 @@ export function recommendWorkout(workout: Workout, sessions: readonly WorkoutSes
     const latest = analyses[0]?.evidence;
     const previous = analyses[1]?.evidence;
     const reasons = [...commonReasons, ...analyses.flatMap(analysis => analysis.reasons)];
-    if (block.kind === 'emom' || (block.kind === 'amrap' && block.mode !== 'max-reps-sets')) {
-      reasons.push({ code: 'unverified-timing', message: block.kind === 'emom'
-        ? 'EMOM recorded amounts do not verify completion within scheduled minutes. Reliable minute adherence is unavailable.'
-        : 'Reliable elapsed AMRAP execution time is unavailable. Planned time, session timestamps, completed status and the generic block duration field do not verify full-time execution; recorded rounds and incomplete task attempts cannot establish timed output.' });
+    if (block.kind === 'amrap' && block.mode === 'rounds' && previous?.roundProgress && latest?.roundProgress &&
+      compareAmrapRoundProgress(previous.roundProgress, latest.roundProgress) === undefined) {
+      reasons.push({ code: 'ambiguous-association', message: 'Final partial output does not describe the same ordered task and measurement unit.' });
     }
     const base = {
       workoutId: workout.id, workoutName: workout.name, blockId: block.id,

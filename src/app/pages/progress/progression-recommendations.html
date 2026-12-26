@@ -35,7 +35,7 @@
           <dl class="recommendation-targets">
             <div><dt>Current planned target</dt><dd>{{ card.currentTarget.description }}</dd></div>
             @if (card.suggestedTarget) {
-              <div><dt>Suggested target</dt><dd class="suggested-target">{{ suggestedTarget(card) }}</dd></div>
+              <div><dt>{{ card.suggestedTarget.kind === 'time-box' ? 'Suggested time limit' : 'Suggested target' }}</dt><dd class="suggested-target">{{ suggestedTarget(card) }}</dd></div>
             }
           </dl>
 
@@ -72,6 +72,9 @@
                   @if (evidence.completedRounds !== undefined) {
                     <p>Recorded completed rounds: {{ evidence.completedRounds }}</p>
                   }
+                  @if (evidence.timing; as timing) { <p class="timing-evidence">{{ timingEvidenceText(timing) }}</p> }
+                  @if (evidence.roundProgress; as progress) { <p class="round-progress">{{ roundProgressText(progress) }}</p> }
+                  @if (evidence.output; as output) { <p>Maximum {{ output.metric }} output: {{ output.value }}</p> }
                   }
                 } @else {
                   <p>No session available.</p>

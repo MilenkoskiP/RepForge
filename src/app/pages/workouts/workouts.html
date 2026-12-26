@@ -71,7 +71,7 @@
           <p>Review your recorded results. All feedback is optional.</p>
           <p>Target checks compare recorded amounts.</p>
           @if (hasEmom()) {
-            <p>EMOM timing is unverified.</p>
+            <p>EMOM timing is unverified by the app. You may report schedule adherence below.</p>
           }
           @if (hasAmrap()) {
             <p>AMRAP output targets are open.</p>
@@ -82,6 +82,13 @@
               <h5>Block {{ blockIndex + 1 }} · {{ getBlockLabel(summary.block) }}</h5>
               @if (summary.result?.completedRounds !== undefined) {
                 <p>Recorded rounds: {{ summary.result?.completedRounds }}</p>
+              }
+              @if (summary.result; as result) {
+                @if (recordedRoundProgressText(summary.block, result); as progress) { <p>{{ progress }}</p> }
+              }
+              @if (summary.result && (summary.block.kind === 'emom' || (summary.block.kind === 'amrap' && summary.block.mode !== 'max-reps-sets'))) {
+                <app-workout-timing-feedback [block]="summary.block" [controlId]="'block-timing-' + blockIndex"
+                  [draft]="timingDraft(summary.block.id)" (draftChange)="setTimingDraft(summary.block.id, $event)" />
               }
               @for (exercise of summary.exercises; track $index; let exerciseIndex = $index) {
                 <div class="feedback-exercise">
@@ -189,7 +196,7 @@
 
                   <strong>Recorded rounds</strong>
 
-                  <p>{{ currentAmrapRounds() }}</p>
+                  <p>{{ currentAmrapRounds() ?? 'Unavailable' }}</p>
 
                 </div>
 

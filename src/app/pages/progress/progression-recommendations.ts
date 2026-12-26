@@ -6,6 +6,7 @@ import { DataService } from '../../shared/services/data.service';
 import { CustomWorkoutService } from '../../shared/services/custom-workout.service';
 import { RecommendationService } from '../../shared/services/recommendation.service';
 import { amountText } from '../../shared/services/workout-summary';
+import { roundProgressText, timingEvidenceText } from '../../shared/services/timed-workout-evidence';
 
 @Component({
   selector: 'app-progression-recommendations',
@@ -16,6 +17,8 @@ import { amountText } from '../../shared/services/workout-summary';
 })
 export class ProgressionRecommendations {
   readonly exerciseId = input.required<string>();
+  protected readonly timingEvidenceText = timingEvidenceText;
+  protected readonly roundProgressText = roundProgressText;
 
   protected readonly recommendationService = inject(RecommendationService);
   private readonly data = inject(DataService);
@@ -60,7 +63,9 @@ export class ProgressionRecommendations {
         : this.withoutSessionReferences(recommendation.explanation, recommendation);
       const suggestionStart = text.indexOf(' Suggested next target:');
       if (suggestionStart >= 0) {
-        const baselineStart = text.indexOf(' Changing sets establishes a new comparison baseline.', suggestionStart);
+        const baselineStart = text.indexOf(' Changing sets establishes a new comparison baseline.', suggestionStart) >= 0
+          ? text.indexOf(' Changing sets establishes a new comparison baseline.', suggestionStart)
+          : text.indexOf(' Changing the time limit establishes a new comparison baseline.', suggestionStart);
         text = text.slice(0, suggestionStart) + (baselineStart >= 0 ? text.slice(baselineStart) : '');
       }
       text = text
@@ -77,6 +82,8 @@ export class ProgressionRecommendations {
           'both sessions measured zero repetitions, so an increase is not supported')
         .replace('Changing sets establishes a new comparison baseline.',
           'Changing the set count means building a new set of comparable sessions.')
+        .replace('Changing the time limit establishes a new comparison baseline.',
+          'Changing the time limit means building a new set of comparable sessions.')
         .replace(/^Maintain:\s*/, '');
       return [text.charAt(0).toUpperCase() + text.slice(1)];
     }
@@ -117,8 +124,8 @@ export class ProgressionRecommendations {
       case 'invalid-rating': return 'Exercise difficulty must be a whole number from 1 to 10.';
       case 'ambiguous-history': return 'Session dates or duplicate records prevent a reliable chronological comparison.';
       case 'unverified-timing': return recommendation.method === 'emom'
-        ? 'EMOM timing is unverified: recorded amounts do not show whether each minute was completed on time.'
-        : 'Elapsed AMRAP time is unverified, so its output cannot be compared reliably.';
+        ? 'EMOM timing is unverified: user-reported schedule adherence is missing. The app does not measure timing.'
+        : 'Elapsed AMRAP time is unverified: user-reported timing is missing, so its output cannot be compared reliably.';
       default: {
         const evidence = [recommendation.previous, recommendation.latest].find(item => item?.sessionId === reason.sessionId);
         const prefix = evidence ? `Session ${evidence.sessionId} (${evidence.finishedAt}): ` : '';
@@ -172,8 +179,10 @@ export class ProgressionRecommendations {
     const target = recommendation.suggestedTarget;
     if (!target) { return ''; }
     if (target.kind === 'sets') { return `${target.sets} sets · maximum repetitions per set`; }
+    if (target.kind === 'time-box') { return `${target.seconds} seconds · keep maximum ${recommendation.currentTarget.outputMetric} output`; }
     const suffix = recommendation.method === 'reps' || recommendation.method === 'hold' ? ' per set'
-      : recommendation.method === 'circuit' || recommendation.method === 'interval' ? ' per round' : '';
+      : recommendation.method === 'circuit' || recommendation.method === 'interval' ||
+        (recommendation.method === 'amrap' && recommendation.amrapMode === 'rounds') ? ' per round' : '';
     return amountText(target.amount) + suffix;
   }
 

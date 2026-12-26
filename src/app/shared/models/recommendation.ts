@@ -1,5 +1,6 @@
-import type { ExerciseResult, SessionStatus } from './session';
+import type { BlockTimingEvidence, ExerciseResult, SessionStatus } from './session';
 import type { OutputMetric, PlannedExercise, WorkAmount, WorkoutBlock } from './workout';
+import type { AmrapRoundProgress } from '../services/timed-workout-evidence';
 
 export type RecommendationOutcome = 'increase' | 'maintain' | 'reduce' | 'insufficient-information';
 export type ExerciseRole = 'work' | 'recovery';
@@ -9,7 +10,8 @@ export type RecommendationReasonCode =
   | 'ambiguous-history' | 'ambiguous-association' | 'missing-rating'
   | 'invalid-rating' | 'conflicting-ratings' | 'missing-measurement'
   | 'invalid-measurement' | 'unverified-timing' | 'invalid-configuration'
-  | 'unsupported-attempt-count';
+  | 'unsupported-attempt-count' | 'invalid-timing' | 'schedule-not-followed'
+  | 'time-box-mismatch' | 'incomplete-output';
 
 export interface RecommendationReason {
   readonly code: RecommendationReasonCode;
@@ -29,7 +31,8 @@ export interface RecommendationTarget {
 // A proposal changes one field only; it is never an instruction to save a workout.
 export type SuggestedTarget =
   | { readonly kind: 'amount'; readonly amount: WorkAmount }
-  | { readonly kind: 'sets'; readonly sets: number };
+  | { readonly kind: 'sets'; readonly sets: number }
+  | { readonly kind: 'time-box'; readonly seconds: number };
 
 export interface RecommendationEvidence {
   readonly sessionId: string;
@@ -47,6 +50,10 @@ export interface RecommendationEvidence {
   readonly completedRounds?: number;
   // Context only: the existing field does not verify timed execution/adherence.
   readonly recordedDurationSeconds?: number;
+  readonly timing?: BlockTimingEvidence;
+  readonly roundProgress?: AmrapRoundProgress;
+  readonly taskTargetAchieved?: boolean;
+  readonly output?: { readonly metric: OutputMetric; readonly value: number };
 }
 
 export interface ExerciseRecommendation {

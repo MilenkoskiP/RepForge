@@ -443,4 +443,59 @@ describe('Progress', () => {
     expect(why()).toContain('cannot validly decrease');
     expect(cards()[0].textContent).not.toContain('Suggested target');
   });
+
+  it('displays a distinct time-limit proposal, configured output units, timing source and baseline change', async () => {
+    const block: WorkoutBlock = { id: 'timed', kind: 'amrap', mode: 'max-output', seconds: 60, metric: 'distance', exercise: repsBlock.exercise };
+    const workout = workoutFixture([block]);
+    workouts.set([workout]);
+    await render(sessionsFor(workout, 3, 10, [{ blockId: block.id,
+      timing: { kind: 'amrap', source: 'user-reported', elapsedSeconds: 60, outputComplete: true },
+      exercises: [{ plannedExerciseId: repsBlock.exercise.id, attempt: 1, distanceMeters: 12.5, difficultyRating: 3 }]
+    }]));
+    const card = cards()[0];
+    expect(card.dataset['outcome']).toBe('increase');
+    expect(card.textContent).toContain('Suggested time limit');
+    expect(card.querySelector('.suggested-target')?.textContent).toBe('65 seconds · keep maximum distance output');
+    expect(card.querySelectorAll('.timing-evidence')).toHaveLength(2);
+    expect(card.textContent).toContain('User-reported timing: 60 seconds');
+    expect(card.textContent).toContain('Maximum distance output: 12.5');
+    expect(why()).toContain('Changing the time limit means building a new set of comparable sessions');
+    expect(why()).not.toContain('Suggested next target');
+    expect(card.textContent).not.toContain('unmeasured');
+  });
+
+  it('shows full rounds, completed tasks and final partial output while keeping AMRAP targets open', async () => {
+    const block: WorkoutBlock = { id: 'rounds', kind: 'amrap', mode: 'rounds', seconds: 60, tasks: [
+      { exercise: repsBlock.exercise, amount: { kind: 'reps', reps: 5 } },
+      { exercise: { id: 'hold', exerciseId: 'other-move' }, amount: { kind: 'time', seconds: 20 } }
+    ] };
+    const workout = workoutFixture([block]);
+    workouts.set([workout]);
+    await render(sessionsFor(workout, 3, 5, [{ blockId: block.id, completedRounds: 0,
+      timing: { kind: 'amrap', source: 'user-reported', elapsedSeconds: 60, outputComplete: true },
+      exercises: [{ plannedExerciseId: repsBlock.exercise.id, attempt: 1, reps: 5, difficultyRating: 3 },
+        { plannedExerciseId: 'hold', attempt: 2, seconds: 8, difficultyRating: 3 }]
+    }]));
+    const selector = root().querySelector<HTMLSelectElement>('#performance-exercise')!;
+    selector.value = 'test-push';
+    selector.dispatchEvent(new Event('change'));
+    await update();
+    expect(cards()[0].dataset['outcome']).toBe('increase');
+    expect(cards()[0].textContent).toContain('6 reps per round');
+    expect(cards()[0].querySelector('.round-progress')?.textContent).toContain('Full rounds: 0; completed tasks in next round: 1; partial final task 2: 8 sec');
+  });
+
+  it('distinguishes a reported No from missing EMOM timing feedback', async () => {
+    const block: WorkoutBlock = { id: 'emom', kind: 'emom', minutes: 1, minutePattern: [{ tasks: [{ exercise: repsBlock.exercise, amount: { kind: 'reps', reps: 10 } }] }] };
+    const workout = workoutFixture([block]);
+    workouts.set([workout]);
+    await render(sessionsFor(workout, 3, 10, [{ blockId: block.id,
+      timing: { kind: 'emom', source: 'user-reported', allScheduledMinutesFollowed: false },
+      exercises: [{ plannedExerciseId: repsBlock.exercise.id, attempt: 1, reps: 10, difficultyRating: 3 }]
+    }]));
+    expect(cards()[0].dataset['outcome']).toBe('insufficient-information');
+    expect(cards()[0].textContent).toContain('all scheduled minutes followed — No');
+    expect(why()).toContain('scheduled minutes were not all followed');
+    expect(why()).not.toContain('missing');
+  });
 });

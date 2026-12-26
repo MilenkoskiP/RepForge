@@ -7,6 +7,7 @@ import type {
   SessionFeedback
 } from '../models/session';
 import { hasRecordedPerformance, isDifficultyRating, summarizeBlock } from './workout-summary';
+import { isBlockTimingEvidence } from './timed-workout-evidence';
 
 interface ActiveSession {
   readonly id: string;
@@ -119,6 +120,18 @@ export class SessionService {
     }
 
     const exerciseFeedback = feedback.exercises ?? [];
+    const timingFeedback = feedback.blockTiming ?? [];
+    const validTiming = new Set(timingFeedback.map(entry => entry.blockId)).size === timingFeedback.length &&
+      timingFeedback.every(entry => {
+        const block = session.plannedWorkout.blocks.find(item => item.id === entry.blockId);
+        return block !== undefined && session.results.some(result => result.blockId === entry.blockId) &&
+          (block.kind === 'emom' || (block.kind === 'amrap' && block.mode !== 'max-reps-sets')) &&
+          (entry.timing === undefined || isBlockTimingEvidence(entry.timing, block));
+      });
+    if (!validTiming) {
+      this.errorState.set('Timing feedback must be a valid user-reported value for a unique recorded EMOM or timed AMRAP block.');
+      return null;
+    }
     const keys = exerciseFeedback.map(entry => JSON.stringify([entry.blockId, entry.plannedExerciseId]));
     const validFeedback =
       (feedback.difficultyRating === undefined || isDifficultyRating(feedback.difficultyRating)) &&
@@ -137,15 +150,21 @@ export class SessionService {
       return null;
     }
 
-    const results = session.results.map(block => ({
-      ...block,
-      exercises: block.exercises.map(result => {
-        const entry = exerciseFeedback.find(item => item.blockId === block.blockId && item.plannedExerciseId === result.plannedExerciseId);
-        if (!entry || !hasRecordedPerformance(result)) { return result; }
-        const { difficultyRating: previousRating, ...performance } = result;
-        return entry.difficultyRating === undefined ? performance : { ...performance, difficultyRating: entry.difficultyRating };
-      })
-    }));
+    const results = session.results.map(block => {
+      const entry = timingFeedback.find(item => item.blockId === block.blockId);
+      const { timing: previousTiming, ...recordedBlock } = block;
+      const timing = entry ? entry.timing : previousTiming;
+      return {
+        ...recordedBlock,
+        ...(timing === undefined ? {} : { timing: structuredClone(timing) }),
+        exercises: block.exercises.map(result => {
+          const entry = exerciseFeedback.find(item => item.blockId === block.blockId && item.plannedExerciseId === result.plannedExerciseId);
+          if (!entry || !hasRecordedPerformance(result)) { return result; }
+          const { difficultyRating: previousRating, ...performance } = result;
+          return entry.difficultyRating === undefined ? performance : { ...performance, difficultyRating: entry.difficultyRating };
+        })
+      };
+    });
 
     const allBlocksCompleted =
       session.plannedWorkout.blocks.every(

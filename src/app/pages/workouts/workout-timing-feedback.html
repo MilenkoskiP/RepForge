@@ -1,0 +1,27 @@
+<fieldset>
+  <legend>User-reported timing (optional)</legend>
+  <p [id]="controlId() + '-help'">Report your own timing observations. RepForge does not measure or independently verify timing.</p>
+  @if (block().kind === 'emom') {
+    <label [for]="controlId()">Did you follow every scheduled minute?</label>
+    <p [id]="controlId() + '-schedule-help'">Yes means you followed scheduled minute starts and counted only work within its assigned minute. Planned amounts are checked separately.</p>
+    <select #scheduleInput [id]="controlId()" [value]="schedule()" (change)="setSchedule(scheduleInput.value)"
+      [attr.aria-describedby]="controlId() + '-help ' + controlId() + '-schedule-help'">
+      <option value="">Not reported</option>
+      <option value="true">Yes</option>
+      <option value="false">No</option>
+    </select>
+  } @else {
+    <label [for]="controlId()">Executed seconds (user-reported)</label>
+    <input #elapsed type="number" min="0" step="1" [id]="controlId()" [value]="amrapDraft().elapsedSeconds"
+      (input)="setAmrap(elapsed.value, amrapDraft().outputComplete)"
+      [attr.aria-invalid]="error() ? 'true' : null"
+      [attr.aria-describedby]="controlId() + '-help' + (error() ? ' ' + controlId() + '-error' : '')" />
+    <label class="output-confirmation" [for]="controlId() + '-complete'">
+      <input #complete type="checkbox" [id]="controlId() + '-complete'" [checked]="amrapDraft().outputComplete"
+        (change)="setAmrap(amrapDraft().elapsedSeconds, complete.checked)" />
+      Recorded output includes all work before the cutoff, including any partial final task.
+    </label>
+  }
+  @if (error(); as message) { <p class="timing-error" [id]="controlId() + '-error'" role="alert">{{ message }}</p> }
+  <button type="button" (click)="draftChange.emit(undefined)">Clear timing report</button>
+</fieldset>

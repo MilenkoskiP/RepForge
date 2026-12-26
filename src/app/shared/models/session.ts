@@ -3,6 +3,11 @@ import type { Workout } from './workout';
 export type Difficulty = 'easy' | 'moderate' | 'hard' | 'very-hard';
 export type SessionStatus = 'completed' | 'partial';
 
+// Optional reports supplied by the user; the app does not measure block timing.
+export type BlockTimingEvidence =
+  | { readonly kind: 'emom'; readonly source: 'user-reported'; readonly allScheduledMinutesFollowed: boolean }
+  | { readonly kind: 'amrap'; readonly source: 'user-reported'; readonly elapsedSeconds: number; readonly outputComplete: boolean };
+
 export interface ExerciseResult {
   readonly plannedExerciseId: string;
   readonly attempt: number;
@@ -19,6 +24,7 @@ export interface ExerciseResult {
 
 export interface BlockResult {
   readonly blockId: string;
+  readonly timing?: BlockTimingEvidence;
   readonly completedRounds?: number;
   readonly durationSeconds?: number;
   readonly exercises: readonly ExerciseResult[];
@@ -45,6 +51,13 @@ export interface ExerciseFeedback {
 
 export interface SessionFeedback {
   readonly exercises?: readonly ExerciseFeedback[];
+  readonly blockTiming?: readonly BlockTimingFeedback[];
   readonly difficultyRating?: number;
   readonly notes?: string;
+}
+
+export interface BlockTimingFeedback {
+  readonly blockId: string;
+  // An explicit feedback entry without timing clears a previous report.
+  readonly timing?: BlockTimingEvidence;
 }

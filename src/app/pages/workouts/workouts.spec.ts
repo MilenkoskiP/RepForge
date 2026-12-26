@@ -2,6 +2,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { Workouts } from './workouts';
 import { SessionService } from '../../shared/services/session.service';
 import { isolateStorage, repsBlock, workoutFixture } from '../../shared/services/service-test-helpers';
+import type { WorkoutBlock } from '../../shared/models/workout';
 
 describe('Workouts', () => {
   isolateStorage();
@@ -138,5 +139,112 @@ describe('Workouts', () => {
     expect(service.activeSession()).toBeNull();
     expect(service.sessions()).toEqual([]);
     expect(localStorage.getItem('repforge.sessions.v1')).toBeNull();
+  });
+
+  const timed: WorkoutBlock = { id: 'timed', kind: 'amrap', mode: 'rounds', seconds: 60, tasks: [
+    { exercise: { id: 'p', exerciseId: 'push-up' }, amount: { kind: 'reps', reps: 5 } },
+    { exercise: { id: 'h', exerciseId: 'plank' }, amount: { kind: 'time', seconds: 20 } }
+  ] };
+
+  function startTimedReview(): SessionService {
+    const service = TestBed.inject(SessionService);
+    service.startSession(workoutFixture([timed]));
+    service.recordBlockResult({ blockId: timed.id, exercises: [{ plannedExerciseId: 'p', attempt: 1, reps: 5 }] }, false);
+    vi.spyOn(window, 'confirm').mockReturnValue(true);
+    fixture.detectChanges();
+    clickText('Finish Partial Workout');
+    return service;
+  }
+
+  it('keeps optional timing empty, retains it on unchanged return and failed save, then saves its source', () => {
+    const service = startTimedReview();
+    expect(element<HTMLInputElement>('#block-timing-0').value).toBe('');
+    expect(element<HTMLInputElement>('#block-timing-0-complete').checked).toBe(false);
+    enter('#block-timing-0', '60');
+    element<HTMLInputElement>('#block-timing-0-complete').click();
+    fixture.detectChanges();
+    clickText('Return to workout');
+    clickText('Finish Partial Workout');
+    expect(element<HTMLInputElement>('#block-timing-0').value).toBe('60');
+    const write = vi.spyOn(localStorage, 'setItem').mockImplementation(() => { throw new Error('Full'); });
+    clickText('Save Partial Workout');
+    expect(element<HTMLInputElement>('#block-timing-0').value).toBe('60');
+    write.mockRestore();
+    clickText('Save Partial Workout');
+    expect(service.sessions()[0].results[0].timing).toEqual({ kind: 'amrap', source: 'user-reported', elapsedSeconds: 60, outputComplete: true });
+  });
+
+  it('invalidates only changed block timing and requires reconfirmation after recording more output', () => {
+    const service = startTimedReview();
+    enter('#block-timing-0', '60');
+    element<HTMLInputElement>('#block-timing-0-complete').click();
+    fixture.detectChanges();
+    clickText('Return to workout');
+    enter('#actual-performance', '8');
+    clickText('Record Performance');
+    clickText('Finish Partial Workout');
+    expect(element<HTMLInputElement>('#block-timing-0').value).toBe('');
+    expect(element<HTMLInputElement>('#block-timing-0-complete').checked).toBe(false);
+    clickText('Save Partial Workout');
+    expect(service.sessions()[0].results[0].timing).toBeUndefined();
+    expect(service.sessions()[0].results[0].completedRounds).toBe(0);
+  });
+
+  it('prevents a supplied invalid report from saving and clearing it restores optional saving', () => {
+    const service = startTimedReview();
+    element<HTMLInputElement>('#block-timing-0-complete').click();
+    fixture.detectChanges();
+    // Dispatch the form event to exercise the parent guard as well as native validity.
+    element('form.workout-feedback').dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
+    fixture.detectChanges();
+    expect(service.sessions()).toEqual([]);
+    expect(element('[role="alert"]').textContent).toContain('Enter the executed seconds');
+    clickText('Clear timing report');
+    clickText('Save Partial Workout');
+    expect(service.sessions()[0].results[0].timing).toBeUndefined();
+  });
+
+  it('preserves an unaffected block report when another block changes', () => {
+    const service = TestBed.inject(SessionService);
+    const other = { ...timed, id: 'other-timed' };
+    service.startSession(workoutFixture([timed, other]));
+    for (const block of [timed, other]) {
+      service.recordBlockResult({ blockId: block.id, exercises: [{ plannedExerciseId: 'p', attempt: 1, reps: 5 }] }, false);
+    }
+    vi.spyOn(window, 'confirm').mockReturnValue(true);
+    fixture.detectChanges();
+    clickText('Finish Partial Workout');
+    for (const index of [0, 1]) {
+      enter(`#block-timing-${index}`, '60');
+      element<HTMLInputElement>(`#block-timing-${index}-complete`).click();
+      fixture.detectChanges();
+    }
+    clickText('Return to workout');
+    enter('#actual-performance', '8'); clickText('Record Performance');
+    clickText('Finish Partial Workout');
+    expect(element<HTMLInputElement>('#block-timing-0').value).toBe('');
+    expect(element<HTMLInputElement>('#block-timing-1').value).toBe('60');
+    expect(element<HTMLInputElement>('#block-timing-1-complete').checked).toBe(true);
+    clickText('Save Partial Workout');
+    expect(service.sessions()[0].results.find(result => result.blockId === timed.id)?.timing).toBeUndefined();
+    expect(service.sessions()[0].results.find(result => result.blockId === other.id)?.timing).toMatchObject({ elapsedSeconds: 60, outputComplete: true });
+  });
+
+  it('records a short final task as partial progress and never as a full round', () => {
+    const service = TestBed.inject(SessionService);
+    service.startSession(workoutFixture([timed]));
+    vi.spyOn(window, 'confirm').mockReturnValue(true);
+    fixture.detectChanges();
+    enter('#actual-performance', '5'); clickText('Record Performance');
+    enter('#actual-performance', '8'); clickText('Record Performance');
+    expect(service.activeSession()?.results[0].completedRounds).toBe(0);
+    enter('#actual-performance', '5'); clickText('Record Performance');
+    expect(service.activeSession()?.results[0].exercises).toHaveLength(2);
+    expect(element('[role="alert"]').textContent).toContain('under-target round task');
+    clickText('Finish AMRAP');
+    clickText('Finish Workout');
+    clickText('Save Workout');
+    expect(service.sessions()[0].status).toBe('completed');
+    expect(service.sessions()[0].results[0].completedRounds).toBe(0);
   });
 });

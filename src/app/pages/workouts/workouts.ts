@@ -13,6 +13,8 @@ import { CustomWorkoutService } from '../../shared/services/custom-workout.servi
 import { SessionService } from '../../shared/services/session.service';
 import { WorkoutBuilder } from './workout-builder/workout-builder';
 import { DifficultyRating } from './difficulty-rating';
+import { WorkoutTimingFeedback, timingDraftError, timingFromDraft, type TimingFeedbackDraft } from './workout-timing-feedback';
+import { getAmrapRoundProgress, recordedRoundProgressText } from '../../shared/services/timed-workout-evidence';
 import { summarizeBlock } from '../../shared/services/workout-summary';
 
 import type {
@@ -26,7 +28,8 @@ import type {
 
 import type {
   ExerciseResult,
-  ExerciseFeedback
+  ExerciseFeedback,
+  BlockTimingFeedback
 } from '../../shared/models/session';
 
 type RecordingMetric =
@@ -66,11 +69,12 @@ interface IntervalRecordingStep {
 
 @Component({
   selector: 'app-workouts',
-  imports: [WorkoutBuilder, DifficultyRating, FormsModule],
+  imports: [WorkoutBuilder, DifficultyRating, WorkoutTimingFeedback, FormsModule],
   templateUrl: './workouts.html',
   styleUrl: './workouts.css'
 })
 export class Workouts {
+  protected readonly recordedRoundProgressText = recordedRoundProgressText;
   private readonly sessionSection = viewChild<ElementRef<HTMLElement>>('sessionSection');
 
   private focusSessionControl(selector: string): void {
@@ -97,6 +101,23 @@ export class Workouts {
   protected readonly sessionSuccessMessage = signal('');
   protected readonly reviewingFeedback = signal(false);
   protected readonly exerciseFeedback = signal<readonly ExerciseFeedback[]>([]);
+  private readonly timingFeedback = signal<readonly {
+    readonly blockId: string; readonly draft: TimingFeedbackDraft; readonly performance: string;
+  }[]>([]);
+
+  protected timingDraft(blockId: string): TimingFeedbackDraft | undefined {
+    const result = this.sessionService.activeSession()?.results.find(item => item.blockId === blockId);
+    const entry = this.timingFeedback().find(item => item.blockId === blockId);
+    return entry?.performance === JSON.stringify(result) ? entry?.draft : undefined;
+  }
+
+  protected setTimingDraft(blockId: string, draft: TimingFeedbackDraft | undefined): void {
+    const result = this.sessionService.activeSession()?.results.find(item => item.blockId === blockId);
+    this.timingFeedback.update(entries => [
+      ...entries.filter(item => item.blockId !== blockId),
+      ...(draft && result ? [{ blockId, draft, performance: JSON.stringify(result) }] : [])
+    ]);
+  }
   protected readonly overallDifficulty = signal<number | undefined>(undefined);
   protected readonly feedbackNotes = signal('');
   protected readonly workoutSummary = computed(() => {
@@ -145,6 +166,7 @@ export class Workouts {
   private resetFeedback(): void {
     this.reviewingFeedback.set(false);
     this.exerciseFeedback.set([]);
+    this.timingFeedback.set([]);
     this.overallDifficulty.set(undefined);
     this.feedbackNotes.set('');
   }
@@ -221,10 +243,7 @@ export class Workouts {
       return 0;
     }
 
-    return Math.floor(
-      this.currentBlockResults().length /
-      block.tasks.length
-    );
+    return getAmrapRoundProgress(block, this.currentBlockResults()).progress?.fullRounds;
   });
 
   protected readonly sessionProgress = computed(() => {
@@ -528,10 +547,7 @@ export class Workouts {
           task,
           `Round ${round} · Exercise ${exerciseIndex + 1} of ${block.tasks.length}`,
           {
-            timeLimitSeconds: block.seconds,
-            completedRounds: Math.floor(
-              (index + 1) / block.tasks.length
-            )
+            timeLimitSeconds: block.seconds
           }
         );
       }
@@ -803,11 +819,19 @@ export class Workouts {
       result
     ];
 
+    const roundProgress = block.kind === 'amrap' && block.mode === 'rounds'
+      ? getAmrapRoundProgress(block, exercises) : undefined;
+    if (roundProgress?.issue) {
+      this.sessionErrorMessage.set(roundProgress.issue.message + ' Finish the AMRAP block after recording its final partial task.');
+      return;
+    }
+
     const recorded =
       this.sessionService.recordBlockResult(
         {
           blockId: block.id,
           exercises,
+          ...(roundProgress?.progress ? { completedRounds: roundProgress.progress.fullRounds } : {}),
           ...(recording.completedRounds !== undefined
             ? {
                 completedRounds:
@@ -827,6 +851,7 @@ export class Workouts {
     }
 
     input.value = '';
+    this.setTimingDraft(block.id, undefined);
 
     if (secondaryInput) {
       secondaryInput.value = '';
@@ -857,11 +882,17 @@ export class Workouts {
       return;
     }
 
+    const progress = getAmrapRoundProgress(block, this.currentBlockResults());
+    if (progress.issue) {
+      this.sessionErrorMessage.set(progress.issue.message);
+      return;
+    }
+
     const recorded =
       this.sessionService.recordBlockResult(
         {
           blockId: block.id,
-          completedRounds: this.currentAmrapRounds(),
+          completedRounds: progress.progress.fullRounds,
           exercises: this.currentBlockResults()
         },
         true
@@ -943,8 +974,17 @@ export class Workouts {
 
   protected saveWorkoutFeedback(): void {
     this.sessionErrorMessage.set('');
+    const blockTiming: BlockTimingFeedback[] = [];
+    for (const { block, result } of this.workoutSummary()) {
+      if (!result || !(block.kind === 'emom' || (block.kind === 'amrap' && block.mode !== 'max-reps-sets'))) { continue; }
+      const draft = this.timingDraft(block.id);
+      const error = timingDraftError(draft);
+      if (error) { this.sessionErrorMessage.set(error); return; }
+      blockTiming.push({ blockId: block.id, timing: timingFromDraft(draft) });
+    }
     const finishedSession = this.sessionService.finishSession({
       exercises: this.exerciseFeedback(),
+      blockTiming,
       difficultyRating: this.overallDifficulty(),
       notes: this.feedbackNotes()
     });

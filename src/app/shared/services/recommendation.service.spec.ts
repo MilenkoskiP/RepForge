@@ -60,6 +60,34 @@ describe('RecommendationService', () => {
     } finally { vi.useRealTimers(); }
   });
 
+  it('reacts to real timed saves, preserves reports and never persists recommendations', () => {
+    vi.useFakeTimers();
+    try {
+      const block: WorkoutBlock = { id: 'timed', kind: 'amrap', mode: 'max-output', seconds: 60, metric: 'reps', exercise: repsBlock.exercise };
+      const workout = workoutFixture([block]);
+      const { service, data, http, history } = create();
+      load(data, http, [workout]);
+      const writes = vi.spyOn(localStorage, 'setItem');
+      for (const day of [1, 2]) {
+        vi.setSystemTime(new Date(`2026-12-0${day}T10:00:00Z`));
+        history.startSession(workout);
+        history.recordBlockResult({ blockId: block.id, exercises: [{ plannedExerciseId: repsBlock.exercise.id, attempt: 1, reps: 20 + day }] }, true);
+        history.finishSession({
+          exercises: [{ blockId: block.id, plannedExerciseId: repsBlock.exercise.id, difficultyRating: 3 }],
+          blockTiming: [{ blockId: block.id, timing: { kind: 'amrap', source: 'user-reported', elapsedSeconds: 60, outputComplete: true } }]
+        });
+      }
+      expect(service.forWorkout(workout.id)[0].suggestedTarget).toEqual({ kind: 'time-box', seconds: 65 });
+      expect(writes.mock.calls.map(call => call[0])).toEqual(['repforge.sessions.v1', 'repforge.sessions.v1']);
+      vi.setSystemTime(new Date('2026-12-03T10:00:00Z'));
+      history.startSession(workout);
+      history.recordBlockResult({ blockId: block.id, exercises: [{ plannedExerciseId: repsBlock.exercise.id, attempt: 1, reps: 30, difficultyRating: 3 }] }, true);
+      history.finishSession();
+      expect(service.forWorkout(workout.id)[0].outcome).toBe('insufficient-information');
+      expect(service.forWorkout(workout.id)[0].reasons.map(reason => reason.code)).toContain('unverified-timing');
+    } finally { vi.useRealTimers(); }
+  });
+
   it('recomputes after custom workout edits/deletion and leaves historical snapshots untouched', () => {
     const workout = workoutFixture();
     const sessions = [1, 2].map(day => sessionFixture({
