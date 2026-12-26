@@ -212,10 +212,6 @@ export class Workouts {
     }
   );
 
-  protected readonly currentSetNumber = computed(() =>
-    this.currentBlockResults().length + 1
-  );
-
   protected readonly currentRecording = computed(
     (): RecordingStep | null => {
       const block = this.currentBlock();
@@ -751,12 +747,6 @@ export class Workouts {
       Number.isSafeInteger(input.valueAsNumber) &&
       input.valueAsNumber >= 0
     );
-  }
-
-  protected recordCurrentSet(
-    input: HTMLInputElement
-  ): void {
-    this.recordCurrentPerformance(input);
   }
 
   protected recordCurrentPerformance(
