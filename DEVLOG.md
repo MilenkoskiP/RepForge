@@ -1621,3 +1621,196 @@ The latest written feedback, supplied by me in the development conversation, was
 - Split the oversized workout builder into focused Angular components.
 - Preserve existing workout creation, editing, validation and recording behaviour.
 - Complete final regression testing, documentation and university submission preparation.
+
+## December 26, 2026 — Workout Builder Component Refactoring
+
+### Development Objective
+
+- Addressed the professor's request to split the oversized workout builder.
+- Improved code organization, maintainability and separation of responsibilities.
+- Preserved existing application functionality and workout recording behaviour.
+
+### Workout Builder Refactoring
+
+- Separated the original WorkoutBuilder into eight focused standalone Angular components:
+  - ExercisePicker.
+  - ExerciseTaskEditor.
+  - SimpleBlockEditor.
+  - EmomBlockEditor.
+  - AmrapBlockEditor.
+  - IntervalBlockEditor.
+  - CircuitBlockEditor.
+  - WorkoutBlockPreview.
+- Retained workout metadata, editing state, draft ownership, block ordering and persistence in the parent component.
+- Extracted reusable draft types, validation helpers and shared component styles.
+- Preserved unfinished workout configurations across training method switches.
+- Preserved exercise compatibility, validation, saving, cancellation and storage failure recovery.
+- Kept existing workout and exercise identities unchanged.
+
+### Component Size Improvements
+
+- Parent TypeScript: 1,367 to 213 lines (84.4% reduction).
+- Parent HTML: 1,668 to 217 lines (87.0% reduction).
+- Parent CSS: 493 to 110 lines (77.7% reduction).
+- Total builder TypeScript increased slightly from 1,367 to 1,378 lines because of typed component contracts.
+- The refactoring reduced individual component complexity rather than simply relocating the original monolithic component.
+
+The final audit independently recounted physical lines from `b4c18e4` and the current files. The complete production builder subtree is 1,378 TypeScript, 1,260 HTML and 530 CSS lines, excluding specifications and the test helper.
+
+| Component | Responsibility |
+| --- | --- |
+| WorkoutBuilder | Owns metadata, edit identity, method drafts, block order and save/cancel/service calls. |
+| ExercisePicker | Search, compatible options, selection, keyboard navigation and accessible combobox interaction. |
+| ExerciseTaskEditor | Shared exercise/target entry and immutable typed draft changes. |
+| SimpleBlockEditor | Repetition, hold and duration configuration, validation and block creation. |
+| EmomBlockEditor | Ordered minute patterns, task composition and individual/combined timed-work limits. |
+| AmrapBlockEditor | Three AMRAP modes, round tasks, open output and time/set/rest validation. |
+| IntervalBlockEditor | Work stations, secondary scores, passive/active recovery and pending-station validation. |
+| CircuitBlockEditor | Ordered tasks, rounds and exercise/round rest. |
+| WorkoutBlockPreview | Displays an existing block and emits removal requests without rebuilding its data. |
+
+### University Course Alignment
+
+- Applied standalone Angular component composition.
+- Used typed inputs and outputs for communication between parent and child components.
+- Used signals and computed values for draft state and derived information.
+- Applied strict TypeScript types, readonly inputs, pure functions and immutable updates.
+- Preserved existing dependency injection and service responsibilities.
+- Avoided additional dependencies, unnecessary frameworks and new storage architecture.
+
+### Personal Manual Verification
+
+- Created a synthetic workout named Demo Builder Refactor.
+- Verified that an unfinished EMOM pattern remained intact after switching to AMRAP and back.
+- Successfully constructed a mixed workout containing all seven training methods:
+  - Repetitions.
+  - EMOM.
+  - Isometric hold.
+  - AMRAP maximum rounds.
+  - Interval training.
+  - Circuit training.
+  - Duration training.
+- Verified saving, page reload and reopening the workout for editing.
+- Successfully recorded and saved all seven workout blocks.
+- Confirmed that Workout History displayed the session as Completed, with seven planned and seven recorded blocks.
+
+These creation, saving, editing, reloading and recording checks were personally performed by the student and reported before the final audit. Codex's separate browser workflow used an isolated synthetic ten-block workout; it was not the student's seven-block personal verification.
+
+### Automated and Browser Verification
+
+- Preserved all 474 existing automated tests and added 76 regression tests.
+- All 550 automated tests passed across 35 test files.
+- Both TypeScript checks passed.
+- Production build passed without budget warnings.
+- Git whitespace checks passed.
+- Codex completed 137 comprehensive browser assertions and 46 supplemental assertions, with zero uncaught runtime exceptions.
+- Isolated browser verification covered both themes, desktop and mobile viewports, workout creation, editing, recording and continued timed recommendation behaviour.
+- Personally reran the automated tests, TypeScript checks, production build and Git whitespace check successfully.
+
+The 76 additions are accounted for across ten new specification files:
+
+| Specification | New tests | Main boundaries covered |
+| --- | ---: | --- |
+| WorkoutBuilder | 21 | Mixed methods, inactive drafts, editing/identity preservation, cancellation, failed storage and retry. |
+| SimpleBlockEditor | 9 | Repetitions, holds and duration; exercise compatibility and invalid numeric targets/rest. |
+| EmomBlockEditor | 6 | Minute patterns, empty/invalid configurations and the 60-second timed-work bounds. |
+| AmrapBlockEditor | 5 | All three modes, unfinished round tasks, open output and numeric validation. |
+| IntervalBlockEditor | 3 | Passive/active recovery, station composition and incomplete-station rejection. |
+| CircuitBlockEditor | 5 | Task order/removal, rounds and valid zero/invalid rest. |
+| Builder helpers | 14 | Pure task construction, normalization, compatibility, numeric guards and formatting. |
+| ExercisePicker | 3 | Search/reset, selection and keyboard/ARIA contracts. |
+| ExerciseTaskEditor | 1 | Typed immutable task-entry updates and target compatibility. |
+| WorkoutBlockPreview | 9 | Method previews, removal identity and preservation of imported variants/metadata. |
+| **Total** | **76** | Existing 474 tests retained; final total 550. |
+
+The recorded Codex browser runs passed 137 comprehensive assertions and 46 supplemental assertions, each with zero uncaught runtime exceptions. The supplemental run repeated parts of the workflow; these counts are not presented as 183 distinct cases. Checks included real UI recording, timing recommendations, JSON export/import, keyboard interaction, both themes and 390/1280-pixel layouts. Forty-eight appearance comparisons and ten inspected screenshots are recorded in the private implementation review. No new Chrome browser run was performed during the final documentation audit.
+
+### Difficulties and Corrections
+
+- Corrected Angular template type narrowing using a stable local template value.
+- Corrected retained exercise search text after method switching.
+- Addressed asynchronous ngModel initialization in regression tests.
+- Corrected minor styling differences introduced by component style encapsulation.
+- Verified the final appearance against the previous implementation.
+- Preserved existing recommendation calculations, storage formats and application behaviour.
+- Compilation also caught a temporary extraction-script pattern that incorrectly matched `===`; the editor was corrected before acceptance.
+- A new invalid-rest fixture initially included valid zero; the fixture was corrected while retaining successful zero-rest coverage.
+- The earlier expanded refactor test run had 549 passes and one asynchronous assertion failure. Waiting for ngModel initialization corrected that test; this is separate from the final-audit stress timeout below.
+
+### Known Limitations
+
+- Unfinished drafts remain memory-only and are not preserved after a page reload.
+- The lazy Workouts bundle increased from 153.41 kB to 203.24 kB in raw size due to component separation and scoped styles.
+- The production build remains within its configured budgets.
+- Browser verification used Chrome with synthetic desktop and mobile viewports rather than physical devices.
+
+### Final Requirements Review and Documentation
+
+- Revisited all 40 university requirements and all 31 proposal commitments from the December 24 audit using current source, the original guidelines, both proposal documents, available course notes and the December 23–26 private reviews.
+- Verified today's workouts, recent activity, exercise-specific history, conditional EMOM/timed AMRAP recommendations and the completed builder separation.
+- Replaced the outdated README with implemented features, verified student/repository/live links, architecture, commands, data/backup behavior, limitations and an explicit ChatGPT/Codex disclosure.
+- At the requirements-audit stage, read-only HTTP checks found the public homepage and tested deep links reachable, with all four hosted datasets matching local JSON. The checked deployment predated the final local refactoring; publication still required a separate release check at that stage.
+- Documented the mandatory lazy-route loading/failure recovery gap and two unused recording members for approval before source changes; the approved corrections are recorded below. Structured weight/load support and `/workouts/:id` remain unresolved original-proposal commitments; no revised-scope approval was invented.
+- Reassessed the smaller backup, ambiguous-summary, empty-catalog Planner and optional XLSX findings without implementing unrelated functionality.
+- Clarified an earlier December 18 reference to preserved timers: automatic workout timers were not implemented; planned durations and manual recording are present.
+- Prepared the December 27 checklist from the actual guidelines: repository, deployed URL, README and DEVLOG, final deployed-code correspondence and hosting through grading. A separate required PDF, slide deck, ZIP, submission form or portal link could not be verified from the available instructions.
+- Appended the full matrices, findings, validation and proposed commit groups to the existing ignored December 26 review. No additional private report was created.
+
+### Final Validation Rerun by Codex
+
+- `npm.cmd test -- --watch=false`: the first audit run had 549 passes and one 15-second timeout in the 120-task circuit stress case. The unchanged complete rerun passed **550/550 tests across 35/35 files** in **18.18 seconds**. No test, rule or timeout was changed. The observed timing variability remains a limitation of the wide synthetic case.
+- Application and test TypeScript checks both exited 0 without diagnostics using `node node_modules/typescript/bin/tsc --noEmit -p` with their respective configurations.
+- `npm.cmd run build`: passed with normal directory access after an initial sandbox directory-access failure. Build generation took 6.868 seconds, with no budget warnings; initial size was 323.16 kB raw / 86.58 kB estimated transfer, and lazy Workouts was 203.24 kB / 31.54 kB.
+- Git whitespace checks passed after documentation completion for tracked changes, all 33 untracked builder files and the ignored December 26 review; no whitespace errors were found.
+- Reviewed all 111 currently tracked files and public data for obvious credentials, personal session archives, private reviews and generated artifacts. None were identified by the targeted inspection; this was not a forensic historical-secret scan or a new dependency-vulnerability audit.
+- Verified that `/tmp` remains ignored and no file under it is currently tracked. Preserved production source, tests, recommendations, personal records, storage formats and dependencies throughout this audit.
+
+### AI Assistance
+
+- Used ChatGPT to review the professor's feedback, evaluate the refactoring plan and guide personal verification.
+- Used Codex to implement component extraction, regression tests and isolated browser verification.
+- Personally tested the refactored workout builder and independently executed the final automated checks.
+- Reviewed the implementation report and documented actual difficulties, corrections and limitations.
+- Codex performed the final requirements/source review, documentation drafting, automated validation and read-only deployment checks described above. The student's personal checks and earlier independent validation remain separately attributed; the student did not personally execute Codex's isolated browser harness.
+- Final documentation remains subject to the student's review and understanding. No claim is made that the student personally authored every line of code.
+
+### Final Approved Reliability Corrections
+
+- Following personal review of the audit, the student approved only lazy-navigation recovery (M01), removal of the two unused recording members (M02), and validation of exported backups (D02).
+- Added root navigation signals driven by Angular Router events, with automatic subscription cleanup. Loading is announced separately from catalog loading, and the existing routed component stays mounted during a failed lazy download.
+- Added a readable alert and keyboard-accessible recovery. Continue on current page preserves the mounted form and returns focus to main content; a failed initial visit offers Open Dashboard. No recovery action reloads the application or clears storage.
+- Clear navigation state on successful completion, cancellation, skipped same-page navigation and redirects. Router configuration resolves failed navigation promises to false while the existing NavigationError event supplies the visible message.
+- Reconfirmed that `currentSetNumber` and `recordCurrentSet` had no source/template/test callers, then removed exactly those two declarations. Working recording calculations, controls and persistence were preserved.
+- Changed `BackupService.createBackup()` to validate the assembled version 1 envelope using the existing validator before any download is created. Settings displays the validator's readable error. Invalid stored data is preserved without deletion, repair, migration or overwrite.
+- Preserved the workout builder refactoring, recommendation rules, models, storage keys/formats, import compatibility, catalogs, dependencies and AGENTS.md. Weight tracking, extra routes, timers, notifications, calendars and other audit findings were not implemented.
+
+### Final Reliability Regression and Browser Verification
+
+- Retained all 550 existing tests and added **18 regressions**: ten Router-event/recovery cases, seven backup-service export cases and one Settings error-display case.
+- Navigation cases use the real Router configuration and cover pending/complete/failed lazy loads, original draft identity/value, recovery focus, first-visit recovery, independent catalog retry, guard cancellation, configuration/guard redirects, skipped navigation and superseding a pending route.
+- Backup cases cover an empty valid v1 export accepted by import validation, invalid content in each of the six stored sections, no download creation on failure and no storage writes/removals/clear. The Settings case verifies an alert instead of a success message while preserving corrupt and unrelated data.
+- Codex's isolated production Chrome run passed **59 assertions**, exit 0, with **zero uncaught runtime exceptions**. Real Progress chunk requests returned HTTP 503; the original builder input element, unsaved name, URL and storage survived failure and keyboard recovery.
+- Checked both themes at 1280 and 390 pixels without page overflow. Also verified initial deep-link recovery, independent catalog failure/retry, a superseded failing chunk, wildcard redirect, invalid exports without downloads/storage changes and actual downloaded v1 files passing the application's import preview validation.
+- Visually inspected four desktop/mobile/theme screenshots. Tests used a fresh temporary Chrome profile and synthetic localhost origins; no personal profile or training record was opened. The browser, servers, helper, screenshots, downloads and profiles were closed/removed afterward.
+- These new automated checks were performed by Codex. The student's earlier seven-block manual verification remains separately attributed; no new student-performed test of these final corrections is claimed.
+
+### Final Reliability Validation Results and Corrections
+
+- Full suite: **568/568 tests across 36/36 files passed**, exit 0, in **8.03 seconds**. No test was removed or weakened and no timeout was changed. The earlier audit's stress timeout remains recorded above; this final source-stage full run passed on its first execution.
+- Application and test TypeScript checks both exited 0 without diagnostics.
+- Production build passed without budget warnings in **2.639 seconds**: initial **326.09 kB / 87.25 kB estimated transfer**, lazy Workouts **203.13 kB / 31.47 kB**. Existing budgets were preserved.
+- The first focused navigation compilation exposed overly broad types on two new test mock callbacks. Explicit promise-returning callback types corrected the tests; the subsequent focused run passed all 17 cases across the new navigation and existing App specifications.
+- Focused backup, Settings, recording and timing-persistence checks passed 40 cases across four files.
+- The first temporary browser harness stopped before launching Chrome because it expected double-quoted emitted selectors. Matching the production compiler's backtick-quoted selector corrected the harness; the complete run then passed all 59 assertions. Production code was not changed to satisfy the harness.
+- README now describes navigation recovery and validated export, records the actual final test/build results, retains the real live/repository links and removes publication-status prose tied to an old commit. It makes no claim that this source stage has already been deployed or submitted.
+- The current compliance matrix, remaining limitations, release/submission checklist and exact proposed commit groups are recorded in the existing ignored December 26 review. Earlier dated development entries are preserved.
+- Final Git whitespace checks passed for tracked changes, all 34 untracked source/test/style files and the ignored review. Content comparison confirmed 138 protected files unchanged, including the complete builder refactor; the index remained empty with 13 tracked modifications and 34 untracked files. Full results are recorded in the same review.
+
+### Next Steps
+
+- Personally review the approved corrections and final verification evidence.
+- After separate authorization, make the five documented logical commits and perform the coordinated push/deployment.
+- Verify the final served application against the submitted commit, preserve public hosting through grading and complete the actual university submission.
+- Keep the unresolved original-proposal commitments and unavailable acceptance/submission instructions honestly documented; prepare the main-flow and code explanations.
+
+No staging, commit, push, deployment or submission was performed during this correction stage.
