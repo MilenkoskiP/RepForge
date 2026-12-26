@@ -1532,3 +1532,92 @@ The latest written feedback, supplied by me in the development conversation, was
 - Run focused tests during implementation and complete regression, TypeScript, production-build and isolated browser checks at each priority's acceptance gate.
 - Resolve remaining submission documentation and agreed scope items before the December 27 deadline.
 - Prepare the final demonstration and explain the recorded evidence, recommendation limits and component responsibilities.
+
+## December 25, 2026 — EMOM and Timed AMRAP Progression Recommendations
+
+### Development Objective
+
+- Addressed the professor's feedback concerning missing progression suggestions for EMOM and timed AMRAP workouts.
+- Extended the existing deterministic recommendation system without replacing its architecture.
+- Preserved the existing workout methods, historical records and reliability protections.
+
+### Timed Progression Recommendations
+
+- Introduced optional user-reported timing evidence for EMOM and timed AMRAP sessions.
+- Implemented EMOM recommendations using recorded performance, exercise difficulty and reported adherence to the scheduled minutes.
+- Implemented timed AMRAP maximum-rounds recommendations using completed rounds, completed tasks and partial final-task performance.
+- Corrected full-round calculations so unfinished tasks are not incorrectly counted as completed rounds.
+- Implemented timed AMRAP maximum-output recommendations using comparable output and suggested time-limit adjustments.
+- Preserved open-output semantics without introducing fixed repetition targets.
+- Preserved Increase, Maintain, Reduce and Insufficient information outcomes.
+- Retained existing recommendation behaviour for other training methods.
+
+### Recording, History and Compatibility
+
+- Added a standalone timing-feedback component to the existing workout summary.
+- Clearly distinguished user-reported timing from automatically measured timing.
+- Extended recommendation explanations, Workout History, TXT and Excel reports with timing and partial-round information.
+- Preserved existing semantic colours, accessibility, responsive layouts and both themes.
+- Preserved existing storage keys and the version 1 JSON backup envelope through an optional timing-evidence extension.
+- Preserved historical records without inventing or backfilling missing timing information.
+
+### University Course Alignment
+
+- Used standalone Angular components, typed inputs and outputs, signals, computed state and existing services.
+- Applied strict TypeScript interfaces, discriminated unions, pure functions and immutable data handling.
+- Reused existing application responsibilities without introducing new dependencies, a backend or a separate timing engine.
+
+### Personal Manual Verification — December 26
+
+- Verified EMOM Insufficient information and Maintain outcomes.
+- Verified that repeating EMOM minute patterns correctly group recorded attempts.
+- Confirmed an EMOM Increase recommendation from 10 to 11 repetitions.
+- Confirmed a timed AMRAP rounds Increase recommendation from 5 to 6 repetitions per round.
+- Verified that an unfinished second round remains partial rather than being counted as completed.
+- Confirmed that maximum AMRAP output improving from 20 to 22 repetitions produces a suggested time-limit increase from 60 to 65 seconds.
+- Used synthetic workout recordings rather than modifying personal training records.
+
+### Automated Testing and Independent Validation
+
+- Preserved the previous 349 automated tests and added 125 focused tests.
+- All 474 automated tests passed across 25 test files.
+- Both TypeScript checks passed.
+- Production build passed without budget warnings.
+- Git whitespace checks passed.
+- Codex completed isolated Chrome browser verification with 69 passing assertions and zero uncaught runtime exceptions.
+- Personally reran the automated test suite, TypeScript checks, production build and Git whitespace check successfully.
+
+### Difficulties and Corrections
+
+- Resolved a PowerShell execution-policy restriction by using npm.cmd without changing the execution policy.
+- Corrected test selectors to match existing recording controls.
+- Corrected a synthetic AMRAP test fixture that incorrectly treated excess output as additional round progress.
+- Preserved relevant existing recommendation explanations after a regression assertion failed.
+- Corrected browser verification selectors and screenshot targeting before completing the final successful run.
+
+### Known Limitations
+
+- Timing is user-reported and is not independently measured or verified by RepForge.
+- Historical sessions without adequate timing evidence may remain insufficient-information cases.
+- Timed AMRAP comparisons require matching reported time windows and complete output reporting.
+- The current rounds model treats an under-target task as final cutoff progress and refuses subsequent task recording in that sequence.
+- Recommendations are advisory and do not automatically modify workouts.
+- The oversized workout builder still requires component separation.
+
+### AI Assistance
+
+- Used ChatGPT to review the professor's feedback, evaluate the implementation plan and guide personal verification.
+- Used Codex to implement timed recommendations, recording improvements, validation, automated tests and isolated browser verification.
+- Personally reviewed the implementation report and independently tested the completed functionality.
+- Development documentation was prepared with AI assistance and reviewed before publication.
+
+### Completed Local Commits
+
+- `b233845` — Implement EMOM and timed AMRAP progression recommendations with user-reported timing.
+- `b382e03` — Display reported workout timing and partial round progress in history and exports.
+
+### Next Steps
+
+- Split the oversized workout builder into focused Angular components.
+- Preserve existing workout creation, editing, validation and recording behaviour.
+- Complete final regression testing, documentation and university submission preparation.
